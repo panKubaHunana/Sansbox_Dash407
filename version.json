@@ -1,13 +1,11 @@
 {
-  "version": "3.1",
-  "radioVersion": "3.1",
+  "version": "3.1.1",
+  "radioVersion": "3.1.1",
   "date": "2026-12-02",
   "notes": [
-    "Rychloměr: barva rychlosti konečně rozlišuje obec, mimo obec a dálnici (pod rychlostí je vidět typ silnice)",
-    "Telefon: opraveno vytáčení všech kontaktů rychlé volby, nejen prvního",
-    "Telefon: lišta hovoru s délkou hovoru a červeným sluchátkem pro zavěšení",
-    "Auto: světla a ruční brzdu jde v Nastavení naučit, obrátit nebo skrýt",
-    "Vzhled: denní a noční režim, včetně automatického přepínání podle západu slunce a tlačítka v Menu"
+    "Rychloměr: typ silnice se určuje přímo v rádiu z mapy okolí stažené dopředu (funguje i při slabém signálu, už nezůstane „viset“)",
+    "Rychloměr: rychlost po vypnutí a zapnutí motoru znovu naskočí (GPS se samo obnoví), bez signálu je vidět stav GPS",
+    "Telefon: číslo se volá bez „+420“; když hovor hned spadne, jde v Nastavení přepnout tvar čísla"
   ],
   "build": 1
 }
