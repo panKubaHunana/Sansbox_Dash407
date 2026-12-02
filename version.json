@@ -1,14 +1,13 @@
 {
-  "version": "3.0.2",
-  "radioVersion": "3.0.2",
-  "date": "2026-11-16",
+  "version": "3.1",
+  "radioVersion": "3.1",
+  "date": "2026-12-02",
   "notes": [
-    "Tankování a servisní knížka: data se ukládají bezpečně a výpadek proudu je už nesmaže",
-    "Kniha jízd: ukázkový režim už nezapisuje vymyšlené jízdy",
-    "Kniha jízd: nepřesné body GPS se nepřičítají do ujetých km",
-    "Kniha jízd: jízda nezačne při vypnutém rádiu a zhasnutí displeje ji při běžícím motoru (OBD) nerozdělí",
-    "OBD: po výpadku spojení se adaptér sám znovu připojí",
-    "Internet: názvy míst se při chybě serveru už nestahují dokola"
+    "Rychloměr: barva rychlosti konečně rozlišuje obec, mimo obec a dálnici (pod rychlostí je vidět typ silnice)",
+    "Telefon: opraveno vytáčení všech kontaktů rychlé volby, nejen prvního",
+    "Telefon: lišta hovoru s délkou hovoru a červeným sluchátkem pro zavěšení",
+    "Auto: světla a ruční brzdu jde v Nastavení naučit, obrátit nebo skrýt",
+    "Vzhled: denní a noční režim, včetně automatického přepínání podle západu slunce a tlačítka v Menu"
   ],
   "build": 1
 }
