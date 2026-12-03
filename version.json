@@ -1,11 +1,9 @@
 {
-  "version": "3.1.1",
-  "radioVersion": "3.1.1",
-  "date": "2026-12-02",
+  "version": "3.1.2",
+  "radioVersion": "3.1.2",
+  "date": "2026-12-03",
   "notes": [
-    "Rychloměr: typ silnice se určuje přímo v rádiu z mapy okolí stažené dopředu (funguje i při slabém signálu, už nezůstane „viset“)",
-    "Rychloměr: rychlost po vypnutí a zapnutí motoru znovu naskočí (GPS se samo obnoví), bez signálu je vidět stav GPS",
-    "Telefon: číslo se volá bez „+420“; když hovor hned spadne, jde v Nastavení přepnout tvar čísla"
+    "Návrat: rádio je zpět ve stavu verze 3.0.2 (funkční rychloměr); změny z 3.1 a 3.1.1 jsou dočasně vrácené"
   ],
   "build": 1
 }
