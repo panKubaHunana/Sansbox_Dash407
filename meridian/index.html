@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<title>Meridian 1.0 – sandbox</title>
+<meta name="theme-color" content="#000000">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Meridian">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="icon" href="icons/icon-192.png">
+<style>
+/*
+ VOICE: klidné, prémiové, automobilové – nic navíc, jen plochy a orientace.
+ IDEA: palubní displej 768 × 1024 (1 dp = 1 px) – stejné rozměry jako rádio, lišty výrobce skryté.
+ PICTURE: kartáčovaný kov přes celou obrazovku, orientační kříž dole, úvod se lvem.
+ COLOUR and TYPE: grafit z tapety, jedna akcentová modrá #4FB8F0, bílá; systémové písmo.
+ LAYOUT: obrazovka zmenšená na výšku okna, pod ní jen tenký ovládací pruh sandboxu.
+*/
+:root{--accent:#4FB8F0;--sw:768px;--sh:1024px}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:#050607;color:#E9EEF2;font:15px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+#stage{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:12px}
+#holder{position:relative;flex:none}
+#screen{position:absolute;left:0;top:0;width:var(--sw);height:var(--sh);transform-origin:0 0;overflow:hidden;background:#000;border-radius:6px;touch-action:none;cursor:grab}
+#screen.drag{cursor:grabbing}
+
+/* Tapeta: pevná, při přechodu se jen jemně posune (paralaxa), plochy jsou zatím prázdné. */
+#wall{position:absolute;inset:-6%;background:#1b232c url(assets/wallpaper.jpg) center/cover no-repeat;will-change:transform;transition:transform .55s cubic-bezier(.22,.8,.24,1)}
+#world{position:absolute;inset:0;will-change:transform;transition:transform .55s cubic-bezier(.22,.8,.24,1)}
+#screen.drag #wall,#screen.drag #world{transition:none}
+.page{position:absolute;width:var(--sw);height:var(--sh)}
+
+/* Orientační kříž */
+#cross{position:absolute;left:50%;top:842px;transform:translate(-50%,8px) scale(.96);opacity:0;pointer-events:none;
+  transition:opacity .45s ease,transform .45s cubic-bezier(.22,.8,.24,1)}
+#cross.on{opacity:1;transform:translate(-50%,0) scale(1);pointer-events:auto}
+#cross .pad{position:relative;width:88px;height:110px;padding:6px;border-radius:20px;background:rgba(8,11,14,.42);
+  -webkit-backdrop-filter:blur(14px) saturate(1.2);backdrop-filter:blur(14px) saturate(1.2);box-shadow:0 8px 24px rgba(0,0,0,.35),inset 0 0 0 1px rgba(255,255,255,.07)}
+#cross button{position:absolute;width:22px;height:22px;border:0;background:none;cursor:pointer;display:flex;align-items:center;justify-content:center}
+#cross button::before{content:"";width:14px;height:14px;border-radius:4px;box-shadow:inset 0 0 0 2px rgba(233,238,242,.78);transition:background .3s,box-shadow .3s,transform .3s}
+#cross button.set::before{border-radius:50%}
+#cross button.cur::before{background:var(--accent);box-shadow:0 0 12px rgba(79,184,240,.7);transform:scale(1.08)}
+#cross button.set.cur::before{background:none;box-shadow:inset 0 0 0 2.5px var(--accent),0 0 12px rgba(79,184,240,.6)}
+#cross button:focus-visible{outline:2px solid var(--accent);outline-offset:1px;border-radius:6px}
+
+/* Úvod */
+#intro{position:absolute;inset:0;background:#000;z-index:5;transition:opacity 1.6s ease}
+#intro.out{opacity:0;pointer-events:none}
+#intro img{position:absolute;mix-blend-mode:screen;opacity:0}
+#lion{left:278px;top:347px;width:195px;filter:blur(6px);transform:scale(.94);transition:opacity 2.6s ease,filter 2.6s ease,transform 3.6s cubic-bezier(.2,.7,.2,1)}
+#tPeugeot{left:171px;top:575px;width:427px;transform:translateY(8px);transition:opacity 1.8s ease,transform 2.2s cubic-bezier(.2,.7,.2,1)}
+#tMeridian{left:205px;top:643px;width:358px;letter-spacing:0;transform:translateY(8px);transition:opacity 1.8s ease,transform 2.2s cubic-bezier(.2,.7,.2,1)}
+#intro.s1 #lion{opacity:1;filter:none;transform:none}
+#intro.s2 #tPeugeot,#intro.s3 #tMeridian{opacity:1;transform:none}
+
+/* Pruh sandboxu */
+#bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:center;font-size:14px;color:#9AA5AF}
+#bar b{color:#E9EEF2;font-weight:600}
+#bar button{height:40px;padding:0 16px;border-radius:12px;border:1px solid #2A3138;background:#12161A;color:#E9EEF2;font:inherit;cursor:pointer}
+#bar button:hover{background:#1A2026}
+#bar button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){#wall,#world,#cross,#intro,#intro img{transition-duration:.01s!important}}
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="holder">
+    <div id="screen" aria-label="Obrazovka rádia 768 × 1024">
+      <div id="wall"></div>
+      <div id="world"></div>
+      <nav id="cross" aria-label="Orientační kříž ploch"><div class="pad"></div></nav>
+      <div id="intro" aria-hidden="true">
+        <img id="lion" src="assets/lion.png" alt="">
+        <img id="tPeugeot" src="assets/peugeot.png" alt="">
+        <img id="tMeridian" src="assets/meridian.png" alt="">
+      </div>
+    </div>
+  </div>
+  <div id="bar">
+    <span><b>Meridian 1.0</b> · sandbox · <span id="where">Domů</span></span>
+    <button id="replay" type="button">Přehrát úvod znovu</button>
+  </div>
+</div>
+<script>
+{
+// Plochy v kříži: [x, y] v mřížce. Domů uprostřed, Nastavení úplně dole pod spodní plochou.
+const PAGES = [
+  { id: 'home',     name: 'Domů',      x: 0,  y: 0 },
+  { id: 'up',       name: 'Nahoře',    x: 0,  y: -1 },
+  { id: 'left',     name: 'Vlevo',     x: -1, y: 0 },
+  { id: 'right',    name: 'Vpravo',    x: 1,  y: 0 },
+  { id: 'down',     name: 'Dole',      x: 0,  y: 1 },
+  { id: 'settings', name: 'Nastavení', x: 0,  y: 2, set: true }
+];
+const W = 768, H = 1024, CELL = 25; // rozestup buněk kříže v px
+const screen = document.getElementById('screen'), world = document.getElementById('world'),
+      wall = document.getElementById('wall'), cross = document.getElementById('cross'),
+      pad = cross.querySelector('.pad'), where = document.getElementById('where'),
+      holder = document.getElementById('holder'), intro = document.getElementById('intro');
+let cur = PAGES[0], hideT = 0, scale = 1;
+
+const at = (x, y) => PAGES.find(p => p.x === x && p.y === y);
+
+// Prázdné plochy
+for (const p of PAGES) {
+  const d = document.createElement('section');
+  d.className = 'page'; d.dataset.id = p.id;
+  d.setAttribute('aria-label', p.name);
+  d.style.left = p.x * W + 'px'; d.style.top = p.y * H + 'px';
+  world.appendChild(d);
+}
+// Buňky kříže (střed kříže = Domů)
+for (const p of PAGES) {
+  const b = document.createElement('button');
+  b.type = 'button'; b.dataset.id = p.id; b.className = p.set ? 'set' : '';
+  b.setAttribute('aria-label', p.name);
+  b.style.left = 33 + p.x * CELL + 'px';
+  b.style.top = 7 + (p.y + 1) * CELL + 'px';
+  b.addEventListener('click', e => { e.stopPropagation(); go(p); });
+  pad.appendChild(b);
+}
+
+function place(dx = 0, dy = 0, anim = true) {
+  world.style.transform = `translate(${-cur.x * W + dx}px, ${-cur.y * H + dy}px)`;
+  // paralaxa tapety: 3 % posunu
+  wall.style.transform = `translate(${(-cur.x * W + dx) * 0.03}px, ${(-cur.y * H + dy) * 0.03}px)`;
+}
+function showCross(stay) {
+  cross.classList.add('on');
+  clearTimeout(hideT);
+  if (!stay) hideT = setTimeout(() => cross.classList.remove('on'), 1600);
+}
+function mark() {
+  for (const b of pad.children) b.classList.toggle('cur', b.dataset.id === cur.id);
+  where.textContent = cur.name;
+}
+function go(p) {
+  if (!p) return;
+  cur = p; mark(); place(); showCross(false);
+}
+
+// Tah prstem / myší
+let sx = 0, sy = 0, st = 0, dragging = false, axis = null;
+screen.addEventListener('pointerdown', e => {
+  if (!intro.classList.contains('out')) { finishIntro(); return; }
+  if (e.target.closest('#cross button')) return;
+  dragging = true; axis = null; sx = e.clientX; sy = e.clientY; st = performance.now();
+  screen.setPointerCapture(e.pointerId);
+});
+screen.addEventListener('pointermove', e => {
+  if (!dragging) return;
+  let dx = (e.clientX - sx) / scale, dy = (e.clientY - sy) / scale;
+  if (!axis && Math.hypot(dx, dy) > 10) { axis = Math.abs(dx) > Math.abs(dy) ? 'x' : 'y'; screen.classList.add('drag'); showCross(true); }
+  if (!axis) return;
+  if (axis === 'x') { dy = 0; if (!at(cur.x + (dx < 0 ? 1 : -1), cur.y)) dx *= 0.25; }
+  else { dx = 0; if (!at(cur.x, cur.y + (dy < 0 ? 1 : -1))) dy *= 0.25; }
+  place(dx, dy);
+});
+function end(e) {
+  if (!dragging) return;
+  dragging = false; screen.classList.remove('drag');
+  if (!axis) return;
+  const dx = (e.clientX - sx) / scale, dy = (e.clientY - sy) / scale, dt = performance.now() - st;
+  const d = axis === 'x' ? dx : dy, size = axis === 'x' ? W : H;
+  const fast = Math.abs(d) / dt > 0.5 && Math.abs(d) > 40;
+  let next = null;
+  if (fast || Math.abs(d) > size * 0.22) next = axis === 'x' ? at(cur.x + (d < 0 ? 1 : -1), cur.y) : at(cur.x, cur.y + (d < 0 ? 1 : -1));
+  if (next) go(next); else { place(); showCross(false); }
+}
+screen.addEventListener('pointerup', end);
+screen.addEventListener('pointercancel', end);
+document.addEventListener('keydown', e => {
+  const k = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
+  if (!k || !intro.classList.contains('out')) return;
+  e.preventDefault(); go(at(cur.x + k[0], cur.y + k[1])) ;
+  if (!at(cur.x + k[0], cur.y + k[1])) showCross(false);
+});
+
+// Úvod: černá → lev → (zpoždění) PEUGEOT → MERIDIAN 407SW → plocha Domů
+let introT = [];
+function playIntro() {
+  introT.forEach(clearTimeout); introT = [];
+  intro.className = ''; cross.classList.remove('on');
+  cur = PAGES[0]; mark(); place();
+  const s = (ms, f) => introT.push(setTimeout(f, ms));
+  s(600, () => intro.classList.add('s1'));
+  s(2600, () => intro.classList.add('s2'));
+  s(3800, () => intro.classList.add('s3'));
+  s(7400, finishIntro); // + 1,6 s stmívání = celý úvod 9 s
+}
+function finishIntro() {
+  introT.forEach(clearTimeout); introT = [];
+  intro.classList.add('s1', 's2', 's3', 'out');
+  setTimeout(() => showCross(false), 900);
+}
+document.getElementById('replay').addEventListener('click', playIntro);
+
+// Zmenšení obrazovky do okna
+const fit = () => {
+  const bar = document.getElementById('bar').offsetHeight + 36;
+  scale = Math.min((innerWidth - 24) / W, (innerHeight - bar) / H, 1.5);
+  screen.style.transform = `scale(${scale})`;
+  holder.style.width = W * scale + 'px'; holder.style.height = H * scale + 'px';
+};
+const ro = new ResizeObserver(fit); ro.observe(document.body); fit();
+mark(); place();
+playIntro();
+// Offline režim jen pro složku meridian/
+if ('serviceWorker' in navigator && location.protocol === 'https:' && location.pathname.includes('/meridian/')) navigator.serviceWorker.register('sw.js', { scope: './' }).catch(() => {});
+}
+</script>
+</body>
+</html>
