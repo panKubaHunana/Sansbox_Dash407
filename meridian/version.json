@@ -1,10 +1,9 @@
 {
   "app": "Meridian",
-  "version": "2.0",
+  "version": "2.1",
   "date": "2026-12-05",
   "notes": [
-    "Klimatizace: vypnuté ovládání svítí modře, zapnuté zeleně",
-    "Klimatizace: ventilátor a proudění vzduchu v modré barvě",
-    "Diagnostika: stejné barvy ovládání – vypnuto modře, zapnuto zeleně"
+    "Navigace: nová plocha nahoře s vypínačem dole – vypnuto červeně, zapnuto zeleně",
+    "Navigace: po zapnutí se přes celou volnou plochu otevře okno s Mapy.com"
   ]
 }
