@@ -12,6 +12,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
 <link rel="icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="fonts/fonts.css">
 <style>
 /*
  VOICE: klidné, prémiové, automobilové – nic navíc, jen plochy a orientace.
@@ -22,7 +23,7 @@
 */
 :root{--accent:#4FB8F0;--sw:768px;--sh:1024px}
 *{box-sizing:border-box;margin:0;padding:0}
-html,body{height:100%;background:#050607;color:#E9EEF2;font:15px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;background:#050607;color:#E9EEF2;font:15px/1.4 Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 #stage{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:12px}
 #holder{position:relative;flex:none}
 #screen{position:absolute;left:0;top:0;width:var(--sw);height:var(--sh);transform-origin:0 0;overflow:hidden;background:#000;border-radius:6px;touch-action:none;cursor:grab}
@@ -135,6 +136,76 @@ html,body{height:100%;background:#050607;color:#E9EEF2;font:15px/1.4 -apple-syst
 #sheet .x{position:absolute;right:20px;top:20px;width:52px;height:52px;border:0;border-radius:16px;background:rgba(255,255,255,.08);color:#E9EEF2;font-size:24px;cursor:pointer}
 #toast{position:absolute;left:50%;top:770px;transform:translate(-50%,10px);padding:10px 18px;border-radius:14px;background:rgba(10,13,17,.9);font-size:15px;opacity:0;transition:.3s;pointer-events:none;z-index:6}
 #toast.on{opacity:1;transform:translate(-50%,0)}
+
+/* ===== 1.2: plocha Diagnostika (pevné rozložení) ===== */
+.dg{position:absolute;inset:0;padding:30px 24px 0;color:#E9EEF2;
+  background:radial-gradient(120% 70% at 70% 28%,rgba(52,66,92,.55),transparent 60%),linear-gradient(180deg,rgba(22,28,38,.94),rgba(9,12,17,.97))}
+.dg h1{font-size:46px;font-weight:500;letter-spacing:-.02em;line-height:1}
+.dg-h{display:flex;justify-content:space-between;align-items:flex-start}
+.dg-sub{margin-top:10px;font-size:16px;color:#97A3B4}
+.dg-chips{display:flex;gap:8px}
+.chip{display:flex;align-items:center;gap:8px;height:36px;padding:0 14px;border-radius:18px;background:rgba(255,255,255,.06);font-size:14px;color:#C9D2DD;box-shadow:inset 0 0 0 1px rgba(255,255,255,.06)}
+.dot{width:8px;height:8px;border-radius:50%;background:#5BD69A;box-shadow:0 0 8px rgba(91,214,154,.7)}
+.dg-hero{position:relative;height:350px;margin-top:18px}
+.dg-list{list-style:none;position:absolute;left:0;top:6px;width:300px;display:flex;flex-direction:column;gap:10px;z-index:2}
+.dg-list li{display:flex;align-items:center;gap:14px;height:50px;padding:0 14px;border-radius:16px;font-size:15px;font-weight:500;letter-spacing:.02em;transition:background .4s}
+.dg-list li .st{width:74px;font-size:13px;color:#8D99AA;font-variant-numeric:tabular-nums;font-weight:500}
+.dg-list li.run{background:rgba(79,184,240,.10);box-shadow:inset 0 0 0 1px rgba(79,184,240,.25)}
+.dg-list li.warn{background:rgba(255,138,61,.10);box-shadow:inset 0 0 0 1px rgba(255,138,61,.30)}
+.dg-list li.warn .st{color:#FF9B57}.dg-list li.ok .st{color:#5BD69A}
+.dg-list li .ix{margin-left:auto;font-size:13px;color:#7FC7F2;font-weight:500}
+.dg-run{position:absolute;left:0;top:262px;z-index:2;height:56px;min-width:230px;padding:0 26px;border:0;border-radius:28px;display:flex;align-items:center;justify-content:center;gap:18px;
+  background:linear-gradient(90deg,#3E86F5,#5AA8FF);color:#fff;font:500 17px Inter,sans-serif;box-shadow:0 10px 30px rgba(62,134,245,.35),inset 0 1px 0 rgba(255,255,255,.25);cursor:pointer}
+.dg-run:disabled{cursor:default;opacity:.92}
+.dg-run:not(.busy) .sp{display:none}
+.dg-run .sp{width:20px;height:20px;border-radius:50%;border:2.5px solid rgba(255,255,255,.35);border-top-color:#fff}
+.dg-run.busy .sp{animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.dg-car{position:absolute;right:-6px;top:64px;width:440px;height:199px}
+.dg-car img{position:absolute;inset:0;width:100%;height:100%;filter:drop-shadow(0 30px 30px rgba(0,0,0,.6)) drop-shadow(0 0 30px rgba(90,150,255,.12))}
+.dg-floor{position:absolute;left:-60px;right:-60px;top:-50px;bottom:-60px;border-radius:50%;
+  background:radial-gradient(closest-side,rgba(80,130,220,.22),transparent),radial-gradient(rgba(255,255,255,.18) 1px,transparent 1.5px) 0 0/14px 14px;
+  -webkit-mask:radial-gradient(closest-side,#000 40%,transparent);mask:radial-gradient(closest-side,#000 40%,transparent)}
+.dg-beam{position:absolute;top:-20px;bottom:-20px;width:70px;left:-40px;opacity:0;pointer-events:none;
+  background:linear-gradient(90deg,transparent,rgba(90,170,255,.35),rgba(140,210,255,.75) 52%,transparent 54%);filter:blur(1px)}
+.dg.scan .dg-beam{animation:beam 1.7s cubic-bezier(.45,0,.55,1) 3}
+@keyframes beam{0%{left:-60px;opacity:0}10%{opacity:1}90%{opacity:1}100%{left:440px;opacity:0}}
+.pin{position:absolute;width:42px;height:42px;margin:-21px 0 0 -21px;border:0;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;
+  background:radial-gradient(circle at 35% 30%,#6FB6FF,#2D6FE0);color:#fff;box-shadow:0 0 0 6px rgba(79,150,255,.18),0 8px 20px rgba(0,0,0,.45)}
+.pin.warn{background:#fff;color:#1B2230;box-shadow:0 0 0 6px rgba(255,255,255,.12),0 8px 20px rgba(0,0,0,.45)}
+.pin.warn::after{content:"!";position:absolute;right:-6px;top:-6px;width:20px;height:20px;border-radius:50%;background:#FF7A2F;color:#fff;font:600 13px/20px Inter,sans-serif;text-align:center}
+.pin svg{width:20px;height:20px}
+.dg-row1{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(0,1fr);gap:12px;margin-top:8px}
+.dg-row2{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:12px}
+.card{position:relative;border-radius:20px;padding:18px 18px 16px;background:linear-gradient(180deg,rgba(43,52,68,.92),rgba(30,37,50,.92));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.07),inset 0 0 0 1px rgba(255,255,255,.04),0 10px 30px rgba(0,0,0,.3);transition:box-shadow .4s}
+.card.flash{box-shadow:inset 0 0 0 2px var(--accent),0 10px 30px rgba(0,0,0,.3)}
+.card h3{font-size:15px;font-weight:500;letter-spacing:.04em;color:#E6EBF1}
+.tubes{position:relative;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));margin-top:18px}
+.tubes::before{content:"";position:absolute;left:10%;right:10%;top:34px;height:1px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.18),transparent)}
+.tb{display:flex;flex-direction:column;align-items:center;gap:6px;position:relative}
+.tb .cap{width:18px;height:66px;border-radius:9px;margin-bottom:8px;
+  background:linear-gradient(90deg,#2F64D8,#8CC2FF 45%,#3B73E6 70%,#244FB0);box-shadow:0 0 14px rgba(80,150,255,.55),inset 0 2px 0 rgba(255,255,255,.5)}
+.tb.warn .cap{background:linear-gradient(90deg,#D9551A,#FFB27A 45%,#F06A25 70%,#B84612);box-shadow:0 0 16px rgba(255,120,40,.65),inset 0 2px 0 rgba(255,255,255,.5)}
+.tb b{font-size:15px;font-weight:500}.tb span{font-size:13px;color:#8D99AA}.tb.warn span{color:#FF9B57}
+.bat .big{position:absolute;left:18px;top:46px;font-size:38px;font-weight:300;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.bat .big small{font-size:18px;color:#97A3B4;margin-left:2px}
+.cell{margin:62px auto 0;width:150px;height:60px;border-radius:12px;position:relative;box-shadow:inset 0 0 0 2px rgba(255,255,255,.22);padding:6px}
+.cell::after{content:"";position:absolute;right:-9px;top:20px;width:7px;height:20px;border-radius:0 4px 4px 0;background:rgba(255,255,255,.22)}
+.cell i{display:block;height:100%;border-radius:7px;background:linear-gradient(90deg,#2E8BE8,#6CD3FF);box-shadow:0 0 18px rgba(80,180,255,.55);transition:width .8s,background .4s}
+.bat.warn .cell i{background:linear-gradient(90deg,#E0601F,#FFB27A);box-shadow:0 0 18px rgba(255,120,40,.55)}
+.bat .cond{margin-top:16px;text-align:center;font-size:14px;color:#97A3B4}.bat .cond b{color:#5BD69A;font-weight:500}.bat.warn .cond b{color:#FF9B57}
+.mini{height:150px;display:flex;flex-direction:column}
+.mini .v{margin-top:auto;font-size:30px;font-weight:300;font-variant-numeric:tabular-nums}.mini .v small{font-size:15px;color:#97A3B4;margin-left:4px}
+.mini .l{font-size:13px;color:#8D99AA;margin-top:2px}
+.mini svg.g{position:absolute;right:14px;top:14px}
+.trip{display:flex;flex-direction:column;gap:7px;margin-top:12px}
+.trip div{display:flex;justify-content:space-between;font-size:14px;color:#97A3B4}.trip b{color:#E9EEF2;font-weight:500;font-variant-numeric:tabular-nums}
+.dg-sum{display:flex;align-items:center;gap:14px;margin-top:12px;height:66px;padding:0 18px}
+.dg-sum .ic{width:38px;height:38px;flex:none;border-radius:50%;display:flex;align-items:center;justify-content:center;background:rgba(91,214,154,.14);color:#5BD69A}
+.dg-sum.warn .ic{background:rgba(255,138,61,.15);color:#FF9B57}
+.dg-sum p{font-size:15px;color:#C9D2DD}
+.dg-note{position:absolute;left:24px;right:24px;bottom:14px;font-size:12.5px;color:#6E7A8A;text-align:center}
 </style>
 </head>
 <body>
@@ -169,18 +240,58 @@ html,body{height:100%;background:#050607;color:#E9EEF2;font:15px/1.4 -apple-syst
     </div>
   </div>
   <div id="bar">
-    <span><b>Meridian 1.1</b> · sandbox · <span id="where">Domů</span></span>
+    <span><b>Meridian 1.2</b> · sandbox · <span id="where">Domů</span></span>
     <button id="bEdit" type="button">Upravit plochu</button>
+    <button id="bFault" type="button">Simulovat závadu: ne</button>
+    <button id="bDiag" type="button">Diagnostika</button>
     <button id="replay" type="button">Přehrát úvod znovu</button>
   </div>
 </div>
+<template id="tplDiag">
+<div class="dg" id="dg">
+  <header class="dg-h">
+    <div><h1>DIAGNOSTIKA</h1><p class="dg-sub">Peugeot 407 SW · <span id="dgWhen">kontrola zatím neproběhla</span></p></div>
+    <div class="dg-chips"><span class="chip"><i class="dot"></i>CAN box</span><span class="chip"><i class="dot"></i>OBD</span></div>
+  </header>
+  <section class="dg-hero">
+    <ul class="dg-list" id="dgList"></ul>
+    <button class="dg-run" id="dgRun" type="button"><span id="dgRunT">Spustit kontrolu</span><i class="sp"></i></button>
+    <div class="dg-car">
+      <div class="dg-floor"></div>
+      <img src="assets/car_407sw_top.png" alt="Peugeot 407 SW shora">
+      <div class="dg-beam"></div>
+      <button class="pin" data-c="cEng" type="button" aria-label="Motor" style="left:9%;top:50%"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M4 10h3l2-2h5l2 2h2v3h2v-3h0v6h-2v-2h-2l-2 3H9l-2-3H4z"/></svg></button>
+      <button class="pin" id="pinBat" data-c="cBat" type="button" aria-label="Akumulátor" style="left:22%;top:18%"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="18" height="12" rx="2"/><path d="M7 7V5h3v2M14 7V5h3v2M7 13h3M15.5 11.5v3M14 13h3"/></svg></button>
+      <button class="pin" data-c="cEl" type="button" aria-label="Dveře" style="left:50%;top:94%"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V8l6-5h8v18zM15 12h2"/></svg></button>
+      <button class="pin" data-c="cTrip" type="button" aria-label="Jízda" style="left:93%;top:50%"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 16a8 8 0 1116 0"/><path d="M12 16l4-5"/></svg></button>
+    </div>
+  </section>
+  <section class="dg-row1">
+    <div class="card" id="cEl"><h3>ELEKTRONIKA VOZU</h3><div class="tubes" id="dgTubes"></div></div>
+    <div class="card bat" id="cBat"><h3>AKUMULÁTOR</h3><div class="big"><span id="dgV">14,1</span><small>V</small></div>
+      <div class="cell"><i id="dgCell" style="width:86%"></i></div><p class="cond">Stav: <b id="dgBatT">dobíjí se</b></p></div>
+  </section>
+  <section class="dg-row2">
+    <div class="card mini" id="cEng"><h3>OTÁČKY</h3>
+      <svg class="g" width="110" height="60" viewBox="0 0 110 60" aria-hidden="true"><path id="dgSpark" d="" fill="none" stroke="#6CB8FF" stroke-width="2" stroke-linecap="round"/><circle id="dgDot" r="4" fill="#fff"/></svg>
+      <div class="v"><span id="dgRpm">820</span><small>ot/min</small></div><div class="l">Motor běží · volnoběh</div></div>
+    <div class="card mini" id="cTemp"><h3>CHLADIVO</h3>
+      <svg class="g" width="96" height="54" viewBox="0 0 96 54" aria-hidden="true" id="dgArc"></svg>
+      <div class="v"><span id="dgCool">88</span><small>°C</small></div><div class="l">Provozní teplota</div></div>
+    <div class="card mini" id="cTrip"><h3>JÍZDA</h3>
+      <div class="trip"><div>Dojezd<b>380 km</b></div><div>Průměr<b>5,9 l/100</b></div><div>Trip 1<b>801 km</b></div></div></div>
+  </section>
+  <section class="card dg-sum" id="dgSum"><span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg></span><p id="dgSumT">Spusť kontrolu – projdu motor, dobíjení, dveře, ruční brzdu a výstrahy z CAN boxu.</p></section>
+  <p class="dg-note">Ukázková data v sandboxu. Dojezd, průměr a trip jsou ze snímku tvého rádia (15. 11.); v autě se vše načte z CAN boxu a OBD.</p>
+</div>
+</template>
 <script>
 {
 // Plochy v kříži: [x, y] v mřížce. Domů uprostřed, Nastavení úplně dole pod spodní plochou.
 const PAGES = [
   { id: 'home',     name: 'Domů',      x: 0,  y: 0 },
   { id: 'up',       name: 'Nahoře',    x: 0,  y: -1 },
-  { id: 'left',     name: 'Vlevo',     x: -1, y: 0 },
+  { id: 'left',     name: 'Diagnostika', x: -1, y: 0, fixed: true },
   { id: 'right',    name: 'Vpravo',    x: 1,  y: 0 },
   { id: 'down',     name: 'Dole',      x: 0,  y: 1 },
   { id: 'settings', name: 'Nastavení', x: 0,  y: 2, set: true }
@@ -200,7 +311,7 @@ for (const p of PAGES) {
   d.className = 'page'; d.dataset.id = p.id;
   d.setAttribute('aria-label', p.name);
   d.style.left = p.x * W + 'px'; d.style.top = p.y * H + 'px';
-  d.innerHTML = '<div class="grid"></div>';
+  if (p.fixed) d.appendChild(document.getElementById('tplDiag').content.cloneNode(true)); else d.innerHTML = '<div class="grid"></div>';
   world.appendChild(d);
 }
 // Buňky kříže (střed kříže = Domů)
@@ -239,10 +350,10 @@ function go(p) {
 let sx = 0, sy = 0, st = 0, dragging = false, axis = null, downEl = null;
 screen.addEventListener('pointerdown', e => {
   if (!intro.classList.contains('out')) { finishIntro(); return; }
-  if (e.target.closest('#cross button, #editbar, #sheet')) return;
+  if (e.target.closest('#cross button, #editbar, #sheet, .dg button')) return;
   if (openW) { closeWidget(); return; }
   if (editing && editDown(e)) return;
-  if (!editing) lpStart(e);
+  if (!editing && !cur.fixed) lpStart(e);
   downEl = e.target;
   dragging = true; axis = null; sx = e.clientX; sy = e.clientY; st = performance.now();
   screen.setPointerCapture(e.pointerId);
@@ -343,7 +454,7 @@ function renderPage(pid) {
   }
   tick();
 }
-function renderAll() { for (const p of PAGES) renderPage(p.id); bDel.disabled = !sel; bUndo.disabled = !undo.length; }
+function renderAll() { for (const p of PAGES) if (!p.fixed) renderPage(p.id); bDel.disabled = !sel; bUndo.disabled = !undo.length; }
 function remember() { undo.push(JSON.stringify(layout)); if (undo.length > 40) undo.shift(); }
 
 function tick() {
@@ -379,6 +490,7 @@ function closeWidget() {
   setTimeout(() => el.classList.remove('closing'), 520);
 }
 function setEdit(on) {
+  if (on && cur.fixed) { say('Plocha ' + cur.name + ' má pevné rozložení'); return; }
   if (openW) closeWidget();
   editing = on; sel = null; screen.classList.toggle('edit', on);
   cross.classList.remove('on'); sheet.classList.remove('on');
@@ -454,6 +566,91 @@ document.getElementById('bEdit').addEventListener('click', () => { if (!intro.cl
 bDel.addEventListener('click', () => { if (!sel) return; remember(); layout[cur.id] = list().filter(o => o.id !== sel); sel = null; save(); renderAll(); });
 bUndo.addEventListener('click', () => { if (!undo.length) return; layout = JSON.parse(undo.pop()); sel = null; save(); renderAll(); });
 renderAll();
+
+// ===== 1.2: Diagnostika =====
+{
+const $ = id => document.getElementById(id);
+const ROWS = [['Motor', 'eng'], ['Dobíjení', 'chg'], ['Dveře a víka', 'door'], ['Výstrahy', 'warn']];
+const TUBES = [['Motor', 'eng'], ['Dobíjení', 'chg'], ['Dveře', 'door'], ['Ruční brzda', 'hb'], ['Výstrahy', 'warn']];
+let fault = false, scanning = false, scanned = false, t0 = performance.now();
+const fmt = (v, d = 1) => v.toFixed(d).replace('.', ',');
+function data() {
+  const t = (performance.now() - t0) / 1000;
+  return { rpm: Math.round(820 + 18 * Math.sin(t * 1.3) + 8 * Math.sin(t * 3.1)), volts: fault ? 12.1 + 0.03 * Math.sin(t) : 14.1 + 0.05 * Math.sin(t * .7), cool: 88 };
+}
+const status = k => (fault && k === 'chg') ? 'warn' : 'ok';
+const okText = { eng: 'V pořádku', chg: 'V pořádku', door: 'Zavřeno', hb: 'Uvolněna', warn: 'Žádné' };
+function drawTubes() {
+  const box = $('dgTubes'); box.textContent = '';
+  for (const [n, k] of TUBES) {
+    const st = status(k), el = document.createElement('div'); el.className = 'tb ' + st;
+    el.innerHTML = '<i class="cap"></i><b></b><span></span>';
+    el.querySelector('b').textContent = n; el.querySelector('span').textContent = st === 'warn' ? 'Zkontrolovat' : okText[k];
+    box.appendChild(el);
+  }
+}
+function drawRows(active = -1, pct = 0) {
+  const ul = $('dgList'); ul.textContent = '';
+  ROWS.forEach(([n, k], i) => {
+    const li = document.createElement('li'), st = document.createElement('span'); st.className = 'st';
+    let cls = '', txt = '—';
+    if (scanning && i === active) { cls = 'run'; txt = pct + ' %'; }
+    else if (scanning && i > active) { txt = 'čeká'; }
+    else if (scanned || (scanning && i < active)) { cls = status(k); txt = cls === 'warn' ? 'POZOR' : 'HOTOVO'; }
+    li.className = cls; st.textContent = txt; li.append(st, n.toUpperCase());
+    if (cls === 'warn') { const r = document.createElement('span'); r.className = 'ix'; r.textContent = 'Hlášení'; li.appendChild(r); }
+    ul.appendChild(li);
+  });
+}
+function drawSum() {
+  const s = $('dgSum'), w = fault;
+  s.classList.toggle('warn', scanned && w);
+  $('dgSumT').textContent = !scanned ? 'Spusť kontrolu – projdu motor, dobíjení, dveře, ruční brzdu a výstrahy z CAN boxu.'
+    : w ? 'Nalezena 1 výstraha: dobíjení – napětí ' + fmt(data().volts) + ' V při běžícím motoru (běžně 13,5–14,8 V). Zkontroluj alternátor a akumulátor.'
+        : 'Kontrola dokončena: vše v pořádku. Motor, dobíjení, dveře i ruční brzda bez závad, žádné výstrahy.';
+}
+function arc() {
+  const ticks = []; for (let i = 0; i <= 20; i++) { const a = Math.PI * (1 + i / 20), r1 = 40, r2 = i % 5 ? 34 : 31, on = i / 20 <= (88 - 40) / 80;
+    ticks.push(`<line x1="${48 + r1 * Math.cos(a)}" y1="${50 + r1 * Math.sin(a)}" x2="${48 + r2 * Math.cos(a)}" y2="${50 + r2 * Math.sin(a)}" stroke="${on ? '#6CB8FF' : 'rgba(255,255,255,.18)'}" stroke-width="2" stroke-linecap="round"/>`); }
+  $('dgArc').innerHTML = ticks.join('');
+}
+const hist = [];
+function live() {
+  const d = data();
+  $('dgRpm').textContent = d.rpm.toLocaleString('cs-CZ'); $('dgV').textContent = fmt(d.volts); $('dgCool').textContent = d.cool;
+  const bw = status('chg') === 'warn'; $('cBat').classList.toggle('warn', bw);
+  $('dgBatT').textContent = bw ? 'slabé dobíjení' : 'dobíjí se'; $('dgCell').style.width = bw ? '42%' : '86%';
+  $('pinBat').classList.toggle('warn', bw);
+  hist.push(d.rpm); if (hist.length > 24) hist.shift();
+  const pts = hist.map((v, i) => [4 + i * (102 / 23), 52 - (v - 780) / 70 * 44]);
+  $('dgSpark').setAttribute('d', pts.map((p, i) => (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join(' '));
+  const last = pts[pts.length - 1]; $('dgDot').setAttribute('cx', last[0]); $('dgDot').setAttribute('cy', last[1]);
+}
+function run() {
+  if (scanning) return;
+  scanning = true; scanned = false; const dg = $('dg'), btn = $('dgRun');
+  dg.classList.remove('scan'); void dg.offsetWidth; dg.classList.add('scan');
+  btn.disabled = true; btn.classList.add('busy'); $('dgRunT').textContent = 'Kontroluji…'; drawSum();
+  let i = 0, pct = 0;
+  const step = setInterval(() => {
+    pct += 10; if (pct > 100) { pct = 0; i++; }
+    if (i >= ROWS.length) {
+      clearInterval(step); scanning = false; scanned = true; dg.classList.remove('scan');
+      btn.disabled = false; btn.classList.remove('busy'); $('dgRunT').textContent = 'Zkontrolovat znovu';
+      const n = new Date(); $('dgWhen').textContent = 'poslední kontrola dnes ' + n.toLocaleTimeString('cs-CZ', { hour: 'numeric', minute: '2-digit' });
+      drawRows(); drawTubes(); drawSum(); return;
+    }
+    drawRows(i, pct);
+  }, 120);
+}
+$('dgRun').addEventListener('click', run);
+for (const p of document.querySelectorAll('.dg .pin')) p.addEventListener('click', () => {
+  const c = $(p.dataset.c); c.classList.add('flash'); setTimeout(() => c.classList.remove('flash'), 900);
+});
+$('bFault').addEventListener('click', () => { fault = !fault; $('bFault').textContent = 'Simulovat závadu: ' + (fault ? 'ano' : 'ne'); live(); drawTubes(); if (scanned) { drawRows(); drawSum(); } });
+$('bDiag').addEventListener('click', () => { if (!intro.classList.contains('out')) finishIntro(); if (editing) setEdit(false); go(PAGES.find(p => p.id === 'left')); });
+arc(); drawRows(); drawTubes(); live(); setInterval(live, 500);
+}
 mark(); place();
 playIntro();
 // Offline režim jen pro složku meridian/
