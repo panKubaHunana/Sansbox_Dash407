@@ -1,12 +1,10 @@
 {
   "app": "Meridian",
-  "version": "1.5",
+  "version": "2.0",
   "date": "2026-12-05",
   "notes": [
-    "Domů: nová pevná plocha – velké hodiny s barevným počasím, rychlost, spotřeba a dojezd",
-    "Domů: ikony spodní lišty otevírají okna přes celou volnou plochu, v pozadí prosvítá logo Peugeot",
-    "Počasí: barevné ikony – slunce žluté, mraky šedé, déšť modrý, sníh bílý",
-    "Vzhled: plynulé přechody s prolínáním a lehkým 3D mezi plochami a okny",
-    "Klimatizace: stejné pozadí jako ostatní plochy"
+    "Klimatizace: vypnuté ovládání svítí modře, zapnuté zeleně",
+    "Klimatizace: ventilátor a proudění vzduchu v modré barvě",
+    "Diagnostika: stejné barvy ovládání – vypnuto modře, zapnuto zeleně"
   ]
 }
