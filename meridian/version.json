@@ -1,11 +1,12 @@
 {
   "app": "Meridian",
-  "version": "1.2",
+  "version": "1.4",
   "date": "2026-12-05",
   "notes": [
-    "Diagnostika: nová plocha s kontrolou vozu a přehledem Peugeot 407 SW",
-    "Diagnostika: karty Elektronika, Akumulátor, Otáčky, Chladivo a Jízda",
-    "Diagnostika: srozumitelné shrnutí s vysvětlením závady",
-    "Vzhled: nové písmo Inter"
+    "Klimatizace: nová plocha pod Domů – AUTO, A/C, recirkulace, ventilátor, teploty řidič/spolujezdec a MONO",
+    "Klimatizace: proudění vzduchu na sedadlo, odmlžení čelního skla a vyhřívání zadního skla",
+    "Diagnostika: plocha s widgety, pevná zůstává jen hlavička se stavem CAN boxu a OBD",
+    "Widgety: 16 nových widgetů z OBD adaptéru a CAN boxu, klepnutím se rozbalí s grafem",
+    "Katalog: widgety rozdělené podle zdroje dat"
   ]
 }
