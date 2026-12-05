@@ -1,12 +1,12 @@
 {
   "app": "Meridian",
-  "version": "1.4",
+  "version": "1.5",
   "date": "2026-12-05",
   "notes": [
-    "Klimatizace: nová plocha pod Domů – AUTO, A/C, recirkulace, ventilátor, teploty řidič/spolujezdec a MONO",
-    "Klimatizace: proudění vzduchu na sedadlo, odmlžení čelního skla a vyhřívání zadního skla",
-    "Diagnostika: plocha s widgety, pevná zůstává jen hlavička se stavem CAN boxu a OBD",
-    "Widgety: 16 nových widgetů z OBD adaptéru a CAN boxu, klepnutím se rozbalí s grafem",
-    "Katalog: widgety rozdělené podle zdroje dat"
+    "Domů: nová pevná plocha – velké hodiny s barevným počasím, rychlost, spotřeba a dojezd",
+    "Domů: ikony spodní lišty otevírají okna přes celou volnou plochu, v pozadí prosvítá logo Peugeot",
+    "Počasí: barevné ikony – slunce žluté, mraky šedé, déšť modrý, sníh bílý",
+    "Vzhled: plynulé přechody s prolínáním a lehkým 3D mezi plochami a okny",
+    "Klimatizace: stejné pozadí jako ostatní plochy"
   ]
 }
