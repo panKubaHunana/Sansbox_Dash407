@@ -1,0 +1,11 @@
+{
+  "app": "Meridian",
+  "version": "1.1",
+  "date": "2026-12-05",
+  "notes": [
+    "Plochy: virtuální mřížka pro widgety, úpravy dlouhým podržením",
+    "Widgety: přesun, změna velikosti, přidání z katalogu, krok zpět a smazání",
+    "Widgety: klepnutím se plynule rozbalí na celou plochu",
+    "Nový widget: Hodiny"
+  ]
+}

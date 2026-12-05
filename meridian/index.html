@@ -64,6 +64,77 @@ html,body{height:100%;background:#050607;color:#E9EEF2;font:15px/1.4 -apple-syst
 #bar button:hover{background:#1A2026}
 #bar button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){#wall,#world,#cross,#intro,#intro img{transition-duration:.01s!important}}
+
+/* ===== 1.1: mřížka 24 × 26 (buňka 32 px), dole pás 192 px pro lištu ===== */
+.grid{position:absolute;left:0;top:0;width:768px;height:832px}
+#gridov{position:absolute;left:0;top:0;width:768px;height:832px;opacity:0;pointer-events:none;transition:opacity .35s ease;
+  background-image:linear-gradient(rgba(255,255,255,.16) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.16) 1px,transparent 1px),
+  linear-gradient(rgba(255,255,255,.055) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.055) 1px,transparent 1px);
+  background-size:96px 96px,96px 96px,32px 32px,32px 32px;box-shadow:inset 0 -1px 0 rgba(255,255,255,.22)}
+#screen.edit #gridov{opacity:1}
+#ghost{position:absolute;border-radius:20px;box-shadow:inset 0 0 0 2px var(--accent);background:rgba(79,184,240,.10);opacity:0;transition:opacity .15s}
+#ghost.on{opacity:1}#ghost.bad{box-shadow:inset 0 0 0 2px #FF6B5B;background:rgba(255,107,91,.10)}
+/* Widget: tmavé sklo nad kovem */
+.wg{position:absolute;padding:5px;transition:left .25s cubic-bezier(.22,.8,.24,1),top .25s cubic-bezier(.22,.8,.24,1),width .25s,height .25s}
+.wg.mv{transition:none;z-index:3}
+.wg .in{position:relative;width:100%;height:100%;border-radius:20px;overflow:hidden;container-type:size;
+  background:linear-gradient(160deg,rgba(46,56,68,.62),rgba(12,16,21,.70));
+  -webkit-backdrop-filter:blur(22px) saturate(1.25);backdrop-filter:blur(22px) saturate(1.25);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.12),inset 0 0 0 1px rgba(255,255,255,.06),0 14px 34px rgba(0,0,0,.38)}
+#screen.edit .wg .in{animation:jig .35s ease}
+@keyframes jig{50%{transform:scale(.97)}}
+#screen.edit .wg{cursor:move}
+.wg.sel .in{box-shadow:inset 0 0 0 2px var(--accent),0 0 0 4px rgba(79,184,240,.18),0 14px 34px rgba(0,0,0,.38)}
+.wg .rs{display:none;position:absolute;right:0;bottom:0;width:40px;height:40px;cursor:nwse-resize;touch-action:none}
+.wg .rs::after{content:"";position:absolute;right:12px;bottom:12px;width:14px;height:14px;border-right:3px solid var(--accent);border-bottom:3px solid var(--accent);border-radius:0 0 6px 0}
+#screen.edit .wg.sel .rs{display:block}
+.wg .sz{display:none;position:absolute;left:14px;top:12px;font-size:13px;color:var(--accent);font-variant-numeric:tabular-nums}
+#screen.edit .wg.sel .sz{display:block}
+/* Rozbalení widgetu klepnutím (vzor: plynulé přeskupení bloků) */
+.wg.open{transition:left .6s cubic-bezier(.2,.85,.2,1),top .6s cubic-bezier(.2,.85,.2,1),width .6s cubic-bezier(.2,.85,.2,1),height .6s cubic-bezier(.2,.85,.2,1);z-index:5}
+.wg.closing{transition:left .5s cubic-bezier(.3,.7,.2,1),top .5s cubic-bezier(.3,.7,.2,1),width .5s cubic-bezier(.3,.7,.2,1),height .5s cubic-bezier(.3,.7,.2,1);z-index:5}
+.wg:not(.open){transition:left .25s cubic-bezier(.22,.8,.24,1),top .25s cubic-bezier(.22,.8,.24,1),width .25s,height .25s,opacity .4s ease,transform .5s cubic-bezier(.22,.8,.24,1)}
+.grid.has-open .wg:not(.open):not(.closing){opacity:0;transform:scale(.92);pointer-events:none}
+.wg .x{opacity:0;transition:opacity .3s ease}
+.wg.open .x{opacity:1;transition:opacity .5s ease .35s}
+.wg.open .clk{align-items:center;text-align:center}
+.clk .x{position:absolute;left:7cqw;right:7cqw;bottom:6cqh;display:flex;flex-direction:column;gap:14px;align-items:center}
+.clk .bar{width:100%;max-width:420px;height:3px;border-radius:2px;background:rgba(255,255,255,.12);overflow:hidden}
+.clk .bar i{display:block;height:100%;background:var(--accent);border-radius:2px;transition:width .9s linear}
+.clk .meta{font-size:17px;color:#AEB8C2}.clk .meta b{color:#F3F6F8;font-weight:500}
+.clk .hint{font-size:14px;color:#7F8B97}
+.wg:not(.open) .clk .x{display:none}
+/* Hodiny */
+.clk{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;padding:0 7cqw}
+.clk .t{font-weight:200;font-size:min(46cqh,30cqw);line-height:.95;letter-spacing:-.03em;font-variant-numeric:tabular-nums;color:#F3F6F8}
+.clk .d{margin-top:4cqh;font-size:clamp(13px,min(10cqh,6.4cqw),26px);color:#AEB8C2;font-weight:400}
+@container (max-height:110px){.clk .d{display:none}.clk .t{font-size:min(62cqh,30cqw)}}
+/* Lišta úprav (ve spodním pásu) */
+#editbar{position:absolute;left:16px;right:16px;top:846px;height:162px;border-radius:26px;padding:18px 20px;display:flex;flex-direction:column;justify-content:space-between;
+  background:linear-gradient(160deg,rgba(40,48,58,.72),rgba(10,13,17,.82));-webkit-backdrop-filter:blur(22px);backdrop-filter:blur(22px);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 -8px 30px rgba(0,0,0,.35);opacity:0;transform:translateY(24px);pointer-events:none;transition:opacity .35s,transform .35s cubic-bezier(.22,.8,.24,1)}
+#screen.edit #editbar{opacity:1;transform:none;pointer-events:auto}
+#editbar .top{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+#editbar .ttl{font-size:20px;font-weight:600}#editbar .hint{font-size:15px;color:#9AA5AF}
+#editbar .row{display:flex;gap:10px}
+.eb{height:60px;min-width:60px;padding:0 18px;border:0;border-radius:18px;background:rgba(255,255,255,.08);color:#E9EEF2;font:inherit;font-size:17px;display:flex;align-items:center;gap:10px;cursor:pointer}
+.eb:disabled{opacity:.35;cursor:default}.eb svg{width:24px;height:24px}
+.eb.go{margin-left:auto;background:var(--accent);color:#04141E;font-weight:600}
+.eb:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+/* Katalog widgetů */
+#sheet{position:absolute;left:0;right:0;bottom:0;height:460px;border-radius:30px 30px 0 0;padding:26px 24px;z-index:4;
+  background:linear-gradient(180deg,rgba(28,34,41,.92),rgba(9,12,15,.96));-webkit-backdrop-filter:blur(26px);backdrop-filter:blur(26px);
+  box-shadow:0 -20px 50px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.1);transform:translateY(105%);transition:transform .45s cubic-bezier(.22,.8,.24,1)}
+#sheet.on{transform:none}
+#sheet h2{font-size:26px;font-weight:600;margin-bottom:4px}#sheet p{color:#9AA5AF;font-size:16px;margin-bottom:20px}
+.cat{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.ci{display:flex;flex-direction:column;gap:12px;padding:14px;border:0;border-radius:22px;background:rgba(255,255,255,.06);color:#E9EEF2;font:inherit;text-align:left;cursor:pointer}
+.ci:hover{background:rgba(255,255,255,.10)}
+.ci .pv{height:120px;border-radius:16px;position:relative;overflow:hidden;container-type:size;background:linear-gradient(160deg,rgba(46,56,68,.9),rgba(12,16,21,.95))}
+.ci b{font-size:18px;font-weight:600}.ci span{font-size:14px;color:#9AA5AF}
+#sheet .x{position:absolute;right:20px;top:20px;width:52px;height:52px;border:0;border-radius:16px;background:rgba(255,255,255,.08);color:#E9EEF2;font-size:24px;cursor:pointer}
+#toast{position:absolute;left:50%;top:770px;transform:translate(-50%,10px);padding:10px 18px;border-radius:14px;background:rgba(10,13,17,.9);font-size:15px;opacity:0;transition:.3s;pointer-events:none;z-index:6}
+#toast.on{opacity:1;transform:translate(-50%,0)}
 </style>
 </head>
 <body>
@@ -72,7 +143,24 @@ html,body{height:100%;background:#050607;color:#E9EEF2;font:15px/1.4 -apple-syst
     <div id="screen" aria-label="Obrazovka rádia 768 × 1024">
       <div id="wall"></div>
       <div id="world"></div>
+      <div id="gridov"><div id="ghost"></div></div>
       <nav id="cross" aria-label="Orientační kříž ploch"><div class="pad"></div></nav>
+      <div id="editbar" role="toolbar" aria-label="Úprava plochy">
+        <div class="top"><span class="ttl">Upravuji: <span id="ename">Domů</span></span><span class="hint" id="ehint">Táhni widget, roh mění velikost</span></div>
+        <div class="row">
+          <button class="eb" id="bAdd" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Přidat</button>
+          <button class="eb" id="bUndo" type="button" aria-label="Krok zpět"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h11a5 5 0 010 10h-3"/></svg></button>
+          <button class="eb" id="bDel" type="button" aria-label="Smazat vybraný widget"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg></button>
+          <button class="eb go" id="bDone" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>Hotovo</button>
+        </div>
+      </div>
+      <div id="sheet" role="dialog" aria-label="Přidat widget">
+        <button class="x" id="bClose" type="button" aria-label="Zavřít">×</button>
+        <h2>Přidat widget</h2>
+        <p>Widget se vloží na první volné místo, pak ho přesuň a roztáhni.</p>
+        <div class="cat" id="cat"></div>
+      </div>
+      <div id="toast"></div>
       <div id="intro" aria-hidden="true">
         <img id="lion" src="assets/lion.png" alt="">
         <img id="tPeugeot" src="assets/peugeot.png" alt="">
@@ -81,7 +169,8 @@ html,body{height:100%;background:#050607;color:#E9EEF2;font:15px/1.4 -apple-syst
     </div>
   </div>
   <div id="bar">
-    <span><b>Meridian 1.0</b> · sandbox · <span id="where">Domů</span></span>
+    <span><b>Meridian 1.1</b> · sandbox · <span id="where">Domů</span></span>
+    <button id="bEdit" type="button">Upravit plochu</button>
     <button id="replay" type="button">Přehrát úvod znovu</button>
   </div>
 </div>
@@ -111,6 +200,7 @@ for (const p of PAGES) {
   d.className = 'page'; d.dataset.id = p.id;
   d.setAttribute('aria-label', p.name);
   d.style.left = p.x * W + 'px'; d.style.top = p.y * H + 'px';
+  d.innerHTML = '<div class="grid"></div>';
   world.appendChild(d);
 }
 // Buňky kříže (střed kříže = Domů)
@@ -140,20 +230,28 @@ function mark() {
 }
 function go(p) {
   if (!p) return;
-  cur = p; mark(); place(); showCross(false);
+  if (openW) closeWidget();
+  cur = p; mark(); place(); if (!editing) showCross(false); else { sel = null; renderAll(); }
+  document.getElementById('ename').textContent = cur.name;
 }
 
 // Tah prstem / myší
-let sx = 0, sy = 0, st = 0, dragging = false, axis = null;
+let sx = 0, sy = 0, st = 0, dragging = false, axis = null, downEl = null;
 screen.addEventListener('pointerdown', e => {
   if (!intro.classList.contains('out')) { finishIntro(); return; }
-  if (e.target.closest('#cross button')) return;
+  if (e.target.closest('#cross button, #editbar, #sheet')) return;
+  if (openW) { closeWidget(); return; }
+  if (editing && editDown(e)) return;
+  if (!editing) lpStart(e);
+  downEl = e.target;
   dragging = true; axis = null; sx = e.clientX; sy = e.clientY; st = performance.now();
   screen.setPointerCapture(e.pointerId);
 });
 screen.addEventListener('pointermove', e => {
+  if (op) { editMove(e); return; }
   if (!dragging) return;
   let dx = (e.clientX - sx) / scale, dy = (e.clientY - sy) / scale;
+  if (Math.hypot(dx, dy) > 10) clearTimeout(lpT);
   if (!axis && Math.hypot(dx, dy) > 10) { axis = Math.abs(dx) > Math.abs(dy) ? 'x' : 'y'; screen.classList.add('drag'); showCross(true); }
   if (!axis) return;
   if (axis === 'x') { dy = 0; if (!at(cur.x + (dx < 0 ? 1 : -1), cur.y)) dx *= 0.25; }
@@ -161,9 +259,15 @@ screen.addEventListener('pointermove', e => {
   place(dx, dy);
 });
 function end(e) {
+  clearTimeout(lpT);
+  if (op) { editUp(e); return; }
   if (!dragging) return;
   dragging = false; screen.classList.remove('drag');
-  if (!axis) return;
+  if (!axis) {
+    if (editing && !downEl.closest('.wg')) { sel = null; renderAll(); }
+    else if (!editing) { const wg = downEl.closest('.wg'); if (wg && performance.now() - st < 600) openWidget(wg); }
+    return;
+  }
   const dx = (e.clientX - sx) / scale, dy = (e.clientY - sy) / scale, dt = performance.now() - st;
   const d = axis === 'x' ? dx : dy, size = axis === 'x' ? W : H;
   const fast = Math.abs(d) / dt > 0.5 && Math.abs(d) > 40;
@@ -175,7 +279,7 @@ screen.addEventListener('pointerup', end);
 screen.addEventListener('pointercancel', end);
 document.addEventListener('keydown', e => {
   const k = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
-  if (!k || !intro.classList.contains('out')) return;
+  if (!k || !intro.classList.contains('out') || sheet.classList.contains('on')) return;
   e.preventDefault(); go(at(cur.x + k[0], cur.y + k[1])) ;
   if (!at(cur.x + k[0], cur.y + k[1])) showCross(false);
 });
@@ -207,6 +311,149 @@ const fit = () => {
   holder.style.width = W * scale + 'px'; holder.style.height = H * scale + 'px';
 };
 const ro = new ResizeObserver(fit); ro.observe(document.body); fit();
+
+// ===== 1.1: rozložení widgetů na mřížce =====
+const GC = 24, GR = 26, C = 32, KEY = 'meridian.layout.v1';
+const TYPES = {
+  clock: { name: 'Hodiny', desc: 'Čas a datum · nejméně 4 × 3', min: [4, 3], def: [10, 5],
+    html: () => '<div class="clk"><div class="t"></div><div class="d"></div><div class="x"><div class="bar"><i></i></div><div class="meta"></div><div class="hint">Klepnutím zavřeš</div></div></div>' }
+};
+const sheet = document.getElementById('sheet'), ghost = document.getElementById('ghost'), toast = document.getElementById('toast');
+let editing = false, sel = null, op = null, lpT = 0, undo = [];
+let layout = {};
+try { layout = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { layout = {}; }
+if (!layout.home) layout.home = [{ id: 'w1', type: 'clock', x: 1, y: 1, w: 12, h: 6 }];
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(layout)); } catch (e) {} };
+const list = () => (layout[cur.id] = layout[cur.id] || []);
+const gridOf = id => world.querySelector(`.page[data-id="${id}"] .grid`);
+const hit = (a, b) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
+const fits = (r, skip) => r.x >= 0 && r.y >= 0 && r.x + r.w <= GC && r.y + r.h <= GR && !list().some(o => o.id !== skip && hit(r, o));
+function say(t) { toast.textContent = t; toast.classList.add('on'); clearTimeout(say.t); say.t = setTimeout(() => toast.classList.remove('on'), 1800); }
+
+function renderPage(pid) {
+  const g = gridOf(pid); g.textContent = '';
+  for (const w of layout[pid] || []) {
+    const el = document.createElement('div');
+    el.className = 'wg' + (editing && pid === cur.id && sel === w.id ? ' sel' : '');
+    el.dataset.id = w.id;
+    Object.assign(el.style, { left: w.x * C + 'px', top: w.y * C + 'px', width: w.w * C + 'px', height: w.h * C + 'px' });
+    el.innerHTML = '<div class="in">' + TYPES[w.type].html() + '</div><span class="sz"></span><div class="rs" aria-hidden="true"></div>';
+    el.querySelector('.sz').textContent = w.w + ' × ' + w.h;
+    g.appendChild(el);
+  }
+  tick();
+}
+function renderAll() { for (const p of PAGES) renderPage(p.id); bDel.disabled = !sel; bUndo.disabled = !undo.length; }
+function remember() { undo.push(JSON.stringify(layout)); if (undo.length > 40) undo.shift(); }
+
+function tick() {
+  const n = new Date();
+  const t = n.toLocaleTimeString('cs-CZ', { hour: 'numeric', minute: '2-digit' });
+  let d = n.toLocaleDateString('cs-CZ', { weekday: 'long', day: 'numeric', month: 'long' });
+  d = d.charAt(0).toUpperCase() + d.slice(1);
+  const dd = new Date(Date.UTC(n.getFullYear(), n.getMonth(), n.getDate())); dd.setUTCDate(dd.getUTCDate() + 4 - (dd.getUTCDay() || 7));
+  const wk = Math.ceil(((dd - Date.UTC(dd.getUTCFullYear(), 0, 1)) / 864e5 + 1) / 7);
+  const sec = n.getSeconds();
+  for (const el of document.querySelectorAll('.clk')) {
+    el.querySelector('.t').textContent = t; el.querySelector('.d').textContent = d;
+    el.querySelector('.bar i').style.width = (sec / 59 * 100) + '%';
+    const m = el.querySelector('.meta'); m.textContent = '';
+    const b = document.createElement('b'); b.textContent = String(sec).padStart(2, '0') + ' s';
+    m.append(b, ' · ' + wk + '. týden · ' + n.getFullYear());
+  }
+}
+setInterval(tick, 1000);
+
+let openW = null;
+function openWidget(el) {
+  const g = el.parentElement; openW = el;
+  g.classList.add('has-open'); el.classList.remove('closing'); el.classList.add('open');
+  Object.assign(el.style, { left: '16px', top: '16px', width: '736px', height: '800px' });
+  cross.classList.remove('on');
+}
+function closeWidget() {
+  const el = openW; if (!el) return; openW = null;
+  const w = (layout[cur.id] || []).find(o => o.id === el.dataset.id);
+  el.classList.remove('open'); el.classList.add('closing'); el.parentElement.classList.remove('has-open');
+  if (w) Object.assign(el.style, { left: w.x * C + 'px', top: w.y * C + 'px', width: w.w * C + 'px', height: w.h * C + 'px' });
+  setTimeout(() => el.classList.remove('closing'), 520);
+}
+function setEdit(on) {
+  if (openW) closeWidget();
+  editing = on; sel = null; screen.classList.toggle('edit', on);
+  cross.classList.remove('on'); sheet.classList.remove('on');
+  document.getElementById('ename').textContent = cur.name;
+  document.getElementById('bEdit').textContent = on ? 'Ukončit úpravy' : 'Upravit plochu';
+  if (!on) { undo = []; save(); }
+  renderAll();
+}
+function lpStart(e) {
+  clearTimeout(lpT);
+  lpT = setTimeout(() => { dragging = false; screen.classList.remove('drag'); place(); setEdit(true); say('Úprava plochy'); }, 650);
+}
+
+// Přesun a změna velikosti
+function editDown(e) {
+  const el = e.target.closest('.wg'); if (!el) return false;
+  const w = list().find(o => o.id === el.dataset.id); if (!w) return false;
+  sel = w.id;
+  for (const x of gridOf(cur.id).children) x.classList.toggle('sel', x === el);
+  bDel.disabled = false;
+  op = { kind: e.target.closest('.rs') ? 'size' : 'move', el, w, sx: e.clientX, sy: e.clientY, r: { ...w } };
+  el.classList.add('mv');
+  screen.setPointerCapture(e.pointerId);
+  return true;
+}
+function editMove(e) {
+  const dx = (e.clientX - op.sx) / scale, dy = (e.clientY - op.sy) / scale, w = op.w, el = op.el;
+  const min = TYPES[w.type].min;
+  if (op.kind === 'move') {
+    el.style.transform = `translate(${dx}px, ${dy}px)`;
+    op.r = { ...w, x: Math.round(w.x + dx / C), y: Math.round(w.y + dy / C) };
+    op.r.x = Math.max(0, Math.min(GC - w.w, op.r.x)); op.r.y = Math.max(0, Math.min(GR - w.h, op.r.y));
+  } else {
+    const nw = Math.max(min[0], Math.min(GC - w.x, Math.round(w.w + dx / C)));
+    const nh = Math.max(min[1], Math.min(GR - w.y, Math.round(w.h + dy / C)));
+    op.r = { ...w, w: nw, h: nh };
+    el.style.width = Math.max(min[0] * C, w.w * C + dx) + 'px'; el.style.height = Math.max(min[1] * C, w.h * C + dy) + 'px';
+    el.querySelector('.sz').textContent = nw + ' × ' + nh;
+  }
+  Object.assign(ghost.style, { left: op.r.x * C + 'px', top: op.r.y * C + 'px', width: op.r.w * C + 'px', height: op.r.h * C + 'px' });
+  ghost.classList.add('on'); ghost.classList.toggle('bad', !fits(op.r, w.id));
+}
+function editUp() {
+  const { w, r } = op; op = null; ghost.classList.remove('on');
+  const changed = r.x !== w.x || r.y !== w.y || r.w !== w.w || r.h !== w.h;
+  if (changed && fits(r, w.id)) { remember(); Object.assign(w, r); save(); }
+  else if (changed) say('Tam se widget nevejde');
+  renderPage(cur.id); bUndo.disabled = !undo.length;
+}
+
+// Katalog
+const cat = document.getElementById('cat');
+for (const [k, t] of Object.entries(TYPES)) {
+  const b = document.createElement('button'); b.type = 'button'; b.className = 'ci';
+  b.innerHTML = '<div class="pv">' + t.html() + '</div><b></b><span></span>';
+  b.querySelector('b').textContent = t.name; b.querySelector('span').textContent = t.desc;
+  b.addEventListener('click', () => addWidget(k));
+  cat.appendChild(b);
+}
+function addWidget(k) {
+  const t = TYPES[k];
+  for (const [ww, hh] of [t.def, t.min]) for (let y = 0; y + hh <= GR; y++) for (let x = 0; x + ww <= GC; x++) {
+    const r = { id: 'w' + Date.now().toString(36), type: k, x, y, w: ww, h: hh };
+    if (fits(r)) { remember(); list().push(r); sel = r.id; save(); sheet.classList.remove('on'); renderAll(); say(t.name + ' přidány'); return; }
+  }
+  say('Na ploše už není místo');
+}
+const bDel = document.getElementById('bDel'), bUndo = document.getElementById('bUndo');
+document.getElementById('bAdd').addEventListener('click', () => { sheet.classList.add('on'); tick(); });
+document.getElementById('bClose').addEventListener('click', () => sheet.classList.remove('on'));
+document.getElementById('bDone').addEventListener('click', () => setEdit(false));
+document.getElementById('bEdit').addEventListener('click', () => { if (!intro.classList.contains('out')) finishIntro(); setEdit(!editing); });
+bDel.addEventListener('click', () => { if (!sel) return; remember(); layout[cur.id] = list().filter(o => o.id !== sel); sel = null; save(); renderAll(); });
+bUndo.addEventListener('click', () => { if (!undo.length) return; layout = JSON.parse(undo.pop()); sel = null; save(); renderAll(); });
+renderAll();
 mark(); place();
 playIntro();
 // Offline režim jen pro složku meridian/
