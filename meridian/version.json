@@ -1,12 +1,11 @@
 {
   "app": "Meridian",
-  "version": "4.1.0",
+  "version": "4.3.0",
   "date": "2026-12-05",
   "notes": [
-    "Aplikace: Meridian jako samostatná aplikace pro rádio (celá obrazovka, funguje bez internetu)",
-    "Domů: hlasitost a jas ovládají přímo rádio",
-    "Spodní lišta: telefon, mapy a YouTube Music otevírají aplikace v rádiu",
-    "Poloha: skutečná GPS z rádia místo ukázkové",
-    "Aktualizace: při startu nabídka nové verze s přehledem změn"
+    "CAN box: dveře, kapota, kufr, ruční brzda a světla ze skutečného auta",
+    "CAN box: okamžitá spotřeba, dojezd a palubní počítač",
+    "CAN box: výstrahy z auta v Diagnostice",
+    "Kniha jízd: tachometr přímo z CAN boxu (jednou se naučí podle štítu)"
   ]
 }

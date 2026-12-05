@@ -2,6 +2,22 @@
 
 Číslování: X.Y.Z – Z = detaily, Y = dokončená celá plocha, X = nová verze.
 
+## 4.3.0 – 5. 12. 2026 (CAN box)
+- CAN box: dveře, kapota, kufr, ruční brzda a světla ze skutečného auta
+- CAN box: okamžitá spotřeba, dojezd a palubní počítač
+- CAN box: výstrahy z auta v Diagnostice
+- Kniha jízd: tachometr přímo z CAN boxu (jednou se naučí podle štítu)
+- Klimatizace: zatím beze změny – ovládání přes CAN box u 407 není ověřené
+
+## 4.2.0 – 5. 12. 2026 (OBD adaptér)
+- Diagnostika: živá data z OBD adaptéru (otáčky, rychlost, teploty, napětí)
+- Diagnostika: čtení a mazání chybových kódů z auta s českým popisem
+- Hlídání: teplota chladiva a dobíjení podle skutečných hodnot z OBD
+- Kniha jízd: jízda se zapíše sama od nastartování do zhasnutí motoru, tachometr se zadá v Nastavení
+- Počasí: skutečné počasí podle polohy vozu
+- Aplikace: v autě žádná ukázková data – co nejde zjistit, ukazuje „—“
+- Diagnostika: opraveny překrývající se popisky v Kontrole vozu
+
 ## 4.1.0 – 5. 12. 2026 (aplikace pro rádio)
 - Aplikace: Meridian jako samostatná aplikace pro rádio (celá obrazovka, funguje bez internetu)
 - Domů: hlasitost a jas ovládají přímo rádio
