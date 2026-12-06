@@ -1,6 +1,6 @@
 {
- "radioVersion": "3.1.2",
- "capturedAt": "2026-12-03T03:10:00+01:00",
+ "radioVersion": "3.3",
+ "capturedAt": "2026-12-06T18:00:00+01:00",
  "source": "Fotky obrazovky rádia z 15. 11. 2026 (IMG_2805, IMG_2806); ostatní plochy podle výchozího rozložení 2.11, plocha Jízda je v rádiu prázdná.",
  "screen": {
   "width": 768,
@@ -107,34 +107,16 @@
   },
   {
    "slot": "UP",
-   "name": "Mapa",
+   "name": "Navigace",
    "enabled": true,
    "cells": [
     {
      "id": "u0",
-     "type": "MAP",
+     "type": "MAPY_WINDOW",
      "x": 0,
      "y": 0,
      "w": 24,
-     "h": 14,
-     "scale": 1
-    },
-    {
-     "id": "u1",
-     "type": "SPEED",
-     "x": 0,
-     "y": 14,
-     "w": 12,
-     "h": 7,
-     "scale": 1
-    },
-    {
-     "id": "u2",
-     "type": "MEDIA",
-     "x": 12,
-     "y": 14,
-     "w": 12,
-     "h": 7,
+     "h": 21,
      "scale": 1
     }
    ]

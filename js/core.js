@@ -1,7 +1,7 @@
 'use strict';
 /* Sandbox Dash 407 – jádro: stav, vzhled, mřížka, rozložení ploch a data (kopie logiky z launcheru v rádiu). */
 
-const APP_VERSION = '3.1.2'; // vždy stejná jako verze Dash 407 v rádiu
+const APP_VERSION = '3.3'; // vždy stejná jako verze Dash 407 v rádiu
 const APP_BUILD = 1; // skryté číslo sestavení sandboxu – opravy jen v sandboxu, verze se nemění
 const SANDBOX_REPO = 'panKubaHunana/Sansbox_Dash407';
 const RADIO_REPO = 'panKubaHunana/Dashboard_Peugeot_407';
@@ -122,6 +122,7 @@ function newId() { return 'w' + Date.now().toString(36) + (idCounter++); }
 const CATEGORIES = { DRIVING: 'Jízda', NAVIGATION: 'Navigace', VEHICLE: 'Vozidlo', INFO: 'Info', MEDIA: 'Média', PHONE: 'Telefon' };
 // [název, popis, kategorie, šířka, výška, min. šířka, min. výška] v původní mřížce 4 × 12
 const WT = {
+  MAPY_WINDOW: ['Navigace Mapy.com', 'Vypínač a okno s plnohodnotnou aplikací Mapy.com nad plochou (jako v Meridianu)', 'NAVIGATION', 4, 12, 2, 4],
   MAP: ['Mapa', 'Mapa Mapy.com s polohou auta a naplánovanou trasou', 'NAVIGATION', 4, 4, 2, 2],
   DIRECTIONS: ['Navigační pokyny', 'Další manévr z Mapy.com, cíl a příjezd, rychlé cíle Domů a Práce', 'NAVIGATION', 2, 3, 2, 2],
   SPEED_LIMIT: ['Povolená rychlost', 'Omezení na silnici, kde jedeš (OpenStreetMap)', 'NAVIGATION', 1, 2, 1, 2],

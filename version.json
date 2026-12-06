@@ -1,9 +1,11 @@
 {
-  "version": "3.1.2",
-  "radioVersion": "3.1.2",
-  "date": "2026-12-03",
+  "version": "3.3",
+  "radioVersion": "3.3",
+  "date": "2026-12-06",
   "notes": [
-    "Návrat: rádio je zpět ve stavu verze 3.0.2 (funkční rychloměr); změny z 3.1 a 3.1.1 jsou dočasně vrácené"
+    "Navigace: nová plocha podle Meridianu – vypínač dole a okno nad plochou",
+    "Navigace: po zapnutí se v okně spustí plnohodnotná aplikace Mapy.com (plovoucí okno)",
+    "Nastavení: Navigace – okno Mapy.com, zapnutí oken v rádiu a diagnostika"
   ],
   "build": 1
 }

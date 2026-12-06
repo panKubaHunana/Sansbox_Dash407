@@ -310,6 +310,10 @@ function act(name, el) {
       else if (b === 'next') Media.idx++; else if (b === 'prev') Media.idx = Math.max(0, Media.idx - 1);
       else if (b === 'open') toast(S.prefs.musicApp + ' – v rádiu se otevře přehrávač');
       render(); return;
+    case 'mapywin':
+      if (b === 'toggle') { S.mapyWin = !S.mapyWin; render(); if (S.mapyWin) toast('V rádiu se otevře Mapy.com v plovoucím okně'); }
+      else if (S.mapyWin) toast('V rádiu klepnutí okno Mapy.com znovu ukáže');
+      return;
     case 'map': toast('Mapa sleduje auto – v rádiu klepnutí otevře Kam jedeme?'); return;
     case 'dial': {
       const k = S.quickDial[+b];
