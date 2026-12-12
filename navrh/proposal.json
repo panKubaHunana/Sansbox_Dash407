@@ -1,0 +1,15 @@
+{
+  "version": "4.0",
+  "branch": "navrh-4.0",
+  "title": "Domů podle Meridianu, horní lišta, dok, styly A–E",
+  "created": "2026-12-12T20:38:48+00:00",
+  "notes": [
+    "Domů: nový vzhled podle Meridianu – kartáčovaný kov, rychlá volba 4×, rychloměr, hodiny a stav vozu",
+    "Dok: čtyři ikony (Telefon, YouTube Music, Navigace, Počasí) otevírají plovoucí okna nad plochou",
+    "Lišta: vlastní horní lišta Dashe místo lišty rádia (Aplikace, Domů, skladby, Nastavení, Zpět)",
+    "Rychlé nastavení: klepnutím do volného místa na Domů – jas obrazovky, den/noc a stav auta",
+    "Widgety: pět stylů A–E pro rychloměr, počasí, stav vozu, hodiny a palubní počítač (tlačítko Vzhled)",
+    "Widgety: nové hodnoty z OBD a CAN – otáčky, teploty, zatížení, plyn, tlak v sání, spotřeba, dojezd",
+    "Aplikace: otevírají se v plovoucím okně nad plochou (jde vypnout)"
+  ]
+}
