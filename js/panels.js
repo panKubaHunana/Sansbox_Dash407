@@ -1523,3 +1523,6 @@ const V41 = (function () {
       `<div style="flex:1"></div><div class="row" style="justify-content:center;gap:${compact ? 18 : 34}px;margin-bottom:${compact ? 4 : 16}px">${btn('menu_book', '#4FA3FF', 'panel:LOGBOOK', 'Kniha jízd')}${btn('local_gas_station', '#FFB020', 'panel:FUEL', 'Tankování')}${btn('build', '#B48CFF', 'panel:SERVICE', 'Servis')}</div></div>`;
   };
 }
+
+// 4.6: výchozí stav vypínače Navigace je „Vypnuto“ – po odchodu z plochy Navigace se vrací do vypnuto (jako v rádiu)
+{ let prev = null; setInterval(() => { try { if (prev === 'UP' && U.slot !== 'UP' && S.mapyWin) { S.mapyWin = false; render(); } prev = U.slot; } catch (e) {} }, 250); }

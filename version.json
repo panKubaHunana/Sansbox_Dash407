@@ -1,9 +1,9 @@
 {
-  "version": "4.5",
-  "radioVersion": "4.5",
+  "version": "4.6",
+  "radioVersion": "4.6",
   "date": "2026-12-13",
   "notes": [
-    "Start: Dash 407 se po zapnutí rádia otevře sám (v sandboxu bez změny vzhledu)"
+    "Navigace: tlačítko Zapnout/Vypnout je vždy ve výchozím stavu „Vypnuto“, i po návratu na plochu"
   ],
   "build": 1
 }
