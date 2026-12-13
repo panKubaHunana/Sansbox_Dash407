@@ -991,3 +991,470 @@ const V40 = (function () {
 
   return { styled, obd, NAMES };
 })();
+
+/* ================= Dash 4.0 – připomínky 13. 12. (Premium.kt, Diagnostics.kt, SettingsScreen.kt) ================= */
+const V41 = (function () {
+  const css = `
+.v4 .frame.A,.v4 .frame.C,.v4 .frame.E{border:0!important;box-shadow:0 14px 30px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.1)!important}
+.cell .card{box-shadow:0 12px 26px rgba(0,0,0,.5),0 2px 4px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.08)!important}
+.pc{position:absolute;inset:0;overflow:hidden;color:#EEF2F6;font-family:Roboto,system-ui,sans-serif;
+ background:linear-gradient(180deg,rgba(32,39,49,.9),rgba(14,18,24,.93));
+ box-shadow:0 14px 30px rgba(0,0,0,.55),0 2px 5px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.1),inset 0 -1px 0 rgba(0,0,0,.5)}
+.pc:after{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;background:linear-gradient(135deg,rgba(255,255,255,.07),transparent 38%)}
+.pc .cap{font-size:13px;letter-spacing:1.6px;color:#B8C2CE;font-weight:500;text-transform:uppercase;white-space:nowrap}
+.pc .num{font-variant-numeric:tabular-nums}
+.pc .sub{color:#8D99A7;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pc .btn4{border-radius:16px;display:grid;place-items:center;font-size:17px;font-weight:500;cursor:pointer;box-shadow:0 6px 14px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.18)}
+.pc .btn4.blue{background:linear-gradient(180deg,#5b8ff0,#3c6fd6);color:#fff}
+.pc .btn4.dark{background:linear-gradient(180deg,#16243a,#0e1828);color:#cfe0ff;box-shadow:inset 0 0 0 1.5px #2f5da8,0 6px 14px rgba(0,0,0,.45)}
+.pc .ld{width:12px;height:12px;border-radius:50%;flex:none}
+#topbar.v41bar{border-radius:0;display:flex;align-items:center;justify-content:space-between;padding:0 30px;box-shadow:none}
+#topbar.v41bar .sb{width:88px;height:88px;border-radius:50%;padding:6px;cursor:pointer;
+ background:conic-gradient(from 210deg,#f7f8fa,#8b929b 18%,#e6e9ed 32%,#5f656d 50%,#eef0f3 66%,#7c838c 82%,#f7f8fa);
+ box-shadow:0 10px 18px rgba(0,0,0,.65),0 2px 3px rgba(0,0,0,.6)}
+#topbar.v41bar .sb:active{transform:scale(.94)}
+#topbar.v41bar .sb .in{width:100%;height:100%;border-radius:50%;display:grid;place-items:center;
+ background:radial-gradient(circle at 50% 28%,#30353c,#0a0b0d 70%);box-shadow:inset 0 2px 4px rgba(255,255,255,.14),inset 0 -3px 6px rgba(0,0,0,.8)}
+#topbar.v41bar .sb svg{width:34px;height:34px;color:#fff;filter:drop-shadow(0 1px 2px rgba(0,0,0,.8))}
+#topbar.v41bar .sb .mi{font-size:36px;color:#fff;filter:drop-shadow(0 1px 2px rgba(0,0,0,.8))}
+.dk5{position:absolute;inset:0;display:flex;align-items:center;justify-content:space-evenly}
+.dk5 .ic{position:relative;overflow:hidden;cursor:pointer;box-shadow:0 12px 22px rgba(0,0,0,.6),0 3px 5px rgba(0,0,0,.5)}
+.dk5 .ic:after{content:"";position:absolute;inset:0;border-radius:inherit;background:radial-gradient(120% 70% at 50% 0%,rgba(255,255,255,.35),rgba(255,255,255,0) 55%);pointer-events:none}
+.dk5 .ic:before{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 -6px 12px rgba(0,0,0,.35);z-index:1;pointer-events:none}
+.dk5 .ic svg{width:100%;height:100%;display:block}
+.dk5 .ic.on{outline:3px solid rgba(255,255,255,.85);outline-offset:3px}
+.qn{position:absolute;inset:0;display:grid;gap:12px}
+.qn .t{display:flex;align-items:center;gap:14px;padding:0 20px;border-radius:18px;cursor:pointer;font-size:19px;color:#E6EBF1;
+ background:linear-gradient(180deg,rgba(40,47,58,.92),rgba(22,27,34,.94));box-shadow:0 10px 22px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.09)}
+.qn .t svg{width:30px;height:30px;flex:none}
+#floatHost .map4{height:330px;border-radius:20px;overflow:hidden;position:relative;background:#dfe6d9}
+`;
+  document.head.insertAdjacentHTML('beforeend', `<style>${css}</style>`);
+  DEFAULT_APPEARANCE.border = false;
+
+  // ---------- data: OBD (Obd.kt 4.0 – rozšířené PID, chybové kódy, monitory) ----------
+  const hist = {};
+  function push(k, v) { if (v == null) return; const a = hist[k] || (hist[k] = []); const now = Date.now(); if (a.length && now - a[a.length - 1][0] < 900) return; a.push([now, v]); if (a.length > 40) a.shift(); }
+  function obd2() {
+    const o = V40.obd();
+    if (!o.connected) return o;
+    const v = o.speedKmh || 0, t = Date.now() / 1000;
+    const r = Object.assign({ baroKpa: 100, ambientC: Weather.tempC != null ? Math.round(Weather.tempC) : 8, mafGs: Math.round((3 + (o.rpm || 800) / 220 + Math.sin(t) * 0.4) * 10) / 10, railBar: Math.round(280 + v * 6 + Math.sin(t * 1.3) * 12) }, o);
+    if (S.prefs.dataMode === 'demo') r.rpm = Math.round(r.rpm + Math.sin(t * 2.1) * 25);
+    for (const k of ['rpm', 'speedKmh', 'mapKpa', 'mafGs', 'railBar', 'intakeC']) push(k, r[k]);
+    return r;
+  }
+  const DTC = { codes: null, at: 0, mil: false, sample: false };
+  const MONITORS = [['Vynechávání', 'misfire'], ['Palivo', 'fuel'], ['Komponenty', 'comp'], ['Katalyzátor', 'cat'], ['Plnicí tlak', 'boost'], ['Výfuk. čidla', 'exh'], ['Filtr FAP', 'pm'], ['EGR', 'egr']];
+  function monitors() {
+    const o = V40.obd();
+    if (!o.connected) return null;
+    const bad = DTC.codes && DTC.codes.some(c => c === 'P0401') ? ['egr'] : [];
+    return MONITORS.map(([n, k]) => [n, bad.includes(k) ? 'warn' : 'ok']);
+  }
+
+  // Databáze chybových kódů (Dtc.kt): obecné kódy SAE J2012 / ISO 15031-6.
+  const DTC_DB = {
+    P0100: 'Okruh snímače průtoku vzduchu (MAF)', P0101: 'Snímač průtoku vzduchu – rozsah/výkon', P0102: 'Snímač průtoku vzduchu – nízký signál', P0103: 'Snímač průtoku vzduchu – vysoký signál',
+    P0105: 'Okruh snímače tlaku v sání (MAP)', P0106: 'Snímač tlaku v sání – rozsah/výkon', P0107: 'Snímač tlaku v sání – nízký signál', P0108: 'Snímač tlaku v sání – vysoký signál',
+    P0110: 'Okruh snímače teploty nasávaného vzduchu', P0115: 'Okruh snímače teploty chladicí kapaliny', P0116: 'Snímač teploty chladicí kapaliny – rozsah/výkon', P0117: 'Snímač teploty chladicí kapaliny – nízký signál', P0118: 'Snímač teploty chladicí kapaliny – vysoký signál',
+    P0128: 'Termostat – teplota chladicí kapaliny pod regulační teplotou', P0180: 'Okruh snímače teploty paliva', P0190: 'Okruh snímače tlaku paliva v railu',
+    P0191: 'Snímač tlaku paliva v railu – rozsah/výkon', P0192: 'Snímač tlaku paliva v railu – nízký signál', P0193: 'Snímač tlaku paliva v railu – vysoký signál',
+    P0200: 'Okruh vstřikovačů', P0201: 'Vstřikovač válce 1 – okruh', P0202: 'Vstřikovač válce 2 – okruh', P0203: 'Vstřikovač válce 3 – okruh', P0204: 'Vstřikovač válce 4 – okruh',
+    P0230: 'Okruh palivového čerpadla', P0234: 'Přeplňování motoru – překročen plnicí tlak', P0235: 'Okruh snímače plnicího tlaku turba', P0299: 'Turbodmychadlo – nízký plnicí tlak',
+    P0300: 'Zjištěno náhodné vynechávání zapalování', P0301: 'Vynechávání – válec 1', P0302: 'Vynechávání – válec 2', P0303: 'Vynechávání – válec 3', P0304: 'Vynechávání – válec 4',
+    P0335: 'Okruh snímače polohy klikového hřídele', P0340: 'Okruh snímače polohy vačkového hřídele', P0380: 'Okruh žhavicích svíček', P0381: 'Okruh kontrolky žhavení',
+    P0400: 'Recirkulace výfukových plynů (EGR) – průtok', P0401: 'Recirkulace výfukových plynů – nedostatečný průtok', P0402: 'Recirkulace výfukových plynů – nadměrný průtok', P0403: 'Okruh ventilu EGR',
+    P0420: 'Účinnost katalyzátoru pod mezí', P0470: 'Snímač tlaku výfukových plynů', P0480: 'Okruh ventilátoru chlazení 1',
+    P0500: 'Snímač rychlosti vozidla', P0560: 'Systémové napětí', P0561: 'Systémové napětí nestabilní', P0562: 'Systémové napětí nízké', P0563: 'Systémové napětí vysoké',
+    P0600: 'Sériová komunikační linka', P0603: 'Chyba paměti KAM řídicí jednotky', P0606: 'Procesor řídicí jednotky', P0670: 'Okruh řídicí jednotky žhavení',
+    P0704: 'Spínač spojky – okruh', P1351: 'Žhavení – okruh (výrobce)',
+    P2002: 'Filtr pevných částic (FAP) – účinnost pod mezí', P2031: 'Snímač teploty výfukových plynů 2 – okruh', P2135: 'Snímače polohy plynu A/B – nesouhlas',
+    P2263: 'Systém přeplňování – výkon', P242F: 'Filtr pevných částic – zanesení popelem', P2452: 'Snímač tlaku filtru pevných částic – okruh', P2453: 'Snímač tlaku filtru pevných částic – rozsah/výkon',
+    U0001: 'Komunikace CAN – vysoká rychlost', U0100: 'Ztráta komunikace s řídicí jednotkou motoru', U0121: 'Ztráta komunikace s ABS', U0155: 'Ztráta komunikace s přístrojovou deskou'
+  };
+  const dtcText = c => DTC_DB[c] || (c[0] === 'P' && c[1] !== '0' ? 'Kód výrobce (PSA) – popis není v databázi' : 'Popis není v databázi');
+
+  // ---------- horní lišta: stříbrná, rovnoměrně, ozubené kolo ----------
+  const SV = {
+    apps: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.6"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.6"/></svg>',
+    home: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 11l8-7 8 7v9H4z"/></svg>',
+    prev: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M6 5v14M19 5L9 12l10 7z"/></svg>',
+    next: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M18 5v14M5 5l10 7-10 7z"/></svg>',
+    back: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg>'
+  };
+  // pozadí jako jeden celek: lišta i plocha ukazují výřez z obrazu přes celou obrazovku 768 × 1024
+  function seamless(el, top) {
+    el.style.background = backgroundCss(LOOK.background, LOOK.light);
+    el.style.backgroundSize = '768px 1024px';
+    el.style.backgroundPosition = `0 ${-top}px`;
+  }
+  const _render41 = render;
+  render = function () {
+    _render41.apply(this, arguments);
+    const area = document.getElementById('area'), bg = area && area.querySelector('.bg');
+    const on = document.getElementById('topbar').className === 'v41bar';
+    if (bg && on) seamless(bg, area.offsetTop);
+    // podklad celého rádia stejný – na hraně lišty a plochy pak není vidět žádná linka
+    if (on) seamless($radio(), 0); else $radio().style.background = '';
+  };
+  const _bars = renderBars;
+  renderBars = function () {
+    _bars();
+    const tb = document.getElementById('topbar');
+    if (!S.prefs.showBars) return;
+    if (S.prefs.dashBar === false) { tb.className = ''; tb.style.background = ''; return; }
+    tb.className = 'v41bar';
+    // pozadí lišty = pozadí aplikace (mění se spolu s ním), jen lehce ztmavené
+    seamless(tb, 0);
+    const b = (inner, a) => `<div class="sb" data-act="tb:${a}"><div class="in">${inner}</div></div>`;
+    tb.innerHTML = b(SV.apps, 'apps') + b(SV.home, 'home') + b(SV.prev, 'prev') + b(SV.next, 'next') + b('<span class="mi">settings</span>', 'set') + b(SV.back, 'back');
+  };
+
+  // ---------- rychlá volba: sloupec 3 × 12, šedá = volné, barevné písmeno = kontakt (jako Android) ----------
+  const CPAL = ['#DB4437','#E91E63','#9C27B0','#673AB7','#3F51B5','#4285F4','#039BE5','#0097A7','#009688','#0F9D58','#689F38','#EF6C00','#FF5722','#757575'];
+  const cColor = n => { let h = 0; for (const ch of String(n)) h = (h * 31 + ch.charCodeAt(0)) | 0; return CPAL[((h % CPAL.length) + CPAL.length) % CPAL.length]; };
+  WT.PHONE_DIAL4[3] = 0.5; WT.PHONE_DIAL4[4] = 7;
+  WT.PHONE_DIAL4.grid = [3, 12];
+  W_RENDER.PHONE_DIAL4 = (c, W, H, pv) => {
+    const vertical = H >= W, cell = (vertical ? H : W) / 4;
+    const disc = Math.max(28, Math.min(vertical ? W * 0.8 : H - 12, cell - 14, 92));
+    const item = i => {
+      const q = S.quickDial[i], k = q && q.number ? q : null; // bez čísla = nezadaný kontakt
+      const bg = k ? cColor(k.name) : '#3A3F46';
+      const letter = k ? (String(k.name).trim()[0] || '?').toUpperCase() : '';
+      return `<div class="rbtn ${pv ? '' : 'clickable'}" ${pv ? '' : `data-act="dial:${i}" data-long="dialedit:${i}"`} title="${k ? '' : 'Volné – podržením přiřadíš kontakt'}" style="width:${disc}px;height:${disc}px;background:${bg};box-shadow:0 8px 16px rgba(0,0,0,.5)${k ? ',inset 0 2px 2px rgba(255,255,255,.18)' : ''};opacity:${k ? 1 : 0.85}">${k ? `<span style="color:#fff;font-size:${disc * 0.44}px;font-weight:500">${esc(letter)}</span>` : icon('add', disc * 0.36, '#7A818A')}</div>`;
+    };
+    return `<div class="${vertical ? 'col' : 'row'}" style="position:absolute;inset:0;border-radius:22px;background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.02));box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 12px 24px rgba(0,0,0,.35);justify-content:space-evenly;align-items:center">${[0, 1, 2, 3].map(item).join('')}</div>`;
+  };
+
+  // ---------- dok: jeden widget 21 × 3 s pěti tlačítky ----------
+  const MIC = `<svg viewBox="0 0 100 100"><defs><linearGradient id="iv5" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7b5cff"/><stop offset=".55" stop-color="#3d7bff"/><stop offset="1" stop-color="#1ec8e0"/></linearGradient></defs><circle cx="50" cy="50" r="50" fill="url(#iv5)"/><rect x="40" y="22" width="20" height="36" rx="10" fill="#fff"/><path d="M30 48a20 20 0 0 0 40 0M50 68v10M38 80h24" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round"/></svg>`;
+  const DOCK5 = [['PHONE', 'Telefon'], ['MUSIC', 'YouTube Music'], ['NAV', 'Navigace'], ['WEATHER', 'Počasí'], ['VOICE', 'Hlasový asistent']];
+  const ICONS = { PHONE: null, MUSIC: null, NAV: null, WEATHER: null, VOICE: MIC };
+  WT.DOCK_BAR = ['Dok 5 tlačítek', 'Telefon, YouTube Music, Navigace, Počasí a Hlasový asistent v jednom pruhu se stínováním', 'DOCK', 3.5, 2, 2, 1];
+  WT.DOCK_BAR.grid = [21, 3];
+  W_RENDER.DOCK_BAR = (c, W, H, pv) => {
+    const side = Math.min(H * 0.86, W / 5 * 0.74);
+    const tmp = W_RENDER.DOCK_PHONE; // ikony z verze 4.0 (SVG uvnitř)
+    const svg = k => ICONS[k] || (/<svg[\s\S]*<\/svg>/.exec(W_RENDER['DOCK_' + k]({}, 100, 100, true)) || [''])[0];
+    return `<div class="dk5">${DOCK5.map(([k, n]) => {
+      const on = k === 'NAV' ? !!S.mapyWin : U.float === k;
+      const round = k !== 'NAV' && k !== 'WEATHER';
+      const act = pv ? '' : k === 'NAV' ? 'data-act="dnav" data-long="dnavoff"' : k === 'VOICE' ? 'data-act="voice"' : `data-act="float:${k}"`;
+      return `<div class="ic${on ? ' on' : ''}" ${act} title="${n}" style="width:${side}px;height:${side}px;border-radius:${round ? '50%' : side * 0.24 + 'px'}">${svg(k)}</div>`;
+    }).join('')}</div>`;
+  };
+
+  // ---------- rychloměr (obrázek 3712) ----------
+  function speedP(c, W, H, pv) {
+    const o = obd2(), v = GPS.speed != null ? GPS.speed : o.speedKmh;
+    const txt = v == null ? '–' : String(Math.round(v)), lim = SpeedLimit.value;
+    const col = v == null ? '#F4F7FA' : speedColor(v, '#F4F7FA');
+    const fs = Math.min(H * 0.5, W * 0.34, 150), sign = clamp(Math.min(W, H) * 0.24, 40, 86);
+    const br = Math.min(W, H) * 0.09;
+    const bars = H >= 200, mid = bars ? '40%' : '50%';
+    const corner = (pos) => `<i style="position:absolute;${pos};width:${br}px;height:${br}px;border-color:#6D9EEB;border-style:solid;border-width:0"></i>`;
+    return `<div class="pc ${pv ? '' : 'clickable'}" ${pv ? '' : 'data-act="panel:CAR"'} style="border-radius:${LOOK.corner}px;background-image:linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px),linear-gradient(180deg,rgba(52,60,72,.92),rgba(26,31,39,.95));background-size:${W / 12}px ${W / 12}px,${W / 12}px ${W / 12}px,auto">` +
+      corner(`left:16px;top:16px;border-left-width:3px;border-top-width:3px;border-top-left-radius:6px`) + corner(`right:16px;bottom:16px;border-right-width:3px;border-bottom-width:3px;border-bottom-right-radius:6px`) +
+      (lim ? `<div style="position:absolute;right:${W * 0.07}px;top:${H * 0.08}px;width:${sign}px;height:${sign}px;border-radius:50%;background:#fff;box-shadow:inset 0 0 0 ${sign * 0.11}px #D3382F,0 6px 14px rgba(0,0,0,.5);display:grid;place-items:center;color:#111;font-weight:700;font-size:${sign * 0.4}px">${lim}</div>` : '') +
+      `<div style="position:absolute;left:${W * 0.18}px;top:${mid};transform:translateY(-55%);display:flex;align-items:baseline;gap:${fs * 0.12}px"><b class="num" style="font-size:${fs}px;font-weight:700;line-height:1;color:#fff;text-shadow:0 0 ${fs * 0.18}px rgba(255,255,255,.45),0 4px 10px rgba(0,0,0,.6)">${txt}</b><span style="font-size:${fs * 0.26}px;color:#C9D1DA;font-weight:300">km/h</span></div>` +
+      `<div style="position:absolute;left:${W * 0.18}px;top:calc(${mid} + ${fs * 0.42}px);width:${fs * (txt.length * 0.55)}px;height:${Math.max(3, fs * 0.04)}px;border-radius:3px;background:${col === '#F4F7FA' ? '#E8B931' : col};box-shadow:0 0 12px ${col === '#F4F7FA' ? '#E8B931' : col}"></div>` + (bars ? speedBars(W, H, v) : '') + `</div>`;
+  }
+
+  // proužky Spotřeba | Dojezd dole v rychloměru (podle Meridianu)
+  function speedBars(W, H, v) {
+    const l = CAR.instantL100, r = CAR.rangeKm, stand = !v;
+    const fs = clamp(H * 0.055, 11, 17), bh = Math.max(4, H * 0.014), pad = W * 0.08;
+    const bar = (lab, val, frac, grad, glow) => `<div class="col" style="flex:1;min-width:0;gap:${H * 0.02}px"><div class="row" style="justify-content:space-between;align-items:baseline"><span style="font-size:${fs}px;letter-spacing:.06em;font-weight:600;color:#C9D1DA">${lab}</span><b class="nowrap" style="font-size:${fs * 1.15}px;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.6)">${val}</b></div><div style="height:${bh}px;border-radius:${bh}px;background:rgba(255,255,255,.12);overflow:hidden;box-shadow:inset 0 1px 2px rgba(0,0,0,.5)"><div style="width:${Math.max(3, Math.round(frac * 100))}%;height:100%;border-radius:${bh}px;background:${grad};box-shadow:0 0 8px ${glow}"></div></div></div>`;
+    const sp = stand ? ['stojí', 0] : l == null ? ['–', 0] : [decimal(l) + ' l/100', clamp(l / 20, 0, 1)];
+    const rg = r == null ? ['–', 0] : [r + ' km', clamp(r / 1000, 0, 1)];
+    return `<div class="row" style="position:absolute;left:${pad}px;right:${pad}px;bottom:${H * 0.11}px;gap:${W * 0.08}px">` +
+      bar('SPOTŘEBA', sp[0], sp[1], 'linear-gradient(90deg,#FF5A4E,#FF9A7A)', 'rgba(255,90,78,.6)') +
+      bar('DOJEZD', rg[0], rg[1], 'linear-gradient(90deg,#E9F7F5,#3FD0C9)', 'rgba(63,208,201,.6)') + `</div>`;
+  }
+
+  // ---------- stav vozu (obrázek 3711) ----------
+  const SPOTS = [['bonnet', 50, 8.5], ['frontLeft', 3, 29], ['frontRight', 97, 29], ['rearLeft', 3, 45], ['rearRight', 97, 45], ['tailgate', 50, 67]];
+  const NAMES = { frontLeft: 'levé přední dveře', frontRight: 'pravé přední dveře', rearLeft: 'levé zadní dveře', rearRight: 'pravé zadní dveře', tailgate: 'víko kufru', bonnet: 'kapota' };
+  function carP(c, W, H, pv) {
+    const d = CAR.linked ? (CAR.doors || {}) : null, open = d ? Object.keys(NAMES).filter(k => d[k]) : [];
+    const st = !d ? ['Bez dat z auta', '#8D99A7'] : open.length ? [open.length === 1 ? 'Otevřeno: ' + NAMES[open[0]] : 'Otevřeno: ' + open.length + '×', '#FF5A4E'] : ['Vše zavřeno', '#34D06B'];
+    const hb = CAR.handbrake === true ? 'zatažená' : CAR.handbrake === false ? 'uvolněná' : '–', li = CAR.headlights === true ? 'zapnutá' : CAR.headlights === false ? 'vypnutá' : '–';
+    const head = clamp(W * 0.07, 14, 22), big = clamp(W * 0.1, 18, 34);
+    const ih = H * 0.62, iw = ih * 439 / 973, ix = (W - iw) / 2, iy = H * 0.19;
+    const dots = d ? SPOTS.map(([k, x, y]) => { const op = !!d[k], col = op ? '#FF5A4E' : '#4C8DFF'; return `<i style="position:absolute;left:${ix + iw * x / 100}px;top:${iy + ih * y / 100 * 1.36}px;width:14px;height:14px;margin:-7px;border-radius:50%;background:${col};box-shadow:0 0 0 5px ${col}33,0 0 14px ${col}"></i>`; }).join('') : '';
+    const foot = (l, v, al) => `<div style="text-align:${al}"><div style="font-size:${head}px;letter-spacing:1px;color:#AEB8C4;font-weight:600">${l}</div><div style="font-size:${head * 1.15}px;color:#F0F3F6;margin-top:2px">${v}</div></div>`;
+    return `<div class="pc ${pv ? '' : 'clickable'}" ${pv ? '' : 'data-act="panel:CAR"'} style="border-radius:${LOOK.corner}px">` +
+      `<div style="position:absolute;left:${W * 0.08}px;top:${H * 0.045}px"><div style="font-size:${head}px;letter-spacing:1px;color:#AEB8C4;font-weight:600">STAV VOZU</div><div style="font-size:${big}px;font-weight:700;color:${st[1]};margin-top:2px;white-space:nowrap">${st[0]}</div></div>` +
+      `<img src="assets/car_407sw.png" style="position:absolute;left:${ix}px;top:${iy}px;width:${iw}px;height:${ih}px;filter:drop-shadow(0 16px 20px rgba(0,0,0,.7))">${dots}` +
+      `<div style="position:absolute;left:${W * 0.08}px;right:${W * 0.08}px;bottom:${H * 0.04}px;display:flex;justify-content:space-between">${foot('RUČNÍ BRZDA', hb, 'left')}${foot('SVĚTLA', li, 'right')}</div></div>`;
+  }
+  for (const [t, fn] of [['SPEED_GAUGE', speedP], ['DOORS', carP]]) {
+    const base = W_RENDER[t];
+    W_RENDER[t] = (c, W, H, pv) => c.look === 1 ? fn(c, W, H, pv) : base(c, W, H, pv);
+  }
+
+  // ---------- rychlá navigace 18 × 5 (obrázek 3708) ----------
+  const NAVI = {
+    home: '<svg viewBox="0 0 24 24" fill="none" stroke="#4CC46B" stroke-width="2" stroke-linejoin="round"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg>',
+    work: '<svg viewBox="0 0 24 24" fill="none" stroke="#5AA8E6" stroke-width="2" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5h6v2"/></svg>',
+    fuel: '<svg viewBox="0 0 24 24" fill="none" stroke="#E0B23C" stroke-width="2" stroke-linejoin="round"><path d="M5 20V5a1 1 0 0 1 1-1h7a1 1 0 0 1 1 1v15M4 20h11M5 10h9M14 9h2l2 2v6a1.5 1.5 0 0 0 3 0V9l-3-3"/></svg>',
+    park: '<svg viewBox="0 0 24 24" fill="none" stroke="#9B7BEA" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M10 16V8h3a2.5 2.5 0 0 1 0 5h-3"/></svg>',
+    star: '<svg viewBox="0 0 24 24" fill="none" stroke="#E86A8A" stroke-width="2" stroke-linejoin="round"><path d="M12 4l2.4 5 5.6.6-4.2 3.8 1.2 5.6L12 16.3 7 19l1.2-5.6L4 9.6 9.6 9z"/></svg>'
+  };
+  const NAV_DEF = [{ name: 'Domů', icon: 'home', addr: '' }, { name: 'Práce', icon: 'work', addr: '' }, { name: 'Čerpací stanice', icon: 'fuel', addr: 'čerpací stanice' }, { name: 'Parkoviště', icon: 'park', addr: 'parkoviště' }];
+  const navT = () => { const l = S.prefs.navTargets || NAV_DEF; return l.map((t, i) => Object.assign({}, t, { addr: i === 0 ? S.prefs.homeAddress : i === 1 ? S.prefs.workAddress : t.addr })); };
+  WT.QUICK_NAV = ['Rychlá navigace', 'Domů | Práce (volitelně další dva cíle); otevře navigaci Mapy.com v plovoucím okně. Rozložení 1 × 2 nebo 2 × 2 přepneš tlačítkem Vzhled', 'NAVIGATION', 3, 3, 2, 1];
+  WT.QUICK_NAV.grid = [18, 5];
+  W_RENDER.QUICK_NAV = (c, W, H, pv) => {
+    const four = c.look === 1, list = navT().slice(0, four ? 4 : 2);
+    return `<div class="qn" style="grid-template-columns:1fr 1fr;grid-template-rows:${four ? '1fr 1fr' : '1fr'}">${list.map((t, i) => `<div class="t" ${pv ? '' : `data-act="qnav:${i}" data-long="qnavedit:${i}"`} style="${four ? '' : 'font-size:22px'}">${NAVI[t.icon] || NAVI.star}<span class="nowrap" style="overflow:hidden;text-overflow:ellipsis">${esc(t.name)}</span></div>`).join('')}</div>`;
+  };
+
+  // ---------- OBD dlaždice 9 × 6 (obrázek 3713/3714) ----------
+  const TILE = {
+    BOOST: ['Plnicí tlak turba', 'bar', o => o.mapKpa == null ? null : Math.max(0, (o.mapKpa - (o.baroKpa || 100)) / 100), v => v < 0.05 ? 'Bez přetlaku' : v > 1.3 ? 'Vysoký přetlak' : 'Přeplňování', 'line', 'mapKpa', 2],
+    AMBIENT: ['Venkovní teplota', '°C', o => o.ambientC, v => v <= 3 ? 'Pozor, může klouzat' : 'Venku', 'none', null, 0],
+    THROTTLE: ['Plyn', '%', o => o.throttlePct, v => v < 3 ? 'Plyn uvolněný' : v > 80 ? 'Plný plyn' : 'Sešlápnutý', 'ring', null, 0],
+    RPM: ['Otáčky', 'ot/min', o => o.rpm, v => v < 1000 ? 'Volnoběh' : v > 4000 ? 'Vysoké otáčky' : 'Jízda', 'spark', 'rpm', 0],
+    SPEED: ['Rychlost', 'km/h', o => GPS.speed != null ? GPS.speed : o.speedKmh, v => v < 1 ? 'Vůz stojí' : 'Jízda', 'line', 'speedKmh', 0],
+    COOLANT: ['Chladivo', '°C', o => o.coolantC, v => v < 60 ? 'Studený motor' : v >= 108 ? 'Přehřátí!' : 'Provozní teplota', 'ticks', null, 0],
+    BATTERY: ['Akumulátor', 'V', o => CAR.volts != null ? CAR.volts : o.volts, v => v < 12.2 ? 'Slabé dobíjení' : v > 14.8 ? 'Přebíjení' : v >= 13.2 ? 'Dobíjí' : 'V pořádku', 'battery', null, 1],
+    INTAKE: ['Nasávaný vzduch', '°C', o => o.intakeC, () => 'Teplota v sání', 'line', 'intakeC', 0],
+    MAP: ['Tlak v sání', 'kPa', o => o.mapKpa, () => 'Absolutní tlak', 'wave', 'mapKpa', 0],
+    LOAD: ['Zatížení motoru', '%', o => o.loadPct, () => 'Vypočtená zátěž', 'ring', null, 0],
+    MAF: ['Průtok vzduchu', 'g/s', o => o.mafGs, v => v < 8 ? 'Volnoběh' : 'Jízda', 'wave', 'mafGs', 1],
+    RAIL: ['Tlak v railu', 'bar', o => o.railBar, () => 'Common rail', 'wave', 'railBar', 0]
+  };
+  const BLUE = '#6FA3E6', AMBER = '#F0904A';
+  const warnOf = (k, v) => v != null && ((k === 'BATTERY' && (v < 12.2 || v > 14.8)) || (k === 'COOLANT' && v >= 108) || (k === 'RPM' && v > 4500));
+  function viz(kind, k, v, w, h, warn) {
+    const col = warn ? AMBER : BLUE;
+    if (kind === 'none') return '';
+    if (kind === 'ring') { const r = h * 0.4, p = clamp((v || 0) / 100, 0, 1); return `<svg width="${h}" height="${h}"><circle cx="${h / 2}" cy="${h / 2}" r="${r}" stroke="rgba(255,255,255,.12)" stroke-width="${h * 0.09}" fill="none"/><path d="${arcPath(h / 2, h / 2, r, -90, Math.max(2, 360 * p))}" stroke="${col}" stroke-width="${h * 0.09}" fill="none" stroke-linecap="round"/></svg>`; }
+    if (kind === 'ticks') { const n = 17, p = clamp(((v || 40) - 40) / 80, 0, 1); let s = ''; for (let i = 0; i < n; i++) { const a = Math.PI * (1 + i / (n - 1)), x0 = h + Math.cos(a) * h * 0.72, y0 = h * 0.9 + Math.sin(a) * h * 0.72, x1 = h + Math.cos(a) * h * 0.92, y1 = h * 0.9 + Math.sin(a) * h * 0.92; s += `<line x1="${x0}" y1="${y0}" x2="${x1}" y2="${y1}" stroke="${i / (n - 1) <= p ? col : 'rgba(255,255,255,.18)'}" stroke-width="3" stroke-linecap="round"/>`; } return `<svg width="${h * 2}" height="${h}">${s}</svg>`; }
+    if (kind === 'battery') { const p = clamp(((v || 12) - 11.5) / 3, 0.06, 1), bw = h * 1.55; return `<svg width="${bw + 8}" height="${h}"><rect x="1" y="2" width="${bw}" height="${h - 4}" rx="8" stroke="rgba(255,255,255,.35)" stroke-width="2" fill="none"/><rect x="${bw + 2}" y="${h * 0.32}" width="5" height="${h * 0.36}" rx="2" fill="rgba(255,255,255,.35)"/><rect x="7" y="8" width="${Math.max(8, (bw - 12) * p)}" height="${h - 16}" rx="5" fill="${col}" style="filter:drop-shadow(0 0 6px ${col})"/></svg>`; }
+    // čára / vlnovka z historie hodnot
+    const a = (hist[TILE[k][5]] || []).map(x => x[1]);
+    let pts;
+    if (kind === 'line' && a.length < 3) pts = [[0, h / 2], [w, h / 2]];
+    else {
+      const src = a.length >= 3 ? a : Array.from({ length: 24 }, (_, i) => Math.sin(i * 1.3));
+      const mn = Math.min(...src), mx = Math.max(...src), sp = mx - mn || 1;
+      pts = src.map((y, i) => [i / (src.length - 1) * w, h * 0.15 + (1 - (y - mn) / sp) * h * 0.7]);
+      if (kind === 'line' && sp < 1e-6) pts = [[0, h / 2], [w, h / 2]];
+    }
+    return `<svg width="${w}" height="${h}"><polyline points="${pts.map(p => p[0].toFixed(1) + ',' + p[1].toFixed(1)).join(' ')}" fill="none" stroke="${col}" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/></svg>`;
+  }
+  const fmt = (k, v) => v == null ? '–' : TILE[k][6] ? decimal(v, k === 'BOOST' ? 2 : 1) : String(Math.round(v));
+  function obdTile(k, W, H, pv) {
+    const m = TILE[k], o = obd2(), v = o.connected || k === 'BATTERY' || k === 'SPEED' ? m[2](o) : null, warn = warnOf(k, v);
+    const small = H < 130, fs = clamp(Math.min(H * (small ? 0.36 : 0.32), W * 0.2), 22, 72), vh = clamp(H * (small ? 0.22 : 0.3), 18, 70);
+    const sub = v == null ? (o.connected ? 'bez dat' : 'OBD odpojeno') : m[3](v);
+    return `<div class="pc ${pv ? '' : 'clickable'}" ${pv ? '' : 'data-act="panel:OBD"'} style="border-radius:${LOOK.corner}px;padding:${H * 0.1}px ${W * 0.08}px">` +
+      `<div class="cap" style="position:absolute;left:${W * 0.08}px;top:${H * 0.1}px">${m[0]}</div>` +
+      `<div style="position:absolute;right:${W * 0.06}px;top:${small ? H * 0.4 : H * 0.1}px">${viz(m[4], k, v, W * (small ? 0.4 : 0.46), vh, warn)}</div>` +
+      `<div style="position:absolute;left:${W * 0.08}px;bottom:${H * 0.1}px;right:${W * 0.06}px"><div style="display:flex;align-items:baseline;gap:8px"><b class="num" style="font-size:${fs}px;font-weight:300;line-height:1;color:${warn ? AMBER : '#F0F3F6'}">${fmt(k, v)}</b><span style="font-size:${fs * 0.42}px;color:#9AA6B4">${m[1]}</span></div>${small ? '' : `<div class="sub" style="color:${warn ? AMBER : '#8D99A7'};margin-top:4px">${sub}</div>`}</div></div>`;
+  }
+  const OLD = { M_RPM: 'RPM', M_COOLANT: 'COOLANT', M_INTAKE: 'INTAKE', M_LOAD: 'LOAD', M_THROTTLE: 'THROTTLE', M_BOOST: 'BOOST' };
+  for (const k of Object.keys(TILE)) {
+    const t = 'M_' + k;
+    if (!WT[t]) WT[t] = [m0(k), '', 'VEHICLE', 1.5, 3, 1, 2];
+    WT[t][0] = TILE[k][0]; WT[t][1] = ({ BOOST: 'Přetlak turba nad atmosférickým tlakem (OBD)', AMBIENT: 'Venkovní teplota z OBD', SPEED: 'Rychlost z GPS, bez GPS z OBD', BATTERY: 'Napětí palubní sítě a stav dobíjení', MAP: 'Absolutní tlak v sacím potrubí (OBD)', MAF: 'Hmotnostní průtok vzduchu (OBD)', RAIL: 'Tlak paliva v common railu (OBD)' })[k] || WT[t][1];
+    WT[t][3] = 1.5; WT[t][4] = 3; WT[t].grid = [9, 6];
+    W_RENDER[t] = (c, W, H, pv) => obdTile(k, W, H, pv);
+  }
+  function m0(k) { return TILE[k][0]; }
+  // Spotřeba a dojezd z palubního počítače jsou nově v proužku Spotřeba | Dojezd.
+  RETIRED.push('M_INSTANT', 'M_RANGE', 'OBD_ALL', 'DOCK_PHONE', 'DOCK_MUSIC', 'DOCK_NAV', 'DOCK_WEATHER');
+
+  // ---------- Spotřeba | Dojezd (proužek 6 × 2) ----------
+  WT.ECON = ['Spotřeba | Dojezd', 'Proužek s okamžitou spotřebou a dojezdem z palubního počítače (CAN box)', 'VEHICLE', 1, 1, 1, 1];
+  WT.ECON.grid = [6, 2];
+  W_RENDER.ECON = (c, W, H, pv) => {
+    const fs = clamp(Math.min(H * 0.42, W * 0.1), 14, 40);
+    const half = (l, v, u, warn) => `<div class="col" style="flex:1;min-width:0;justify-content:center;padding:0 ${W * 0.04}px"><div class="cap" style="font-size:${clamp(fs * 0.42, 9, 13)}px">${l}</div><div class="nowrap"><b class="num" style="font-size:${fs}px;font-weight:300;color:${warn ? AMBER : '#F0F3F6'}">${v}</b> <span style="font-size:${fs * 0.45}px;color:#9AA6B4">${u}</span></div></div>`;
+    return `<div class="pc ${pv ? '' : 'clickable'}" ${pv ? '' : 'data-act="panel:CAR"'} style="border-radius:${Math.min(LOOK.corner, H / 2)}px;display:flex;align-items:stretch">${half('Spotřeba', CAR.instantL100 != null ? decimal(CAR.instantL100) : '–', 'l/100', CAR.instantL100 > 12)}<div style="width:1px;margin:${H * 0.2}px 0;background:rgba(255,255,255,.12)"></div>${half('Dojezd', CAR.rangeKm != null ? CAR.rangeKm : '–', 'km', CAR.rangeKm != null && CAR.rangeKm < 80)}</div>`;
+  };
+
+  // ---------- Kontrola vozu 9 × 12 ----------
+  function checks() {
+    const o = obd2(), v = CAR.volts != null ? CAR.volts : o.volts, d = CAR.linked ? (CAR.doors || {}) : null, open = d ? Object.keys(NAMES).filter(k => d[k]) : [];
+    const codes = DTC.codes || [], warns = (CAR.warnings || []);
+    const motor = !o.connected ? ['Motor', 'OBD odpojeno', 'none'] : codes.length ? ['Motor', `Chladivo ${o.coolantC != null ? o.coolantC + ' °C' : '–'} · kódy závad: ${codes.join(', ')}`, 'warn'] : o.coolantC >= 108 ? ['Motor', `Přehřátí: ${o.coolantC} °C`, 'bad'] : ['Motor', `Chladivo ${o.coolantC != null ? o.coolantC + ' °C' : '–'} · bez závad`, 'ok'];
+    const charge = v == null ? ['Dobíjení', 'bez dat', 'none'] : v < 12.2 ? ['Dobíjení', `Napětí ${decimal(v)} V${o.rpm ? ` při ${o.rpm} ot/min` : ''} (běžně 13,5–14,6 V)`, 'warn'] : ['Dobíjení', `Napětí ${decimal(v)} V`, 'ok'];
+    const doors = !d ? ['Dveře a víka', 'bez dat z auta', 'none'] : open.length ? ['Dveře a víka', 'Otevřeno: ' + open.map(k => NAMES[k]).join(', '), 'warn'] : ['Dveře a víka', 'Vše zavřeno', 'ok'];
+    const wr = !CAR.linked ? ['Výstrahy', 'bez dat z auta', 'none'] : warns.length ? ['Výstrahy', warns.map(w => (S.warningLabels || {})[w] || 'výstraha ' + w).join(', '), 'bad'] : ['Výstrahy', 'Žádné', 'ok'];
+    return [motor, charge, doors, wr];
+  }
+  const LC = { ok: '#34D06B', warn: AMBER, bad: '#FF5A4E', none: '#5D6773' };
+  WT.CAR_CHECK = ['Kontrola vozu', 'Motor, dobíjení, dveře a výstrahy na jednom místě; tlačítkem spustíš úplný test (chybové kódy)', 'VEHICLE', 1.5, 7, 1, 3];
+  WT.CAR_CHECK.grid = [9, 12];
+  W_RENDER.CAR_CHECK = (c, W, H, pv) => {
+    const l = checks(), bad = l.filter(x => x[2] === 'warn' || x[2] === 'bad').length;
+    const rows = l.map((r, i) => `<div style="flex:1;display:flex;gap:14px;align-items:center;border-top:1px solid rgba(255,255,255,.07);min-height:0"><span class="ld" style="background:${LC[r[2]]};box-shadow:0 0 10px ${LC[r[2]]}"></span><div style="min-width:0"><div style="font-size:20px;color:#EEF2F6">${r[0]}</div><div class="sub" style="color:${r[2] === 'ok' || r[2] === 'none' ? '#8D99A7' : LC[r[2]]};font-size:15px">${esc(r[1])}</div></div></div>`).join('');
+    return `<div class="pc" style="border-radius:${LOOK.corner}px;display:flex;flex-direction:column;padding:18px 20px">` +
+      `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><span class="cap">Kontrola vozu</span><span class="sub">${bad ? 'Upozornění: ' + bad : 'Vše v pořádku'}</span></div>${rows}` +
+      `<div class="btn4 blue ${pv ? '' : 'clickable'}" ${pv ? '' : 'data-act="diag:run"'} style="height:54px;margin-top:10px">Zkontrolovat znovu</div></div>`;
+  };
+
+  // ---------- Chybové kódy 15 × 7 ----------
+  WT.DTC = ['Chybové kódy', 'Načtení a vymazání chybových kódů motoru (OBD režim 03/04) s popisem z databáze', 'VEHICLE', 2.5, 4, 2, 3];
+  WT.DTC.grid = [15, 7];
+  W_RENDER.DTC = (c, W, H, pv) => {
+    const o = V40.obd(), codes = DTC.codes, n = codes ? codes.length : null;
+    const list = codes ? codes.slice(0, H > 260 ? 3 : 2).map(k => `<div class="nowrap" style="font-size:16px;overflow:hidden;text-overflow:ellipsis"><b style="color:${AMBER};font-weight:600">${k}</b>&nbsp; ${esc(dtcText(k))}</div>`).join('') : `<div class="sub">${o.connected ? 'Klepni na Načíst' : 'Připoj OBD adaptér'}</div>`;
+    return `<div class="pc" style="border-radius:${LOOK.corner}px;display:flex;flex-direction:column;padding:16px 20px">` +
+      `<div style="display:flex;align-items:center;gap:10px"><span class="cap" style="flex:1">Chybové kódy</span>${DTC.at ? `<span class="sub">načteno ${hm(DTC.at)}${DTC.sample ? ' · ukázka' : ''}</span>` : ''}<div class="rbtn ${pv ? '' : 'clickable'}" ${pv ? '' : 'data-act="dtc:search"'} style="width:42px;height:42px;box-shadow:inset 0 0 0 1.5px #2f5da8;background:#0e1828">${icon('search', 26, '#cfe0ff')}</div></div>` +
+      `<div style="display:flex;align-items:baseline;gap:10px;margin-top:2px"><b class="num" style="font-size:40px;line-height:1.1;font-weight:300;color:${n ? AMBER : n === 0 ? '#34D06B' : '#8D99A7'}">${n == null ? '–' : n}</b><span class="sub" style="font-size:18px">${n == null ? 'nenačteno' : n === 1 ? 'kód' : n >= 2 && n <= 4 ? 'kódy' : 'kódů'}</span></div>` +
+      `<div style="flex:1;min-height:0;display:flex;flex-direction:column;gap:6px;overflow:hidden">${list}</div>` +
+      `<div style="display:flex;gap:12px;margin-top:10px"><div class="btn4 blue ${pv ? '' : 'clickable'}" ${pv ? '' : 'data-act="dtc:read"'} style="flex:1;height:48px">Načíst</div><div class="btn4 dark ${pv ? '' : 'clickable'}" ${pv ? '' : 'data-act="dtc:clear"'} style="flex:1;height:48px">Vymazat</div></div></div>`;
+  };
+
+  // ---------- Monitory 15 × 5 ----------
+  WT.MONITORS = ['Monitory', 'Připravenost testů emisí (OBD režim 01, PID 01) a kontrolka motoru', 'VEHICLE', 2.5, 3, 2, 2];
+  WT.MONITORS.grid = [15, 5];
+  W_RENDER.MONITORS = (c, W, H, pv) => {
+    const m = monitors(), codes = DTC.codes || [];
+    const mil = codes.length > 0;
+    const grid = m ? m.map(([n, s]) => `<div class="nowrap" style="display:flex;align-items:center;gap:8px;font-size:15px;line-height:22px;color:#D5DCE4"><span class="ld" style="width:9px;height:9px;background:${s === 'ok' ? '#34D06B' : AMBER}"></span>${n}</div>`).join('') : `<div class="sub" style="grid-column:1/-1">OBD odpojeno</div>`;
+    return `<div class="pc ${pv ? '' : 'clickable'}" ${pv ? '' : 'data-act="diag:run"'} style="border-radius:${LOOK.corner}px;display:flex;flex-direction:column;padding:12px 18px;gap:6px">` +
+      `<div style="display:flex;justify-content:space-between"><span class="cap">Monitory</span><span style="font-size:15px;color:${mil ? AMBER : '#34D06B'}">${m ? (mil ? 'Kontrolka motoru svítí' : 'Kontrolka motoru nesvítí') : ''}</span></div>` +
+      `<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:0 10px">${grid}</div>` +
+      (codes.length && H > 140 ? `<div style="margin-top:auto;border-radius:12px;background:rgba(255,255,255,.05);padding:6px 14px;font-size:15px;overflow:hidden;text-overflow:ellipsis" class="nowrap"><b style="color:${AMBER}">${codes[0]}</b>&nbsp; ${esc(dtcText(codes[0]))}</div>` : '') + `</div>`;
+  };
+
+  CATEGORIES.DIAG = 'Diagnostika';
+  for (const t of ['CAR_CHECK', 'DTC', 'MONITORS']) WT[t][2] = 'DIAG';
+  for (const k of Object.keys(TILE)) WT['M_' + k][2] = 'DIAG';
+
+  // Velikosti v mřížce 24 × 21 přesně podle Kuby (Widgets.kt gridW/gridH).
+  const _w = wt.w, _h = wt.h;
+  wt.w = t => WT[t].grid ? WT[t].grid[0] : _w(t);
+  wt.h = t => WT[t].grid ? Math.max(1, Math.round(WT[t].grid[1] * S.rows / 21)) : _h(t);
+
+  // Lišta úprav: Vzhled přepíná i rozložení rychlé navigace.
+  const _eb = editBarHtml;
+  editBarHtml = function () {
+    const sel = Layout.page(U.slot).cells.find(c => c.id === U.selected);
+    let h = _eb();
+    if (sel && sel.type === 'QUICK_NAV') h = h.replace(/(data-act="look"[^>]*>)([\s\S]*?)(<\/div>)/, `$1${icon('palette', 26, P.Text)}<span style="font-size:17px;font-weight:600">${sel.look === 1 ? '2 × 2' : '1 × 2'}</span>$3`);
+    return h;
+  };
+
+  // ---------- plovoucí okno navigace ----------
+  const _fl = render;
+  render = function () {
+    _fl();
+    if (U.float !== 'NAVWIN') return;
+    const host = document.getElementById('floatHost'), t = navT()[U.navIdx || 0];
+    const html = `<div class="scrim" data-act="float:close"></div><div class="win" data-stop="1" style="--b:#4FA3FF;top:40px"><div class="wh"><div><b>Navigace – ${esc(t.name)}</b><small>Mapy.com v plovoucím okně · ${esc(t.addr || 'adresa není zadaná')}</small></div><div class="x" data-act="float:close">${icon('close', 30, '#F2F5F9')}</div></div>` +
+      `<div class="map4"><svg width="100%" height="100%" viewBox="0 0 552 330"><rect width="552" height="330" fill="#e8ede3"/><g stroke="#fff" stroke-width="14"><path d="M0 90h552M0 240h552M140 0v330M400 0v330"/></g><path d="M60 300C140 240 160 150 260 140S380 60 470 40" stroke="#2f7df6" stroke-width="9" fill="none" stroke-linecap="round"/><circle cx="60" cy="300" r="11" fill="#2f7df6" stroke="#fff" stroke-width="4"/><path d="M470 40c-10-18-24-26-24-40a24 24 0 0 1 48 0c0 14-14 22-24 40z" transform="translate(0 22)" fill="#e5342f"/></svg><div style="position:absolute;left:14px;top:14px;background:#fff;color:#123;border-radius:12px;padding:8px 12px;font-size:15px;box-shadow:0 4px 12px rgba(0,0,0,.25)">V rádiu tu poběží aplikace Mapy.com</div></div></div>`;
+    if (host._last !== html) { host.innerHTML = html; host._last = html; }
+  };
+
+  // ---------- nastavení: nové členění ----------
+  const D = { soundAlerts: true, diagAuto: true, diagNotify: true, logAuto: true, logMinM: 100, exportEvery: 'off', ghExport: false, ghRepo: '', ghToken: '', fuelRise: true, serviceWatch: true, stkDate: '', serviceDate: '', obdAuto: true, obdInterval: 500, dashBar: true };
+  for (const k of Object.keys(D)) if (S.prefs[k] === undefined) S.prefs[k] = D[k];
+  const note = t => `<div style="color:${P.Muted};font-size:13px;margin:-2px 0 8px;line-height:1.4">${t}</div>`;
+  const H2 = (t, ic) => `<div class="row" style="align-items:center;gap:10px;margin:26px 0 6px">${icon(ic, 26, LOOK.accent)}<div style="font-size:19px;font-weight:700;letter-spacing:1.5px;color:${LOOK.accent}">${t}</div></div>`;
+  const choice = (label, opts, cur, key) => `<div class="srow"><div class="lab">${label}</div></div><div class="hscroll" style="margin:-4px 0 8px">${opts.map(([v, n]) => pill(n, String(cur) === String(v), `sp:${key}:${v}`)).join('')}</div>`;
+  const _sb = settingsBody;
+  settingsBody = function () {
+    const pr = S.prefs, a = S.appearance, o = V40.obd();
+    let h = `<div style="color:${P.Muted};font-size:14px;line-height:1.45">Nastavení je rozdělené do pěti částí. U každé volby je krátce vysvětleno, co dělá.</div>`;
+    h += H2('WIDGETY', 'widgets');
+    h += `<div class="hscroll" style="gap:10px;margin-bottom:8px">` + BACKGROUND_NAMES.map((n, i) => `<div class="col clickable" data-act="ap:bg:${i}" style="align-items:center"><div style="width:56px;height:74px;border-radius:12px;background:${backgroundCss(i, LOOK.light)};box-shadow:inset 0 0 0 ${a.background === i ? 3 : 1}px ${a.background === i ? LOOK.accent : tA(.2)}"></div><div style="color:${P.Muted};font-size:12px">${n}</div></div>`).join('') + `</div>`;
+    h += `<div class="col" style="gap:12px">` + slider('Průhlednost oken a karet', Math.round(a.cardAlpha * 100) + ' %', a.cardAlpha, 0.2, 1, 0.01, 'cardAlpha') + slider('Zaoblené rohy', a.corner + ' dp', a.corner, 0, 36, 1, 'corner') + slider('Mezery mezi widgety', a.gap + ' dp', a.gap, 0, 20, 1, 'gap') + slider('Velikost písma', Math.round(a.textScale * 100) + ' %', a.textScale, 0.8, 1.4, 0.05, 'textScale') + `</div>`;
+    h += choice('Písmo', FONTS, a.font, 'font') + choice('Motiv', [['dark', 'Tmavý'], ['light', 'Světlý'], ['auto', 'Podle systému']], a.theme, 'theme');
+    h += note('Barvu zvýraznění, rámečky a mapy najdeš v Menu › Vzhled.');
+    h += H2('CHOVÁNÍ APLIKACE', 'tune');
+    h += sw('Horní lišta Dash 407', pr.dashBar, 'pref:dashBar') + note('Vlastní lišta s tlačítky Aplikace, Domů, skladby, Nastavení a Zpět místo lišty rádia. V rádiu je potřeba jednou povolit službu přístupnosti „Horní lišta Dash 407“ (Nastavení Androidu › Přístupnost) a oprávnění přes adb. Pojistka: podržením Domů na 3 s se lišta vypne.');
+    h += tf('Mapy.com API klíč', 'mapyKeyFake', '') + note('Klíč získáš zdarma na developer.mapy.com (Můj účet › API klíče). Zůstává jen v rádiu, do GitHubu se nikdy nenahraje. V sandboxu se nezadává.');
+    h += tf('Adresa Domů', 'homeAddress', pr.homeAddress) + tf('Adresa Práce', 'workAddress', pr.workAddress) + note('Cíle pro widget Rychlá navigace. Stačí ulice a město, Mapy.com adresu dohledají.');
+    h += slider('Délka úvodní animace', decimal(a.introSeconds) + ' s', a.introSeconds, 2, 8, 0.5, 'introSeconds');
+    h += sw('Zvukové výstrahy', pr.soundAlerts, 'pref:soundAlerts') + note('Krátké pípnutí při otevřených dveřích za jízdy, přehřátí motoru, nízkém napětí a nové chybě motoru.');
+    h += H2('OBD', 'bluetooth');
+    h += `<div class="srow"><div class="lab">Zařízení</div><div style="color:${P.Muted}">OBDII (ELM327 v2.1)</div></div><div class="srow"><div class="lab">Stav spojení</div><div style="color:${o.connected ? '#34D06B' : P.Muted}">${o.connected ? 'Připojeno · čtu data' : 'Odpojeno'}</div></div>`;
+    h += choice('Frekvence obnovení dat', [[250, '4× za s'], [500, '2× za s'], [1000, '1× za s'], [2000, 'každé 2 s']], pr.obdInterval, 'obdInterval') + note('Častější čtení = plynulejší ručičky, ale levný adaptér ELM327 může nestíhat. Doporučeno 2× za sekundu.');
+    h += sw('Připojit automaticky po spuštění', pr.obdAuto, 'pref:obdAuto') + `<div class="row" style="gap:8px;margin:4px 0">${btn('Vybrat adaptér a podrobnosti', 'panel:OBD')}</div>`;
+    h += H2('DIAGNOSTIKA', 'build');
+    h += sw('Automatická kontrola 10 s po nastartování', pr.diagAuto, 'pref:diagAuto') + note('Po nastartování motoru Dash 407 načte chybové kódy a monitory. Výsledek ukáže widget Kontrola vozu.');
+    h += sw('Upozornění na výstrahy', pr.diagNotify, 'pref:diagNotify') + note('Když přibude chybový kód nebo výstraha z CAN, objeví se upozornění nahoře na ploše.');
+    h += `<div class="row" style="gap:8px;flex-wrap:wrap;margin:6px 0">${btn('Databáze kódů / hledání', 'dtc:search')}${btn('Spustit úplný test', 'diag:run', true)}</div>`;
+    h += H2('KNIHA JÍZD', 'menu_book');
+    h += sw('Zapisovat jízdy automaticky', pr.logAuto, 'pref:logAuto') + note('Jízda = od nastartování do vypnutí motoru (otáčky z OBD), bez OBD podle GPS.');
+    h += choice('Nejkratší délka pro zápis', [[100, '100 m'], [300, '300 m'], [500, '500 m'], [1000, '1 km']], pr.logMinM, 'logMinM');
+    h += choice('Automatický export do Excelu', [['off', 'Vypnuto'], ['day', 'Denně'], ['week', 'Týdně'], ['month', 'Měsíčně']], pr.exportEvery, 'exportEvery') + note('Soubor .xlsx se uloží do Stažené/Dash407.');
+    h += sw('Export na GitHub po nastartování', pr.ghExport, 'pref:ghExport') + note('Nahraje Excel do tvého <b>soukromého</b> repozitáře. Token (fine-grained, jen Contents: read/write pro to jedno repo) zůstává jen v rádiu.');
+    if (pr.ghExport) h += tf('Repozitář (uživatel/název)', 'ghRepo', pr.ghRepo) + tf('Token', 'ghTokenFake', '');
+    h += `<div class="row" style="gap:8px;flex-wrap:wrap;margin:6px 0">${btn('Otevřít knihu jízd', 'panel:LOGBOOK')}${btn('Sdílet / odeslat', 'share:log')}</div>`;
+    h += sw('Zapisovat tankování automaticky', pr.autoFuel, 'pref:autoFuel') + note('U čerpací stanice (podle OpenStreetMap) se po minutě stání nabídne zápis tankování.');
+    h += sw('Upozornění na nárůst spotřeby', pr.fuelRise, 'pref:fuelRise') + note('Když je poslední nádrž o 15 % horší než dlouhodobý průměr.');
+    h += sect('Servis') + sw('Hlídat servisní prohlídky', pr.serviceWatch, 'pref:serviceWatch') + note('Upozorní 30 dní nebo 1 000 km před termínem oleje, filtrů, brzd a STK.');
+    h += tf('Nejbližší servis (datum)', 'serviceDate', pr.serviceDate, 'date') + tf('STK platí do', 'stkDate', pr.stkDate, 'date');
+    h += `<div class="row" style="gap:8px;flex-wrap:wrap;margin:6px 0">${btn('Otevřít servisní knížku', 'panel:SERVICE')}${btn('Export do Excelu', 'share:svcx')}${btn('Sdílet / odeslat', 'share:svc')}</div>`;
+    h += H2('SANDBOX A SYSTÉM', 'settings');
+    return h + _sb();
+  };
+  const _in = onInput;
+  onInput = function (e, final) {
+    const f = e.target.dataset && e.target.dataset.f;
+    if (f === 'ghRepo' || f === 'serviceDate' || f === 'stkDate') { S.prefs[f] = e.target.value; save(); return; }
+    if (f === 'mapyKeyFake' || f === 'ghTokenFake') return; // klíče se v sandboxu neukládají (veřejné repo)
+    return _in(e, final);
+  };
+
+  // ---------- akce ----------
+  function readDtc() {
+    const o = V40.obd();
+    if (!o.connected) { toast('OBD adaptér není připojený'); return; }
+    DTC.codes = S.prefs.dataMode === 'demo' ? ['P0401'] : []; DTC.at = Date.now(); DTC.sample = S.prefs.dataMode === 'demo';
+    toast(DTC.codes.length ? `Načteno: ${DTC.codes.length} kód (ukázka)` : 'Bez chybových kódů'); render();
+  }
+  function searchDialog() {
+    const q = (U.dtcQ || '').trim().toUpperCase();
+    const hits = Object.keys(DTC_DB).filter(k => !q || k.includes(q) || DTC_DB[k].toUpperCase().includes(q)).slice(0, 30);
+    dialog('Databáze chybových kódů', `<div class="row" style="gap:8px"><input class="tf" style="flex:1" data-f="dlg.q" placeholder="Kód nebo slovo, např. P0401 nebo turbo" value="${esc(U.dtcQ || '')}">${btn('Hledat', 'dtc:find', true)}</div><div style="max-height:380px;overflow:auto;margin-top:10px">${hits.map(k => `<div style="padding:8px 2px;border-bottom:1px solid ${P.Line}"><b style="color:${AMBER}">${k}</b> ${esc(DTC_DB[k])}</div>`).join('') || `<div style="color:${P.Muted}">Nic nenalezeno.</div>`}</div><div style="color:${P.Muted};font-size:12px;margin-top:8px">Obecné kódy podle normy SAE J2012. Kódy výrobce (P1xxx) popisuje jen diagnostika PSA.</div>`, [['Zavřít', 'dlgclose']]);
+  }
+  const _act2 = act;
+  act = function (name, el, e) {
+    const [a, b, c] = name.split(':');
+    switch (a) {
+      case 'voice': toast('V rádiu se spustí hlasový asistent (Google)'); return;
+      case 'qnav': { const t = navT()[+b]; if (!t.addr) { toast(`Nejdřív zadej adresu – podrž tlačítko ${t.name}`); return; } U.navIdx = +b; U.float = 'NAVWIN'; render(); return; }
+      case 'qnavedit': {
+        const t = navT()[+b]; U.dlg = { name: t.name, addr: t.addr, i: +b };
+        dialog('Cíl navigace', `<div class="tflabel">Název</div><input class="tf" data-f="dlg.name" maxlength="20" value="${esc(t.name)}"><div class="tflabel">Adresa nebo hledání</div><input class="tf" data-f="dlg.addr" value="${esc(t.addr || '')}"><div class="hscroll" style="margin-top:10px">${Object.keys(NAVI).map(k => `<div class="pill clickable" data-act="qnicon:${k}" style="background:${tA(.07)}">${NAVI[k].replace('<svg', '<svg width="24" height="24"')}</div>`).join('')}</div>`, [['Zrušit', 'dlgclose'], ['Uložit', 'qnavsave']]);
+        return;
+      }
+      case 'qnicon': U.dlg.icon = b; toast('Ikona vybrána'); return;
+      case 'qnavsave': {
+        const l = (S.prefs.navTargets || NAV_DEF).map(x => Object.assign({}, x)), i = U.dlg.i;
+        l[i].name = (U.dlg.name || l[i].name).slice(0, 20); if (U.dlg.icon) l[i].icon = U.dlg.icon;
+        if (i === 0) S.prefs.homeAddress = U.dlg.addr || ''; else if (i === 1) S.prefs.workAddress = U.dlg.addr || ''; else l[i].addr = U.dlg.addr || '';
+        S.prefs.navTargets = l; save(); closeDialog(); render(); return;
+      }
+      case 'look': {
+        const page = Layout.page(U.slot), sel = page.cells.find(x => x.id === U.selected);
+        if (sel && sel.type === 'QUICK_NAV') { U.undo.push([U.slot, page.cells]); Layout.setCells(U.slot, page.cells.map(x => x.id === sel.id ? Object.assign({}, x, { look: sel.look === 1 ? 0 : 1 }) : x)); toast(sel.look === 1 ? 'Rozložení 1 × 2' : 'Rozložení 2 × 2'); render(); return; }
+        break;
+      }
+      case 'dtc':
+        if (b === 'read') { readDtc(); return; }
+        if (b === 'clear') { if (!V40.obd().connected) { toast('OBD adaptér není připojený'); return; } dialog('Vymazat chybové kódy?', 'Vymaže kódy a zhasne kontrolku motoru. Zároveň se vynulují monitory emisí – na STK je pak potřeba nejdřív pár dní jezdit. Mazej jen motor v klidu se zapnutým zapalováním.', [['Zrušit', 'dlgclose'], ['Vymazat', 'dtc:clearok']]); return; }
+        if (b === 'clearok') { DTC.codes = []; DTC.at = Date.now(); closeDialog(); toast('Kódy vymazány'); render(); return; }
+        if (b === 'search') { U.dtcQ = ''; searchDialog(); return; }
+        if (b === 'find') { U.dtcQ = (U.dlg && U.dlg.q) || ''; searchDialog(); return; }
+        return;
+      case 'diag': readDtc(); return;
+      case 'sp': { const v = isNaN(+c) ? c : +c; if (b === 'font' || b === 'theme') S.appearance[b] = c; else S.prefs[b] = v; save(); render(); refreshPanel(); return; }
+      case 'share': toast(b === 'svcx' ? 'V rádiu se uloží Excel servisní knížky do Stažené/Dash407' : 'V rádiu se otevře nabídka Sdílet (e-mail, Disk…)'); return;
+      case 'pref': if (['dashBar', 'soundAlerts', 'diagAuto', 'diagNotify', 'logAuto', 'ghExport', 'fuelRise', 'serviceWatch', 'obdAuto'].includes(b)) { S.prefs[b] = !S.prefs[b]; save(); render(); refreshPanel(); return; } break;
+    }
+    return _act2(name, el, e);
+  };
+  setInterval(() => { if (!U.editing && !U.panel && document.querySelector('[data-cell]')) obd2(); }, 1000);
+  return { DTC_DB, dtcText };
+})();

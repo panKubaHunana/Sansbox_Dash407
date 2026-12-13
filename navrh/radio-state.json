@@ -16,7 +16,7 @@
   "cardAlpha": 0.72,
   "corner": 22,
   "gap": 8,
-  "border": true,
+  "border": false,
   "textScale": 1.0,
   "animations": true,
   "titles": true,
@@ -59,84 +59,79 @@
    "enabled": true,
    "cells": [
     {
-     "id": "h40_0",
+     "id": "h41_0",
      "type": "PHONE_DIAL4",
      "x": 0,
      "y": 0,
-     "w": 4,
-     "h": 16,
-     "scale": 1,
-     "look": 0
+     "w": 3,
+     "h": 12,
+     "scale": 1
     },
     {
-     "id": "h40_1",
+     "id": "h41_1",
      "type": "SPEED_GAUGE",
-     "x": 4,
+     "x": 3,
      "y": 0,
-     "w": 11,
-     "h": 10,
+     "w": 12,
+     "h": 7,
      "scale": 1,
      "look": 1
     },
     {
-     "id": "h40_2",
+     "id": "h41_2",
      "type": "CLOCK",
-     "x": 4,
-     "y": 10,
-     "w": 11,
-     "h": 6,
+     "x": 3,
+     "y": 7,
+     "w": 12,
+     "h": 5,
      "scale": 1,
      "look": 1
     },
     {
-     "id": "h40_3",
+     "id": "h41_3",
      "type": "DOORS",
      "x": 15,
      "y": 0,
      "w": 9,
-     "h": 16,
+     "h": 12,
      "scale": 1,
      "look": 1
     },
     {
-     "id": "h40_4",
-     "type": "DOCK_PHONE",
-     "x": 2,
-     "y": 16,
-     "w": 5,
+     "id": "h41_4",
+     "type": "QUICK_NAV",
+     "x": 0,
+     "y": 12,
+     "w": 18,
      "h": 5,
-     "scale": 1,
-     "look": 0
+     "scale": 1
     },
     {
-     "id": "h40_5",
-     "type": "DOCK_MUSIC",
-     "x": 7,
-     "y": 16,
-     "w": 5,
-     "h": 5,
-     "scale": 1,
-     "look": 0
+     "id": "h41_5",
+     "type": "ECON",
+     "x": 18,
+     "y": 12,
+     "w": 6,
+     "h": 2,
+     "scale": 1
     },
     {
-     "id": "h40_6",
-     "type": "DOCK_NAV",
-     "x": 12,
-     "y": 16,
-     "w": 5,
-     "h": 5,
-     "scale": 1,
-     "look": 0
+     "id": "h41_6",
+     "type": "M_AMBIENT",
+     "x": 18,
+     "y": 14,
+     "w": 6,
+     "h": 3,
+     "scale": 1
     },
     {
-     "id": "h40_7",
-     "type": "DOCK_WEATHER",
-     "x": 17,
-     "y": 16,
-     "w": 5,
-     "h": 5,
-     "scale": 1,
-     "look": 0
+     "id": "h41_7",
+     "type": "DOCK_BAR",
+     "x": 1,
+     "y": 18,
+     "w": 21,
+     "h": 3,
+     "scale": 1
     }
    ]
   },
@@ -253,52 +248,88 @@
   },
   {
    "slot": "DOWN",
-   "name": "Jízda",
+   "name": "Diagnostika",
    "enabled": true,
    "cells": [
     {
-     "id": "d0",
-     "type": "PERF",
+     "id": "d41_0",
+     "type": "CAR_CHECK",
      "x": 0,
      "y": 0,
-     "w": 24,
+     "w": 9,
+     "h": 12,
+     "scale": 1
+    },
+    {
+     "id": "d41_1",
+     "type": "MONITORS",
+     "x": 9,
+     "y": 0,
+     "w": 15,
      "h": 5,
      "scale": 1
     },
     {
-     "id": "d1",
-     "type": "GPS",
-     "x": 0,
+     "id": "d41_2",
+     "type": "DTC",
+     "x": 9,
      "y": 5,
-     "w": 12,
+     "w": 15,
      "h": 7,
      "scale": 1
     },
     {
-     "id": "d2",
-     "type": "VOLTAGE",
-     "x": 12,
-     "y": 5,
-     "w": 12,
-     "h": 7,
-     "scale": 1
-    },
-    {
-     "id": "d3",
-     "type": "DOORS",
+     "id": "d41_3",
+     "type": "M_RPM",
      "x": 0,
      "y": 12,
-     "w": 12,
-     "h": 9,
+     "w": 8,
+     "h": 6,
      "scale": 1
     },
     {
-     "id": "d4",
-     "type": "TRIP_COMPUTER",
-     "x": 12,
+     "id": "d41_4",
+     "type": "M_COOLANT",
+     "x": 8,
      "y": 12,
-     "w": 12,
-     "h": 9,
+     "w": 8,
+     "h": 6,
+     "scale": 1
+    },
+    {
+     "id": "d41_5",
+     "type": "M_BATTERY",
+     "x": 16,
+     "y": 12,
+     "w": 8,
+     "h": 6,
+     "scale": 1
+    },
+    {
+     "id": "d41_6",
+     "type": "M_BOOST",
+     "x": 0,
+     "y": 18,
+     "w": 8,
+     "h": 3,
+     "scale": 1
+    },
+    {
+     "id": "d41_7",
+     "type": "M_RAIL",
+     "x": 8,
+     "y": 18,
+     "w": 8,
+     "h": 3,
+     "scale": 1
+    },
+    {
+     "id": "d41_8",
+     "type": "M_MAF",
+     "x": 16,
+     "y": 18,
+     "w": 8,
+     "h": 3,
      "scale": 1
     }
    ]
