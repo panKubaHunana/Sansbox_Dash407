@@ -317,7 +317,7 @@ function act(name, el) {
     case 'map': toast('Mapa sleduje auto – v rádiu klepnutí otevře Kam jedeme?'); return;
     case 'dial': {
       const k = S.quickDial[+b];
-      if (!k) { act('dialedit:' + b); return; }
+      if (!k || !k.number) { act('dialedit:' + b); return; }
       if (k.number) location.href = 'tel:' + k.number.replace(/\s/g, '');
       else toast(`${k.name}: číslo doplň podržením kolečka`);
       return;
@@ -1153,7 +1153,7 @@ const V41 = (function () {
     const col = v == null ? '#F4F7FA' : speedColor(v, '#F4F7FA');
     const fs = Math.min(H * 0.5, W * 0.34, 150), sign = clamp(Math.min(W, H) * 0.24, 40, 86);
     const br = Math.min(W, H) * 0.09;
-    const bars = H >= 200, mid = bars ? '40%' : '50%';
+    const bars = H >= 200, mid = bars ? '33%' : '50%';
     const corner = (pos) => `<i style="position:absolute;${pos};width:${br}px;height:${br}px;border-color:#6D9EEB;border-style:solid;border-width:0"></i>`;
     return `<div class="pc ${pv ? '' : 'clickable'}" ${pv ? '' : 'data-act="panel:CAR"'} style="border-radius:${LOOK.corner}px;background-image:linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px),linear-gradient(180deg,rgba(52,60,72,.92),rgba(26,31,39,.95));background-size:${W / 12}px ${W / 12}px,${W / 12}px ${W / 12}px,auto">` +
       corner(`left:16px;top:16px;border-left-width:3px;border-top-width:3px;border-top-left-radius:6px`) + corner(`right:16px;bottom:16px;border-right-width:3px;border-bottom-width:3px;border-bottom-right-radius:6px`) +
@@ -1169,7 +1169,7 @@ const V41 = (function () {
     const bar = (lab, val, frac, grad, glow) => `<div class="col" style="flex:1;min-width:0;gap:${H * 0.02}px"><div class="row" style="justify-content:space-between;align-items:baseline"><span style="font-size:${fs}px;letter-spacing:.06em;font-weight:600;color:#C9D1DA">${lab}</span><b class="nowrap" style="font-size:${fs * 1.15}px;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.6)">${val}</b></div><div style="height:${bh}px;border-radius:${bh}px;background:rgba(255,255,255,.12);overflow:hidden;box-shadow:inset 0 1px 2px rgba(0,0,0,.5)"><div style="width:${Math.max(3, Math.round(frac * 100))}%;height:100%;border-radius:${bh}px;background:${grad};box-shadow:0 0 8px ${glow}"></div></div></div>`;
     const sp = stand ? ['stojí', 0] : l == null ? ['–', 0] : [decimal(l) + ' l/100', clamp(l / 20, 0, 1)];
     const rg = r == null ? ['–', 0] : [r + ' km', clamp(r / 1000, 0, 1)];
-    return `<div class="row" style="position:absolute;left:${pad}px;right:${pad}px;bottom:${H * 0.11}px;gap:${W * 0.08}px">` +
+    return `<div class="col" style="position:absolute;left:${pad}px;right:${pad}px;bottom:${H * 0.08}px;gap:${H * 0.035}px">` +
       bar('SPOTŘEBA', sp[0], sp[1], 'linear-gradient(90deg,#FF5A4E,#FF9A7A)', 'rgba(255,90,78,.6)') +
       bar('DOJEZD', rg[0], rg[1], 'linear-gradient(90deg,#E9F7F5,#3FD0C9)', 'rgba(63,208,201,.6)') + `</div>`;
   }
@@ -1177,18 +1177,21 @@ const V41 = (function () {
   // ---------- stav vozu (obrázek 3711) ----------
   const SPOTS = [['bonnet', 50, 8.5], ['frontLeft', 3, 29], ['frontRight', 97, 29], ['rearLeft', 3, 45], ['rearRight', 97, 45], ['tailgate', 50, 67]];
   const NAMES = { frontLeft: 'levé přední dveře', frontRight: 'pravé přední dveře', rearLeft: 'levé zadní dveře', rearRight: 'pravé zadní dveře', tailgate: 'víko kufru', bonnet: 'kapota' };
+  // Stav vozu (připomínky 13. 12.): jen model vozu, u každých dveří jemná záře – zelená zavřeno, červená otevřeno
   function carP(c, W, H, pv) {
-    const d = CAR.linked ? (CAR.doors || {}) : null, open = d ? Object.keys(NAMES).filter(k => d[k]) : [];
-    const st = !d ? ['Bez dat z auta', '#8D99A7'] : open.length ? [open.length === 1 ? 'Otevřeno: ' + NAMES[open[0]] : 'Otevřeno: ' + open.length + '×', '#FF5A4E'] : ['Vše zavřeno', '#34D06B'];
-    const hb = CAR.handbrake === true ? 'zatažená' : CAR.handbrake === false ? 'uvolněná' : '–', li = CAR.headlights === true ? 'zapnutá' : CAR.headlights === false ? 'vypnutá' : '–';
-    const head = clamp(W * 0.07, 14, 22), big = clamp(W * 0.1, 18, 34);
-    const ih = H * 0.62, iw = ih * 439 / 973, ix = (W - iw) / 2, iy = H * 0.19;
-    const dots = d ? SPOTS.map(([k, x, y]) => { const op = !!d[k], col = op ? '#FF5A4E' : '#4C8DFF'; return `<i style="position:absolute;left:${ix + iw * x / 100}px;top:${iy + ih * y / 100 * 1.36}px;width:14px;height:14px;margin:-7px;border-radius:50%;background:${col};box-shadow:0 0 0 5px ${col}33,0 0 14px ${col}"></i>`; }).join('') : '';
-    const foot = (l, v, al) => `<div style="text-align:${al}"><div style="font-size:${head}px;letter-spacing:1px;color:#AEB8C4;font-weight:600">${l}</div><div style="font-size:${head * 1.15}px;color:#F0F3F6;margin-top:2px">${v}</div></div>`;
-    return `<div class="pc ${pv ? '' : 'clickable'}" ${pv ? '' : 'data-act="panel:CAR"'} style="border-radius:${LOOK.corner}px">` +
-      `<div style="position:absolute;left:${W * 0.08}px;top:${H * 0.045}px"><div style="font-size:${head}px;letter-spacing:1px;color:#AEB8C4;font-weight:600">STAV VOZU</div><div style="font-size:${big}px;font-weight:700;color:${st[1]};margin-top:2px;white-space:nowrap">${st[0]}</div></div>` +
-      `<img src="assets/car_407sw.png" style="position:absolute;left:${ix}px;top:${iy}px;width:${iw}px;height:${ih}px;filter:drop-shadow(0 16px 20px rgba(0,0,0,.7))">${dots}` +
-      `<div style="position:absolute;left:${W * 0.08}px;right:${W * 0.08}px;bottom:${H * 0.04}px;display:flex;justify-content:space-between">${foot('RUČNÍ BRZDA', hb, 'left')}${foot('SVĚTLA', li, 'right')}</div></div>`;
+    const d = CAR.linked ? (CAR.doors || {}) : null;
+    const ih = H * 0.9, iw = ih * 439 / 973, ix = (W - iw) / 2, iy = (H - ih) / 2;
+    const g = clamp(iw * 0.42, 30, 90);
+    const glow = SPOTS.filter(([k]) => k !== 'bonnet').map(([k, x, y]) => {
+      const col = !d ? '140,150,165' : d[k] ? '255,70,60' : '52,208,107', a = !d ? 0.25 : d[k] ? 0.85 : 0.55;
+      const w = k === 'tailgate' ? g * 1.5 : g, h = k === 'tailgate' ? g * 0.8 : g * 1.3;
+      return `<i style="position:absolute;left:${ix + iw * x / 100 - w / 2}px;top:${iy + ih * y / 100 * 1.36 - h / 2}px;width:${w}px;height:${h}px;border-radius:50%;background:radial-gradient(closest-side,rgba(${col},${a}),rgba(${col},${a * 0.35}) 55%,rgba(${col},0));pointer-events:none"></i>`;
+    }).join('');
+    const title = !d ? 'Bez dat z auta' : Object.keys(NAMES).filter(k => d[k]).map(k => NAMES[k]).join(', ') || 'Vše zavřeno';
+    // záře pod autem (okolí dveří) + slabší odlesk přes karoserii (mix-blend screen)
+    return `<div class="pc ${pv ? '' : 'clickable'}" ${pv ? '' : 'data-act="panel:CAR"'} title="${title}" style="border-radius:${LOOK.corner}px">${glow}` +
+      `<img src="assets/car_407sw.png" style="position:absolute;left:${ix}px;top:${iy}px;width:${iw}px;height:${ih}px;filter:drop-shadow(0 16px 20px rgba(0,0,0,.7))">` +
+      `<div style="position:absolute;inset:0;mix-blend-mode:screen;opacity:.6;pointer-events:none">${glow}</div></div>`;
   }
   for (const [t, fn] of [['SPEED_GAUGE', speedP], ['DOORS', carP]]) {
     const base = W_RENDER[t];
