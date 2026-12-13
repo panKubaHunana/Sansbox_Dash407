@@ -1461,3 +1461,30 @@ const V41 = (function () {
   setInterval(() => { if (!U.editing && !U.panel && document.querySelector('[data-cell]')) obd2(); }, 1000);
   return { DTC_DB, dtcText };
 })();
+
+// 4.2: na Domů rychloměr a stav vozu na dotyk nereagují – klepnutí otevře rychlé nastavení (jako volné místo)
+(function () {
+  for (const t of ['SPEED_GAUGE', 'DOORS']) {
+    const base = W_RENDER[t];
+    W_RENDER[t] = (c, W, H, pv) => {
+      const h = base(c, W, H, pv);
+      if (pv || U.slot !== 'CENTER') return h;
+      return h.replace(/data-act="[^"]*"/g, '').replace(/data-long="[^"]*"/g, '').replace(/\bclickable\b/g, '') +
+        `<div data-act="bgtap" data-long="editmode" style="position:absolute;left:0;top:0;width:${W}px;height:${H}px"></div>`;
+    };
+  }
+})();
+
+// 4.2: na Domů rychlá volba, rychloměr a stav vozu bez rámečku (přímo na pozadí) – jako LocalBare v rádiu
+(function () {
+  const st = document.createElement('style');
+  st.textContent = '.bare>div,.bare .card,.bare .pc{background:none!important;box-shadow:none!important;border:none!important}.bare .pc>i[style*="border-style"]{display:none}.bare .pc:after,.bare .card:after,.bare .card:before{display:none}';
+  document.head.appendChild(st);
+  for (const t of ['PHONE_DIAL4', 'SPEED_GAUGE', 'DOORS']) {
+    const base = W_RENDER[t];
+    W_RENDER[t] = (c, W, H, pv) => {
+      const h = base(c, W, H, pv);
+      return U.slot === 'CENTER' ? `<div class="bare" style="position:absolute;left:0;top:0;width:${W}px;height:${H}px">${h}</div>` : h;
+    };
+  }
+})();

@@ -1,9 +1,10 @@
 {
-  "version": "4.1",
-  "radioVersion": "4.1",
+  "version": "4.2",
+  "radioVersion": "4.2",
   "date": "2026-12-13",
   "notes": [
-    "Navigace: pod oknem Mapy.com zbývající km, délka trasy, odpočet a čas příjezdu"
+    "Domů: klepnutí na rychloměr nebo stav vozu otevře rychlé nastavení",
+    "Domů: rychlá volba, rychloměr a stav vozu bez rámečku, přímo na pozadí"
   ],
   "build": 1
 }
