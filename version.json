@@ -1,9 +1,9 @@
 {
-  "version": "4.4",
-  "radioVersion": "4.4",
+  "version": "4.5",
+  "radioVersion": "4.5",
   "date": "2026-12-13",
   "notes": [
-    "Diagnostika: plocha je nově Kniha vozu podle Meridianu – tachometr, dnešní jízdy, tankování, servis a tlačítka knih"
+    "Start: Dash 407 se po zapnutí rádia otevře sám (v sandboxu bez změny vzhledu)"
   ],
   "build": 1
 }
