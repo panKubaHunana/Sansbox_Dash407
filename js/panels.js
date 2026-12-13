@@ -954,6 +954,7 @@ const V40 = (function () {
       case 'editmode': U.float = null; U.selected = null; U.editing = true; render(); return;
       case 'float': U.float = b === 'close' || U.float === b ? null : b; armQuick(); render(); return;
       case 'dnav': U.float = null; S.mapyWin = true; render(); toast('Navigace: v rádiu se otevře Mapy.com v plovoucím okně'); return;
+      case 'reportwin': toast('V rádiu se otevře okno Nahlásit problém – popis se odešle jako hlášení'); return;
       case 'dnavoff': if (S.mapyWin) { S.mapyWin = false; render(); toast('Navigace v okně vypnutá'); } return;
       case 'trip4': tripPage[b] = tripPage[b] === 2 ? 1 : 2; render(); return;
       case 'look': {
@@ -1131,28 +1132,29 @@ const V41 = (function () {
 
   // ---------- dok: jeden widget 21 × 3 s pěti tlačítky ----------
   const MIC = `<svg viewBox="0 0 100 100"><defs><linearGradient id="iv5" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7b5cff"/><stop offset=".55" stop-color="#3d7bff"/><stop offset="1" stop-color="#1ec8e0"/></linearGradient></defs><circle cx="50" cy="50" r="50" fill="url(#iv5)"/><rect x="40" y="22" width="20" height="36" rx="10" fill="#fff"/><path d="M30 48a20 20 0 0 0 40 0M50 68v10M38 80h24" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round"/></svg>`;
-  const DOCK5 = [['PHONE', 'Telefon'], ['MUSIC', 'YouTube Music'], ['NAV', 'Navigace'], ['WEATHER', 'Počasí'], ['VOICE', 'Gemini']];
+  const DOCK5 = [['PHONE', 'Telefon'], ['MUSIC', 'YouTube Music'], ['NAV', 'Navigace'], ['WEATHER', 'Počasí'], ['VOICE', 'Gemini'], ['REPORT', 'Nahlásit problém']];
   // 4.3: lesklé kulaté tlačítka s kovovým rámem (podle přiloženého obrázku)
-  const GL = [['#3FE04B', '#16A82C', '#063D0C'], ['#E5393F', '#B5141B', '#2A0508'], ['#F4C51C', '#C59A10', '#4A3604'], ['#DC4A2C', '#9E1E12', '#2A0A06'], ['#3B50F0', '#1B2FC0', '#080F3D']];
+  const GL = [['#3FE04B', '#16A82C', '#063D0C'], ['#E5393F', '#B5141B', '#2A0508'], ['#F4C51C', '#C59A10', '#4A3604'], ['#DC4A2C', '#9E1E12', '#2A0A06'], ['#3B50F0', '#1B2FC0', '#080F3D'], ['#B07BFF', '#7A3FD6', '#260F4A']];
   const GI = [
     c => `<rect x="35" y="20" width="30" height="60" rx="5" fill="none" stroke="#fff" stroke-width="3.5"/><rect x="45" y="72" width="10" height="2.5" rx="1" fill="#fff"/>`,
     c => `<circle cx="50" cy="50" r="31" fill="#fff"/><circle cx="50" cy="50" r="24" fill="none" stroke="${c[1]}" stroke-width="2.5"/><path d="M44 38l20 12-20 12z" fill="${c[1]}"/>`,
     c => `<circle cx="50" cy="40" r="19" fill="#fff"/><path d="M33 47h34L50 72z" fill="#fff"/><circle cx="50" cy="40" r="12" fill="none" stroke="${c[1]}" stroke-width="2.5"/><circle cx="50" cy="40" r="5.5" fill="none" stroke="${c[1]}" stroke-width="2.5"/><path d="M26 80h48l-9-11H35z" fill="#fff"/>`,
     c => `<circle cx="37" cy="38" r="8" fill="#fff"/>` + [0, 45, 90, 135, 180, 225, 270, 315].map(a => `<line x1="${37 + 11.5 * Math.cos(a * Math.PI / 180)}" y1="${38 + 11.5 * Math.sin(a * Math.PI / 180)}" x2="${37 + 16 * Math.cos(a * Math.PI / 180)}" y2="${38 + 16 * Math.sin(a * Math.PI / 180)}" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/>`).join('') + `<circle cx="46" cy="52" r="10" fill="#fff"/><circle cx="58" cy="46" r="13" fill="#fff"/><circle cx="68" cy="53" r="9" fill="#fff"/><rect x="45" y="51" width="24" height="11" rx="4" fill="#fff"/>` + [47, 56, 65].map(x => `<line x1="${x}" y1="67" x2="${x - 2}" y2="75" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/>`).join(''),
-    c => `<path d="M50 17Q53 47 83 50Q53 53 50 83Q47 53 17 50Q47 47 50 17Z" fill="#fff"/>`
+    c => `<path d="M50 17Q53 47 83 50Q53 53 50 83Q47 53 17 50Q47 47 50 17Z" fill="#fff"/>`,
+    c => `<rect x="26" y="28" width="48" height="36" rx="8" fill="#fff"/><path d="M38 62l-8 16 22-16z" fill="#fff"/><line x1="50" y1="36" x2="50" y2="50" stroke="${c[1]}" stroke-width="4.5" stroke-linecap="round"/><circle cx="50" cy="57" r="2.8" fill="${c[1]}"/>`
   ];
   const glossy = k => { const i = DOCK5.findIndex(d => d[0] === k), g = GL[i]; return `<svg viewBox="0 0 100 100"><defs><linearGradient id="gb${i}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#E2E2E2"/><stop offset=".5" stop-color="#6E6E6E"/><stop offset="1" stop-color="#C4C4C4"/></linearGradient><linearGradient id="gf${i}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${g[0]}"/><stop offset=".5" stop-color="${g[1]}"/><stop offset="1" stop-color="${g[2]}"/></linearGradient><linearGradient id="gh${i}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".5"/><stop offset="1" stop-color="#fff" stop-opacity=".02"/></linearGradient></defs><circle cx="50" cy="50" r="50" fill="url(#gb${i})"/><circle cx="50" cy="50" r="46.5" fill="#3C3C3C"/><circle cx="50" cy="50" r="44.5" fill="url(#gf${i})"/>${GI[i](g)}<ellipse cx="50" cy="29" rx="33" ry="19" fill="url(#gh${i})"/></svg>`; };
   const ICONS = {};
   WT.DOCK_BAR = ['Dok 5 tlačítek', 'Telefon, YouTube Music, Navigace, Počasí a Google Gemini v jednom pruhu, lesklá kulatá tlačítka', 'DOCK', 3.5, 2, 2, 1];
   WT.DOCK_BAR.grid = [21, 3];
   W_RENDER.DOCK_BAR = (c, W, H, pv) => {
-    const side = Math.min(H * 0.86, W / 5 * 0.74);
+    const side = Math.min(H * 0.86, W / 6 * 0.74);
     const tmp = W_RENDER.DOCK_PHONE; // ikony z verze 4.0 (SVG uvnitř)
     const svg = glossy;
     return `<div class="dk5">${DOCK5.map(([k, n]) => {
       const on = k === 'NAV' ? !!S.mapyWin : U.float === k;
       const round = true;
-      const act = pv ? '' : k === 'NAV' ? 'data-act="dnav" data-long="dnavoff"' : k === 'VOICE' ? 'data-act="voice"' : `data-act="float:${k}"`;
+      const act = pv ? '' : k === 'NAV' ? 'data-act="dnav" data-long="dnavoff"' : k === 'VOICE' ? 'data-act="voice"' : k === 'REPORT' ? 'data-act="reportwin"' : `data-act="float:${k}"`;
       return `<div class="ic${on ? ' on' : ''}" ${act} title="${n}" style="width:${side}px;height:${side}px;border-radius:${round ? '50%' : side * 0.24 + 'px'}">${svg(k)}</div>`;
     }).join('')}</div>`;
   };
