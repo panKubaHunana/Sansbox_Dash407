@@ -1,6 +1,6 @@
 {
-  "radioVersion": "4.3",
-  "capturedAt": "2026-12-13T09:46:52+00:00",
+  "radioVersion": "4.4",
+  "capturedAt": "2026-12-13T10:21:49+00:00",
   "source": "Fotky obrazovky rádia z 15. 11. 2026 (IMG_2805, IMG_2806); ostatní plochy podle výchozího rozložení 2.11, plocha Jízda je v rádiu prázdná.",
   "screen": {
     "width": 768,
@@ -252,84 +252,12 @@
       "enabled": true,
       "cells": [
         {
-          "id": "d41_0",
-          "type": "CAR_CHECK",
+          "id": "bk44_0",
+          "type": "BOOK_OVERVIEW",
           "x": 0,
           "y": 0,
-          "w": 9,
-          "h": 12,
-          "scale": 1
-        },
-        {
-          "id": "d41_1",
-          "type": "MONITORS",
-          "x": 9,
-          "y": 0,
-          "w": 15,
-          "h": 5,
-          "scale": 1
-        },
-        {
-          "id": "d41_2",
-          "type": "DTC",
-          "x": 9,
-          "y": 5,
-          "w": 15,
-          "h": 7,
-          "scale": 1
-        },
-        {
-          "id": "d41_3",
-          "type": "M_RPM",
-          "x": 0,
-          "y": 12,
-          "w": 8,
-          "h": 6,
-          "scale": 1
-        },
-        {
-          "id": "d41_4",
-          "type": "M_COOLANT",
-          "x": 8,
-          "y": 12,
-          "w": 8,
-          "h": 6,
-          "scale": 1
-        },
-        {
-          "id": "d41_5",
-          "type": "M_BATTERY",
-          "x": 16,
-          "y": 12,
-          "w": 8,
-          "h": 6,
-          "scale": 1
-        },
-        {
-          "id": "d41_6",
-          "type": "M_BOOST",
-          "x": 0,
-          "y": 18,
-          "w": 8,
-          "h": 3,
-          "scale": 1
-        },
-        {
-          "id": "d41_7",
-          "type": "M_RAIL",
-          "x": 8,
-          "y": 18,
-          "w": 8,
-          "h": 3,
-          "scale": 1
-        },
-        {
-          "id": "d41_8",
-          "type": "M_MAF",
-          "x": 16,
-          "y": 18,
-          "w": 8,
-          "h": 3,
+          "w": 24,
+          "h": 21,
           "scale": 1
         }
       ]

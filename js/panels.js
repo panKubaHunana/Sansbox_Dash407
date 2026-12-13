@@ -1499,3 +1499,27 @@ const V41 = (function () {
     };
   }
 })();
+
+// ---------- 4.4: plocha Diagnostika = Kniha vozu podle Meridianu ----------
+{
+  WT.BOOK_OVERVIEW = ['Kniha vozu', 'Stav tachometru, dnešní jízdy, poslední tankování a příští servis; tlačítka otevřou knihu jízd, tankování a servis (jako v Meridianu)', 'VEHICLE', 4, 12, 2, 4];
+  WT.BOOK_OVERVIEW.grid = [24, 21];
+  const grp = n => Number(n).toLocaleString('cs-CZ');
+  W_RENDER.BOOK_OVERVIEW = (c, W, H, pv) => {
+    const compact = H < 420, km = Service.currentKm();
+    const today = new Date().toDateString(), td = S.drives.filter(d => new Date(d.start).toDateString() === today);
+    const act = S.trip && S.trip.active ? 1 : 0, cnt = td.length + act, m = td.reduce((s, d) => s + d.distanceM, 0) + (act ? S.trip.distanceM : 0);
+    const word = cnt === 1 ? 'jízda' : cnt >= 2 && cnt <= 4 ? 'jízdy' : 'jízd';
+    const lf = S.fuel.slice().sort((a, b) => b.date - a.date)[0];
+    const due = Service.mostUrgent();
+    const dueT = due ? due.label + ' · ' + (due.line || '').split('<br>')[0].replace('zbývá ', '') : '–';
+    const row = (col, lab, val) => `<div class="row" style="align-items:center;gap:18px;padding:${compact ? 10 : 18}px 22px;border-radius:24px;background:linear-gradient(160deg,rgba(46,62,82,.55),rgba(12,16,23,.5));box-shadow:inset 0 0 0 1px rgba(255,255,255,.1)"><i style="width:14px;height:14px;border-radius:50%;background:${col};box-shadow:0 0 12px ${col};flex:none"></i><span style="flex:1;font-size:${compact ? 12 : 14}px;letter-spacing:.08em;color:#AEB8C5">${lab}</span><b class="nowrap" style="flex:1.4;text-align:right;font-size:${compact ? 15 : 20}px;font-weight:500;color:#EEF2F6;overflow:hidden;text-overflow:ellipsis">${val}</b></div>`;
+    const d = compact ? 64 : 96;
+    const btn = (ic, col, act2, t) => `<div class="${pv ? '' : 'clickable'}" ${pv ? '' : `data-act="${act2}"`} title="${t}" style="width:${d}px;height:${d}px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 35%,#2A3038,#11151A);box-shadow:inset 0 0 0 2.5px ${col}CC,0 0 20px ${col}55">${icon(ic, Math.round(d * 0.42), col)}</div>`;
+    return `<div class="col" style="position:absolute;inset:0;padding:12px 20px;color:#EEF2F6">` +
+      `<div style="font-size:${compact ? 24 : 38}px;font-weight:500;letter-spacing:1px">KNIHA VOZU</div><div style="font-size:${compact ? 12 : 15}px;color:#AEB8C5">Peugeot 407 SW · kniha jízd, tankování, servis</div>` +
+      `<div style="flex:.5"></div><div class="col" style="align-items:center"><small style="font-size:${compact ? 11 : 13}px;letter-spacing:.14em;color:#AEB8C5">STAV TACHOMETRU</small><div style="display:flex;align-items:baseline;gap:6px"><b class="num" style="font-size:${compact ? 30 : 52}px;font-weight:300">${km == null ? '—' : grp(km)}</b><span style="font-size:${compact ? 14 : 20}px;color:#AEB8C5">km</span></div></div>` +
+      `<div class="col" style="gap:${compact ? 8 : 14}px;margin:${compact ? 8 : 18}px ${compact ? 4 : 28}px 0">${row('#4FA3FF', 'DNES', cnt + ' ' + word + ' · ' + decimal(m / 1000) + ' km')}${row('#FFB020', 'POSLEDNÍ TANKOVÁNÍ', lf ? new Date(lf.date).toLocaleDateString('cs-CZ', { day: 'numeric', month: 'numeric', year: 'numeric' }) + ' · ' + decimal(lf.litres) + ' l' : '–')}${row('#B48CFF', 'PŘÍŠTÍ SERVIS', dueT)}</div>` +
+      `<div style="flex:1"></div><div class="row" style="justify-content:center;gap:${compact ? 18 : 34}px;margin-bottom:${compact ? 4 : 16}px">${btn('menu_book', '#4FA3FF', 'panel:LOGBOOK', 'Kniha jízd')}${btn('local_gas_station', '#FFB020', 'panel:FUEL', 'Tankování')}${btn('build', '#B48CFF', 'panel:SERVICE', 'Servis')}</div></div>`;
+  };
+}
