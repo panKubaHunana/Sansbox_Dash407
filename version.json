@@ -1,10 +1,13 @@
 {
-  "version": "4.2",
-  "radioVersion": "4.2",
+  "version": "4.3",
+  "radioVersion": "4.3",
   "date": "2026-12-13",
   "notes": [
-    "Domů: klepnutí na rychloměr nebo stav vozu otevře rychlé nastavení",
-    "Domů: rychlá volba, rychloměr a stav vozu bez rámečku, přímo na pozadí"
+    "Rychloměr: rychlost vlevo bez km/h, pod ní Trip 1 a Trip 2 a okamžitá spotřeba",
+    "Navigace: malý vypínač nahoře, okno Mapy.com přes celou plochu",
+    "Hovory: nahoře plovoucí panel s tlačítky Přijmout a Ukončit",
+    "Rychlá volba: zadaný kontakt zelená ikona se jménem, volné jen obrys",
+    "Dok: lesklé ikony, poslední tlačítko Google Gemini"
   ],
   "build": 1
 }

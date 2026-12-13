@@ -1118,29 +1118,40 @@ const V41 = (function () {
   WT.PHONE_DIAL4.grid = [3, 12];
   W_RENDER.PHONE_DIAL4 = (c, W, H, pv) => {
     const vertical = H >= W, cell = (vertical ? H : W) / 4;
-    const disc = Math.max(28, Math.min(vertical ? W * 0.8 : H - 12, cell - 14, 92));
+    const disc = Math.max(28, Math.min(vertical ? W * 0.8 : H - 34, cell - 36, 88));
+    const PH = '<svg viewBox="0 0 24 24"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1z" fill="FILL" stroke="STROKE" stroke-width="SW" stroke-linejoin="round"/></svg>';
+    const lab = Math.round(clamp(disc * 0.2, 11, 17));
     const item = i => {
       const q = S.quickDial[i], k = q && q.number ? q : null; // bez čísla = nezadaný kontakt
-      const bg = k ? cColor(k.name) : '#3A3F46';
-      const letter = k ? (String(k.name).trim()[0] || '?').toUpperCase() : '';
-      return `<div class="rbtn ${pv ? '' : 'clickable'}" ${pv ? '' : `data-act="dial:${i}" data-long="dialedit:${i}"`} title="${k ? '' : 'Volné – podržením přiřadíš kontakt'}" style="width:${disc}px;height:${disc}px;background:${bg};box-shadow:0 8px 16px rgba(0,0,0,.5)${k ? ',inset 0 2px 2px rgba(255,255,255,.18)' : ''};opacity:${k ? 1 : 0.85}">${k ? `<span style="color:#fff;font-size:${disc * 0.44}px;font-weight:500">${esc(letter)}</span>` : icon('add', disc * 0.36, '#7A818A')}</div>`;
+      const ic = k ? PH.replace('FILL', '#fff').replace('STROKE', 'none').replace('SW', '0') : PH.replace('FILL', 'none').replace('STROKE', '#2E9A2E').replace('SW', '2');
+      return `<div class="col" style="align-items:center;width:${vertical ? '100%' : disc + 16 + 'px'}"><div class="nowrap" style="height:22px;max-width:100%;overflow:hidden;text-overflow:ellipsis;font-size:${lab}px;font-weight:600;color:${k ? '#fff' : '#7A828C'}">${k ? esc(k.name) : 'Nezadáno'}</div><div class="rbtn ${pv ? '' : 'clickable'}" ${pv ? '' : `data-act="dial:${i}" data-long="dialedit:${i}"`} title="${k ? '' : 'Volné – podržením přiřadíš kontakt'}" style="width:${disc}px;height:${disc}px;background:${k ? '#0C940C' : 'rgba(255,255,255,.08)'};box-shadow:${k ? '0 8px 16px rgba(0,0,0,.5)' : 'inset 0 0 0 ' + Math.max(2, disc * 0.04) + 'px #6E7C73'}"><span style="width:${disc * 0.5}px;height:${disc * 0.5}px;display:block">${ic}</span></div></div>`;
     };
     return `<div class="${vertical ? 'col' : 'row'}" style="position:absolute;inset:0;border-radius:22px;background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.02));box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 12px 24px rgba(0,0,0,.35);justify-content:space-evenly;align-items:center">${[0, 1, 2, 3].map(item).join('')}</div>`;
   };
 
   // ---------- dok: jeden widget 21 × 3 s pěti tlačítky ----------
   const MIC = `<svg viewBox="0 0 100 100"><defs><linearGradient id="iv5" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7b5cff"/><stop offset=".55" stop-color="#3d7bff"/><stop offset="1" stop-color="#1ec8e0"/></linearGradient></defs><circle cx="50" cy="50" r="50" fill="url(#iv5)"/><rect x="40" y="22" width="20" height="36" rx="10" fill="#fff"/><path d="M30 48a20 20 0 0 0 40 0M50 68v10M38 80h24" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round"/></svg>`;
-  const DOCK5 = [['PHONE', 'Telefon'], ['MUSIC', 'YouTube Music'], ['NAV', 'Navigace'], ['WEATHER', 'Počasí'], ['VOICE', 'Hlasový asistent']];
-  const ICONS = { PHONE: null, MUSIC: null, NAV: null, WEATHER: null, VOICE: MIC };
-  WT.DOCK_BAR = ['Dok 5 tlačítek', 'Telefon, YouTube Music, Navigace, Počasí a Hlasový asistent v jednom pruhu se stínováním', 'DOCK', 3.5, 2, 2, 1];
+  const DOCK5 = [['PHONE', 'Telefon'], ['MUSIC', 'YouTube Music'], ['NAV', 'Navigace'], ['WEATHER', 'Počasí'], ['VOICE', 'Gemini']];
+  // 4.3: lesklé kulaté tlačítka s kovovým rámem (podle přiloženého obrázku)
+  const GL = [['#3FE04B', '#16A82C', '#063D0C'], ['#E5393F', '#B5141B', '#2A0508'], ['#F4C51C', '#C59A10', '#4A3604'], ['#DC4A2C', '#9E1E12', '#2A0A06'], ['#3B50F0', '#1B2FC0', '#080F3D']];
+  const GI = [
+    c => `<rect x="35" y="20" width="30" height="60" rx="5" fill="none" stroke="#fff" stroke-width="3.5"/><rect x="45" y="72" width="10" height="2.5" rx="1" fill="#fff"/>`,
+    c => `<circle cx="50" cy="50" r="31" fill="#fff"/><circle cx="50" cy="50" r="24" fill="none" stroke="${c[1]}" stroke-width="2.5"/><path d="M44 38l20 12-20 12z" fill="${c[1]}"/>`,
+    c => `<circle cx="50" cy="40" r="19" fill="#fff"/><path d="M33 47h34L50 72z" fill="#fff"/><circle cx="50" cy="40" r="12" fill="none" stroke="${c[1]}" stroke-width="2.5"/><circle cx="50" cy="40" r="5.5" fill="none" stroke="${c[1]}" stroke-width="2.5"/><path d="M26 80h48l-9-11H35z" fill="#fff"/>`,
+    c => `<circle cx="37" cy="38" r="8" fill="#fff"/>` + [0, 45, 90, 135, 180, 225, 270, 315].map(a => `<line x1="${37 + 11.5 * Math.cos(a * Math.PI / 180)}" y1="${38 + 11.5 * Math.sin(a * Math.PI / 180)}" x2="${37 + 16 * Math.cos(a * Math.PI / 180)}" y2="${38 + 16 * Math.sin(a * Math.PI / 180)}" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/>`).join('') + `<circle cx="46" cy="52" r="10" fill="#fff"/><circle cx="58" cy="46" r="13" fill="#fff"/><circle cx="68" cy="53" r="9" fill="#fff"/><rect x="45" y="51" width="24" height="11" rx="4" fill="#fff"/>` + [47, 56, 65].map(x => `<line x1="${x}" y1="67" x2="${x - 2}" y2="75" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/>`).join(''),
+    c => `<path d="M50 17Q53 47 83 50Q53 53 50 83Q47 53 17 50Q47 47 50 17Z" fill="#fff"/>`
+  ];
+  const glossy = k => { const i = DOCK5.findIndex(d => d[0] === k), g = GL[i]; return `<svg viewBox="0 0 100 100"><defs><linearGradient id="gb${i}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#E2E2E2"/><stop offset=".5" stop-color="#6E6E6E"/><stop offset="1" stop-color="#C4C4C4"/></linearGradient><linearGradient id="gf${i}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${g[0]}"/><stop offset=".5" stop-color="${g[1]}"/><stop offset="1" stop-color="${g[2]}"/></linearGradient><linearGradient id="gh${i}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".5"/><stop offset="1" stop-color="#fff" stop-opacity=".02"/></linearGradient></defs><circle cx="50" cy="50" r="50" fill="url(#gb${i})"/><circle cx="50" cy="50" r="46.5" fill="#3C3C3C"/><circle cx="50" cy="50" r="44.5" fill="url(#gf${i})"/>${GI[i](g)}<ellipse cx="50" cy="29" rx="33" ry="19" fill="url(#gh${i})"/></svg>`; };
+  const ICONS = {};
+  WT.DOCK_BAR = ['Dok 5 tlačítek', 'Telefon, YouTube Music, Navigace, Počasí a Google Gemini v jednom pruhu, lesklá kulatá tlačítka', 'DOCK', 3.5, 2, 2, 1];
   WT.DOCK_BAR.grid = [21, 3];
   W_RENDER.DOCK_BAR = (c, W, H, pv) => {
     const side = Math.min(H * 0.86, W / 5 * 0.74);
     const tmp = W_RENDER.DOCK_PHONE; // ikony z verze 4.0 (SVG uvnitř)
-    const svg = k => ICONS[k] || (/<svg[\s\S]*<\/svg>/.exec(W_RENDER['DOCK_' + k]({}, 100, 100, true)) || [''])[0];
+    const svg = glossy;
     return `<div class="dk5">${DOCK5.map(([k, n]) => {
       const on = k === 'NAV' ? !!S.mapyWin : U.float === k;
-      const round = k !== 'NAV' && k !== 'WEATHER';
+      const round = true;
       const act = pv ? '' : k === 'NAV' ? 'data-act="dnav" data-long="dnavoff"' : k === 'VOICE' ? 'data-act="voice"' : `data-act="float:${k}"`;
       return `<div class="ic${on ? ' on' : ''}" ${act} title="${n}" style="width:${side}px;height:${side}px;border-radius:${round ? '50%' : side * 0.24 + 'px'}">${svg(k)}</div>`;
     }).join('')}</div>`;
@@ -1151,27 +1162,27 @@ const V41 = (function () {
     const o = obd2(), v = GPS.speed != null ? GPS.speed : o.speedKmh;
     const txt = v == null ? '–' : String(Math.round(v)), lim = SpeedLimit.value;
     const col = v == null ? '#F4F7FA' : speedColor(v, '#F4F7FA');
-    const fs = Math.min(H * 0.5, W * 0.34, 150), sign = clamp(Math.min(W, H) * 0.24, 40, 86);
+    const fs = Math.min(H * (H >= 200 ? 0.34 : 0.5), W * 0.34, 150), sign = clamp(Math.min(W, H) * 0.24, 40, 86);
     const br = Math.min(W, H) * 0.09;
-    const bars = H >= 200, mid = bars ? '33%' : '50%';
+    const bars = H >= 200, mid = bars ? '30%' : '50%';
     const corner = (pos) => `<i style="position:absolute;${pos};width:${br}px;height:${br}px;border-color:#6D9EEB;border-style:solid;border-width:0"></i>`;
     return `<div class="pc ${pv ? '' : 'clickable'}" ${pv ? '' : 'data-act="panel:CAR"'} style="border-radius:${LOOK.corner}px;background-image:linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px),linear-gradient(180deg,rgba(52,60,72,.92),rgba(26,31,39,.95));background-size:${W / 12}px ${W / 12}px,${W / 12}px ${W / 12}px,auto">` +
       corner(`left:16px;top:16px;border-left-width:3px;border-top-width:3px;border-top-left-radius:6px`) + corner(`right:16px;bottom:16px;border-right-width:3px;border-bottom-width:3px;border-bottom-right-radius:6px`) +
       (lim ? `<div style="position:absolute;right:${W * 0.07}px;top:${H * 0.08}px;width:${sign}px;height:${sign}px;border-radius:50%;background:#fff;box-shadow:inset 0 0 0 ${sign * 0.11}px #D3382F,0 6px 14px rgba(0,0,0,.5);display:grid;place-items:center;color:#111;font-weight:700;font-size:${sign * 0.4}px">${lim}</div>` : '') +
-      `<div style="position:absolute;left:${W * 0.18}px;top:${mid};transform:translateY(-55%);display:flex;align-items:baseline;gap:${fs * 0.12}px"><b class="num" style="font-size:${fs}px;font-weight:700;line-height:1;color:#fff;text-shadow:0 0 ${fs * 0.18}px rgba(255,255,255,.45),0 4px 10px rgba(0,0,0,.6)">${txt}</b><span style="font-size:${fs * 0.26}px;color:#C9D1DA;font-weight:300">km/h</span></div>` +
-      `<div style="position:absolute;left:${W * 0.18}px;top:calc(${mid} + ${fs * 0.42}px);width:${fs * (txt.length * 0.55)}px;height:${Math.max(3, fs * 0.04)}px;border-radius:3px;background:${col === '#F4F7FA' ? '#E8B931' : col};box-shadow:0 0 12px ${col === '#F4F7FA' ? '#E8B931' : col}"></div>` + (bars ? speedBars(W, H, v) : '') + `</div>`;
+      `<div style="position:absolute;left:${W * 0.07}px;top:${mid};transform:translateY(-55%);display:flex;align-items:baseline;gap:${fs * 0.12}px"><b class="num" style="font-size:${fs}px;font-weight:700;line-height:1;color:#fff;text-shadow:0 0 ${fs * 0.18}px rgba(255,255,255,.45),0 4px 10px rgba(0,0,0,.6)">${txt}</b></div>` +
+      `<div style="position:absolute;left:${W * 0.07}px;top:calc(${mid} + ${fs * 0.42}px);width:${fs * (txt.length * 0.55)}px;height:${Math.max(3, fs * 0.04)}px;border-radius:3px;background:${col === '#F4F7FA' ? '#E8B931' : col};box-shadow:0 0 12px ${col === '#F4F7FA' ? '#E8B931' : col}"></div>` + (bars ? speedBars(W, H, v) : '') + `</div>`;
   }
 
   // proužky Spotřeba | Dojezd dole v rychloměru (podle Meridianu)
   function speedBars(W, H, v) {
-    const l = CAR.instantL100, r = CAR.rangeKm, stand = !v;
-    const fs = clamp(H * 0.055, 11, 17), bh = Math.max(4, H * 0.014), pad = W * 0.08;
-    const bar = (lab, val, frac, grad, glow) => `<div class="col" style="flex:1;min-width:0;gap:${H * 0.02}px"><div class="row" style="justify-content:space-between;align-items:baseline"><span style="font-size:${fs}px;letter-spacing:.06em;font-weight:600;color:#C9D1DA">${lab}</span><b class="nowrap" style="font-size:${fs * 1.15}px;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.6)">${val}</b></div><div style="height:${bh}px;border-radius:${bh}px;background:rgba(255,255,255,.12);overflow:hidden;box-shadow:inset 0 1px 2px rgba(0,0,0,.5)"><div style="width:${Math.max(3, Math.round(frac * 100))}%;height:100%;border-radius:${bh}px;background:${grad};box-shadow:0 0 8px ${glow}"></div></div></div>`;
-    const sp = stand ? ['stojí', 0] : l == null ? ['–', 0] : [decimal(l) + ' l/100', clamp(l / 20, 0, 1)];
-    const rg = r == null ? ['–', 0] : [r + ' km', clamp(r / 1000, 0, 1)];
-    return `<div class="col" style="position:absolute;left:${pad}px;right:${pad}px;bottom:${H * 0.08}px;gap:${H * 0.035}px">` +
-      bar('SPOTŘEBA', sp[0], sp[1], 'linear-gradient(90deg,#FF5A4E,#FF9A7A)', 'rgba(255,90,78,.6)') +
-      bar('DOJEZD', rg[0], rg[1], 'linear-gradient(90deg,#E9F7F5,#3FD0C9)', 'rgba(63,208,201,.6)') + `</div>`;
+    const t1 = CAR.trip1, t2 = CAR.trip2, stand = !v;
+    const fs = clamp(H * 0.055, 11, 17), pad = W * 0.08;
+    const km = t => t && t.distanceKm != null ? t.distanceKm + ' km' : '–', av = t => t && t.avgL100 != null ? decimal(t.avgL100) + ' l/100' : '–';
+    const row = (lab, a, b, ca, cb) => `<div class="row" style="align-items:baseline"><span style="flex:1.2;font-size:${fs}px;letter-spacing:.06em;font-weight:600;color:#C9D1DA">${lab}</span><b class="nowrap" style="flex:1;text-align:right;font-size:${fs * 1.15}px;color:${ca || '#fff'}">${a}</b><b class="nowrap" style="flex:1;text-align:right;font-size:${fs * 1.15}px;color:${cb || '#fff'}">${b}</b></div>`;
+    return `<div class="col" style="position:absolute;left:${pad}px;right:${pad}px;bottom:${H * 0.07}px;gap:${H * 0.022}px">` +
+      row('', 'TRIP 1', 'TRIP 2', '#3FD0C9', '#7AA6FF') + `<div style="height:1px;background:rgba(255,255,255,.12)"></div>` +
+      row('VZDÁLENOST', km(t1), km(t2)) + row('PRŮMĚR', av(t1), av(t2)) +
+      `<div class="row" style="align-items:baseline"><span style="flex:1;font-size:${fs}px;letter-spacing:.06em;font-weight:600;color:#C9D1DA">OKAMŽITÁ</span><b class="nowrap" style="font-size:${fs * 1.15}px;color:#fff">${stand ? 'stojí' : CAR.instantL100 != null ? decimal(CAR.instantL100) + ' l/100' : '–'}</b></div></div>`;
   }
 
   // ---------- stav vozu (obrázek 3711) ----------

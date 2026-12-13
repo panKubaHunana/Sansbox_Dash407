@@ -204,19 +204,19 @@ const W_RENDER = {
   },
   /* 3.3: plocha Navigace podle Meridianu – vypínač a okno s aplikací Mapy.com (v rádiu plovoucí okno freeform) */
   MAPY_WINDOW(c, W, H, pv) {
-    const on = !!S.mapyWin, small = H < 420, btn = small ? 64 : 104;
+    const on = !!S.mapyWin, small = H < 420, btn = small ? 40 : 46;
     const ring = on ? '#3DDC84' : '#FF4B4B', frame = on ? 'rgba(61,155,255,.75)' : P.Line;
-    const pad = 16, top = small ? 52 : 74, strip = on ? (small ? 56 : 70) : 0, winH = H - top - btn - (small ? 34 : 52) - 12 - strip;
+    const pad = 6, top = btn + 12, strip = on ? (small ? 56 : 70) : 0, winH = H - top - strip - 6;
     return `<div class="card" style="left:0;top:0;width:${W}px;height:${H}px;border-radius:${LOOK.corner}px;background:${LOOK.card}">`
-      + `<div style="position:absolute;left:${pad}px;top:12px;color:${P.Text};font-size:${small ? 18 : 26}px;font-weight:500;letter-spacing:2px">NAVIGACE</div>`
-      + `<div style="position:absolute;left:${pad}px;top:${small ? 36 : 46}px;color:${P.Muted};font-size:${small ? 12 : 15}px">Mapy.com · ${on ? 'zapnuto' : 'vypnuto'}</div>`
-      + `<div ${pv ? '' : 'data-act="mapywin:show"'} style="position:absolute;left:${pad}px;right:${pad}px;top:${top}px;height:${winH}px;border-radius:30px;background:rgba(8,12,18,.92);box-shadow:inset 0 0 0 ${on ? 2 : 1}px ${frame}${on ? ',0 0 34px rgba(61,155,255,.22)' : ''};display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;overflow:hidden">`
+      + `<div style="position:absolute;left:${pad + 8}px;top:6px;color:${P.Text};font-size:${small ? 16 : 20}px;font-weight:500;letter-spacing:2px">NAVIGACE</div>`
+      + `<div style="position:absolute;left:${pad + 8}px;top:${small ? 28 : 31}px;color:${P.Muted};font-size:${small ? 11 : 13}px">Mapy.com · ${on ? 'zapnuto' : 'vypnuto'}</div>`
+      + `<div ${pv ? '' : 'data-act="mapywin:show"'} style="position:absolute;left:${pad}px;right:${pad}px;top:${top}px;height:${winH}px;border-radius:22px;background:rgba(8,12,18,.92);box-shadow:inset 0 0 0 ${on ? 2 : 1}px ${frame}${on ? ',0 0 34px rgba(61,155,255,.22)' : ''};display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;overflow:hidden">`
       + (on ? `<div style="position:absolute;inset:8px;border-radius:24px;overflow:hidden">${MapRender.html(W - 2 * pad - 16, winH - 16, 16)}</div><div style="position:absolute;left:16px;top:14px;padding:8px 14px;border-radius:14px;background:rgba(10,14,20,.7);color:#E9EEF2;font-size:14px;font-weight:600">● Mapy.com</div><div style="position:absolute;left:16px;right:16px;bottom:34px;color:#9AA5B2;font-size:12.5px;text-shadow:0 1px 6px #000">V sandboxu jen náhled. V rádiu tu běží plnohodnotná aplikace Mapy.com v plovoucím okně.</div>`
-        : `${icon('place', small ? 56 : 120, 'rgba(169,210,255,.35)')}<div style="color:${P.Text};font-size:${small ? 17 : 26}px;font-weight:500">Navigace je vypnutá</div><div style="color:${P.Muted};font-size:${small ? 12 : 15}px">Zapni ji tlačítkem dole</div>`)
+        : `${icon('place', small ? 56 : 120, 'rgba(169,210,255,.35)')}<div style="color:${P.Text};font-size:${small ? 17 : 26}px;font-weight:500">Navigace je vypnutá</div><div style="color:${P.Muted};font-size:${small ? 12 : 15}px">Zapni ji tlačítkem vpravo nahoře</div>`)
       + `</div>`
       + (on ? navTripStrip(pad, top + winH + 10, W - 2 * pad, strip - 10, small) : '')
-      + `<div ${pv ? '' : 'data-act="mapywin:toggle"'} class="clickable" style="position:absolute;left:${(W - btn) / 2}px;top:${top + winH + strip + (small ? 8 : 18)}px;width:${btn}px;height:${btn}px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 40%,${ring}2E,${ring}08);box-shadow:inset 0 0 0 2px ${ring},0 0 24px ${ring}73">${icon('power_settings_new', Math.round(btn * .4), ring)}</div>`
-      + `<div style="position:absolute;left:0;right:0;bottom:10px;text-align:center;color:${P.Muted};font-size:12px;letter-spacing:1.6px">${on ? 'ZAPNUTO' : 'VYPNUTO'}</div></div>`;
+      + `<div ${pv ? '' : 'data-act="mapywin:toggle"'} class="clickable" style="position:absolute;right:${pad + 8}px;top:${(top - 6 - btn) / 2 + 3}px;width:${btn}px;height:${btn}px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 40%,${ring}2E,${ring}08);box-shadow:inset 0 0 0 2px ${ring},0 0 24px ${ring}73">${icon('power_settings_new', Math.round(btn * .5), ring)}</div>`
+      + `</div>`;
   },
   MAP(c, W, H, pv) {
     return `<div class="card" data-act="map" style="left:0;top:0;width:${W}px;height:${H}px;border-radius:${LOOK.corner}px;background:${LOOK.darkMap ? '#1B2430' : '#E8E4DA'}">${MapRender.html(W, H, 16)}</div>`;
