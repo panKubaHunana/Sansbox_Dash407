@@ -703,23 +703,24 @@ const V40 = (function () {
     AVGN = tp.avgL100 || 0; TPARTS = [(tp.distanceKm || 0) / 1000, (tp.avgL100 || 0) / 12, (tp.avgKmh || 0) / 130];
   }
 
-  WT.DRIVE_NAV = ['Jízda + Navigace', 'Aktuální rychlost a palubní počítač s přepínáním Trip 1 a Trip 2', 'DRIVING', 2, 6, 1, 2];
-  WT.DRIVE_NAV.exactSize = [12, 16];
+  WT.DRIVE_NAV = ['Jízda + Navigace', 'Rychlost, tachometr s ruční korekcí, dojezd a průměry Trip 1 a Trip 2', 'DRIVING', 2, 6, 1, 2];
+  WT.DRIVE_NAV.exactSize = [8, 11];
   W_RENDER.DRIVE_NAV = (c, W, H, preview) => {
     setTrip(c.id);
-    const speed = GPS.speed;
-    const tabs = [1, 2].map(n => {
+    const tab = n => {
       const action = preview ? '' : `data-act="tripselect:${esc(c.id)}:${n}"`;
-      return `<button type="button" aria-pressed="${TRIPN === n}" ${action}>Trip ${n}</button>`;
-    }).join('');
-    const values = T.map(([label, value, unit]) =>
-      `<div><div class="dn-label">${label}</div><span class="dn-value">${esc(String(value))}</span> <small>${unit}</small></div>`
+      return `<button class="dn-tab" type="button" aria-pressed="${TRIPN === n}" ${action}>Trip ${n}</button>`;
+    };
+    const km = driveOdometerKm();
+    const values = [['Dojezd', RANGE, 'km'], T[1], T[2]].map(([label, value, unit]) =>
+      `<div><div class="dn-label">${label}</div><span class="dn-value">${esc(value)}</span> <small>${unit}</small></div>`
     ).join('');
-    const scale = Math.min(W / 303, H / 174);
+    const scale = Math.min(W / 400, H / 316);
     return `<div class="drive-nav"><div class="dn-face" style="transform:translate(-50%, -50%) scale(${scale})">
-      <div class="dn-speed">${speed == null ? '–' : Math.round(speed)}</div><small>km/h</small>
-      <div class="dn-trip"><div class="dn-tabs"><b>Palubní počítač</b>${tabs}</div>
-      <div class="dn-values">${values}</div></div></div></div>`;
+      <div class="dn-speed" aria-label="Rychlost v km/h">${GPS.speed == null ? DASH : Math.round(GPS.speed)}</div>
+      <div class="dn-controls">${tab(1)}<button class="dn-odometer" type="button" ${preview ? '' : 'data-act="odoedit"'} aria-label="Upravit stav tachometru v kilometrech">Tachometr
+      <strong>${km == null ? DASH : km.toLocaleString('cs-CZ')}</strong></button>${tab(2)}</div>
+      <div class="dn-values">${values}</div></div></div>`;
   };
 
   const LETTERS = ['', 'A', 'B', 'C', 'D', 'E'];
@@ -976,6 +977,20 @@ const V40 = (function () {
       case 'dnav': U.float = null; S.mapyWin = true; render(); toast('Navigace: v rádiu se otevře Mapy.com v plovoucím okně'); return;
       case 'reportwin': toast('V rádiu se otevře okno Nahlásit problém – popis se odešle jako hlášení'); return;
       case 'dnavoff': if (S.mapyWin) { S.mapyWin = false; render(); toast('Navigace v okně vypnutá'); } return;
+      case 'odoedit': {
+        const km = driveOdometerKm();
+        U.dlg = { odoKm: km == null ? '' : String(km) };
+        dialog('Korekce tachometru', `<label>Stav tachometru (km)<input class="tf" type="text" inputmode="numeric" data-f="dlg.odoKm" value="${esc(U.dlg.odoKm)}"></label>`,
+          [['Zrušit', 'dlgclose'], ['Uložit', 'odosave', true]]);
+        return;
+      }
+      case 'odosave': {
+        const input = (U.dlg.odoKm || '').trim().replace(/\s/g, '');
+        const km = Number(input);
+        if (!/^\d+$/.test(input) || !Number.isSafeInteger(km)) { toast('Zadej celé nezáporné číslo v kilometrech.'); return; }
+        S.prefs[odometerCalibrationKey()] = { km, raw: canOdometerKm() };
+        save(); closeDialog(); render(); return;
+      }
       case 'tripselect': tripPage[b] = Number(c); render(); return;
       case 'trip4': tripPage[b] = tripPage[b] === 2 ? 1 : 2; render(); return;
       case 'look': {

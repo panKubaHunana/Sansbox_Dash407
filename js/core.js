@@ -2,7 +2,7 @@
 /* Sandbox Dash 407 – jádro: stav, vzhled, mřížka, rozložení ploch a data (kopie logiky z launcheru v rádiu). */
 
 const APP_VERSION = '4.7.2'; // vydání PWA, nezávislé na nativním rádiu
-const APP_BUILD = 9; // číslo sestavení sandboxu – opravy jen v sandboxu, verze se nemění
+const APP_BUILD = 10; // číslo sestavení sandboxu – opravy jen v sandboxu, verze se nemění
 const SANDBOX_REPO = 'panKubaHunana/Sansbox_Dash407';
 const RADIO_REPO = 'panKubaHunana/Dashboard_Peugeot_407';
 const SCREEN_W = 768, SCREEN_H = 1024, TOP_BAR = 174, BOTTOM_BAR = 170;
@@ -251,7 +251,21 @@ function refreshRealGps(now = Date.now()) {
   if (GPS.real && !validGpsFix(GPS.real, now)) invalidateRealGps('Poloha zastarala');
   if (!GPS.demo) { GPS.fix = GPS.real; GPS.speed = GPS.realSpeed; GPS.sats = null; }
 }
-let demoT = 0, demoAngle = 0;
+function canOdometerKm() {
+  const km = CAR.odometerKm;
+  return CAR.linked && Number.isSafeInteger(km) && km >= 0 ? km : null;
+}
+function odometerCalibrationKey() {
+  return S.prefs.dataMode === 'demo' ? 'demoOdoCalibration' : 'odoCalibration';
+}
+function driveOdometerKm() {
+  const raw = canOdometerKm(), ref = S.prefs[odometerCalibrationKey()];
+  if (raw == null) return ref?.km ?? S.odometer ?? null;
+  if (ref?.raw == null) return raw;
+  return Math.max(0, ref.km + raw - ref.raw);
+}
+
+let demoT = 0, demoAngle = 0, demoOdoMetres = 0;
 const SNAPSHOT_CAR = { linked: true, instantL100: null, rangeKm: 380, trip1: { avgL100: 5.9, avgKmh: 41, distanceKm: 801 }, trip2: { avgL100: 5.9, avgKmh: 44, distanceKm: 2715 }, doors: {}, warnings: [], volts: 11.8, headlights: null, handbrake: null };
 
 function carTick() {
@@ -267,7 +281,15 @@ function carTick() {
     GPS.demo = true;
     GPS.fix = { lat, lon, speed, bearing, alt: 240, acc: 5, at: Date.now() };
     GPS.speed = speed; GPS.sats = 11;
-    CAR = { linked: true, instantL100: instant, rangeKm: 640 - t % 600, trip1: { avgL100: 6.1, avgKmh: 62, distanceKm: 348 + Math.floor(t / 20) }, trip2: { avgL100: 6.4, avgKmh: 54, distanceKm: 2715 + Math.floor(t / 20) }, doors: { tailgate: t % 40 >= 30 && t % 40 <= 34 }, volts: 14.1, headlights: true, handbrake: false, warnings: [] };
+    // Simulovaný CAN údaj z ukázkové jízdy; snímek z rádia stav tachometru neobsahuje.
+    let odometerKm = S.prefs.demoOdometerKm ?? 245458;
+    demoOdoMetres += speed / 3.6;
+    if (demoOdoMetres >= 1000) {
+      demoOdoMetres -= 1000;
+      S.prefs.demoOdometerKm = ++odometerKm;
+      save();
+    }
+    CAR = { linked: true, odometerKm, instantL100: instant, rangeKm: 640 - t % 600, trip1: { avgL100: 6.1, avgKmh: 62, distanceKm: 348 + Math.floor(t / 20) }, trip2: { avgL100: 6.4, avgKmh: 54, distanceKm: 2715 + Math.floor(t / 20) }, doors: { tailgate: t % 40 >= 30 && t % 40 <= 34 }, volts: 14.1, headlights: true, handbrake: false, warnings: [] };
   } else {
     if (GPS.demo) { GPS.demo = false; Trip.breakSegment(); }
     refreshRealGps();

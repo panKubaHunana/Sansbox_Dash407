@@ -162,17 +162,16 @@ table.tb th { font-size: 13px; font-weight: 500; }
 #floatHost .win{z-index:101}
 
 .drive-nav { position:absolute; inset:0; overflow:hidden; }
-.dn-face { position:absolute; top:50%; left:50%; width:303px; height:174px; text-align:center; font-variant-numeric:tabular-nums; }
-.dn-speed { font-size:76px; font-weight:700; line-height:80px; color:#00ae42; }
-.dn-face small { font-size:10px; color:#aab3be; }
-.dn-trip { width:240px; margin:6px auto 0; background:rgba(16,23,30,.18); }
-.dn-tabs, .dn-values { display:flex; align-items:center; justify-content:space-around; }
-.dn-tabs b { text-transform:uppercase; font-size:8px; letter-spacing:1.4px; }
-.dn-tabs button { font-family:inherit; font-size:10px; font-weight:600; padding:4px 8px; border:1px solid transparent; border-radius:7px; color:#81a9e4; background:transparent; cursor:pointer; }
-.dn-tabs button[aria-pressed=true] { border-color:#24d488; color:#24d488; }
-.dn-values { margin-top:5px; }
-.dn-label { font-size:10px; color:#bac3ce; }
-.dn-value { font-size:26px; font-weight:300; }
+.dn-face { position:absolute; top:50%; left:50%; width:400px; height:316px; display:grid; grid-template-rows:48% 24% 28%; align-items:center; text-align:center; font-variant-numeric:tabular-nums; }
+.dn-speed { color:#00ae42; font-size:116px; font-weight:700; line-height:1; }
+.dn-controls, .dn-values { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); align-items:center; }
+.dn-controls button { justify-self:center; font:inherit; color:inherit; background:transparent; cursor:pointer; }
+.dn-controls .dn-tab { align-self:end; padding:8px 14px; border:2px solid transparent; border-radius:12px; color:#81a9e4; font-weight:600; }
+.dn-controls .dn-tab[aria-pressed=true] { border-color:#24d6d4; color:#24d6d4; }
+.dn-controls .dn-odometer { border:0; padding:4px; font-size:15px; }
+.dn-odometer strong { display:block; font-size:30px; font-weight:500; white-space:nowrap; }
+.dn-label, .dn-values small { font-size:15px; opacity:.76; }
+.dn-value { font-size:38px; font-weight:300; }
 
 .peugeot-status { position:absolute; inset:0; overflow:hidden; }
 .ps-face { position:absolute; top:50%; left:50%; width:380px; height:216px; display:grid; grid-template-rows:45px minmax(0,1fr) 36px; align-items:center; text-align:center; text-transform:uppercase; font:13px/1.15 Roboto,sans-serif; }
