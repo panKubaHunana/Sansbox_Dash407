@@ -1334,12 +1334,13 @@ const V41 = (function () {
   WT.DTC.grid = [15, 7];
   W_RENDER.DTC = (c, W, H, pv) => {
     const o = V40.obd(), codes = DTC.codes, n = codes ? codes.length : null;
+    const compact = H < 190;
     const list = codes ? codes.slice(0, H > 260 ? 3 : 2).map(k => `<div class="nowrap" style="font-size:16px;overflow:hidden;text-overflow:ellipsis"><b style="color:${AMBER};font-weight:600">${k}</b>&nbsp; ${esc(dtcText(k))}</div>`).join('') : `<div class="sub">${o.connected ? 'Klepni na Načíst' : 'Připoj OBD adaptér'}</div>`;
-    return `<div class="pc" style="border-radius:${LOOK.corner}px;display:flex;flex-direction:column;padding:16px 20px">` +
-      `<div style="display:flex;align-items:center;gap:10px"><span class="cap" style="flex:1">Chybové kódy</span>${DTC.at ? `<span class="sub">načteno ${hm(DTC.at)}${DTC.sample ? ' · ukázka' : ''}</span>` : ''}<div class="rbtn ${pv ? '' : 'clickable'}" ${pv ? '' : 'data-act="dtc:search"'} style="width:42px;height:42px;box-shadow:inset 0 0 0 1.5px #2f5da8;background:#0e1828">${icon('search', 26, '#cfe0ff')}</div></div>` +
-      `<div style="display:flex;align-items:baseline;gap:10px;margin-top:2px"><b class="num" style="font-size:40px;line-height:1.1;font-weight:300;color:${n ? AMBER : n === 0 ? '#34D06B' : '#8D99A7'}">${n == null ? '–' : n}</b><span class="sub" style="font-size:18px">${n == null ? 'nenačteno' : n === 1 ? 'kód' : n >= 2 && n <= 4 ? 'kódy' : 'kódů'}</span></div>` +
+    return `<div class="pc" style="border-radius:${LOOK.corner}px;display:flex;flex-direction:column;padding:${compact ? 6 : 16}px ${compact ? 10 : 20}px">` +
+      `<div style="display:flex;align-items:center;gap:10px;flex-shrink:0"><span class="cap" style="flex:1">Chybové kódy</span>${DTC.at ? `<span class="sub">načteno ${hm(DTC.at)}${DTC.sample ? ' · ukázka' : ''}</span>` : ''}<div class="rbtn ${pv ? '' : 'clickable'}" ${pv ? '' : 'data-act="dtc:search"'} style="width:${compact ? 30 : 42}px;height:${compact ? 30 : 42}px;flex-shrink:0;box-shadow:inset 0 0 0 1.5px #2f5da8;background:#0e1828">${icon('search', compact ? 19 : 26, '#cfe0ff')}</div></div>` +
+      `<div style="display:flex;align-items:baseline;gap:10px;margin-top:2px"><b class="num" style="font-size:${compact ? 24 : 40}px;line-height:1.1;font-weight:300;color:${n ? AMBER : n === 0 ? '#34D06B' : '#8D99A7'}">${n == null ? '–' : n}</b><span class="sub" style="font-size:${compact ? 14 : 18}px">${n == null ? 'nenačteno' : n === 1 ? 'kód' : n >= 2 && n <= 4 ? 'kódy' : 'kódů'}</span></div>` +
       `<div style="flex:1;min-height:0;display:flex;flex-direction:column;gap:6px;overflow:hidden">${list}</div>` +
-      `<div style="display:flex;gap:12px;margin-top:10px"><div class="btn4 blue ${pv ? '' : 'clickable'}" ${pv ? '' : 'data-act="dtc:read"'} style="flex:1;height:48px">Načíst</div><div class="btn4 dark ${pv ? '' : 'clickable'}" ${pv ? '' : 'data-act="dtc:clear"'} style="flex:1;height:48px">Vymazat</div></div></div>`;
+      `<div style="display:flex;gap:12px;margin-top:${compact ? 2 : 10}px;flex-shrink:0"><div class="btn4 blue ${pv ? '' : 'clickable'}" ${pv ? '' : 'data-act="dtc:read"'} style="flex:1;height:${compact ? 30 : 48}px">Načíst</div><div class="btn4 dark ${pv ? '' : 'clickable'}" ${pv ? '' : 'data-act="dtc:clear"'} style="flex:1;height:${compact ? 30 : 48}px">Vymazat</div></div></div>`;
   };
 
   // ---------- Monitory 15 × 5 ----------
