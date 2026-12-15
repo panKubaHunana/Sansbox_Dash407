@@ -29,16 +29,21 @@ function applyWidgetReference(onlyDefaults) {
 }
 
 function migrateWidgetLayout() {
-  if (IS_PROPOSAL || !S.baseline || S.widgetLayoutVersion >= 2) return;
+  if (IS_PROPOSAL || !S.baseline || S.widgetLayoutVersion >= 3) return;
   if (!S.widgetLayoutVersion) {
     applyWidgetReference(true);
-  } else {
+  } else if (S.widgetLayoutVersion === 1) {
     // Sestavení 4 nastavilo styl E jen tomuto rychloměru v předvolbě Domů.
     // Ponecháme rozměry, umístění i ostatní ručně vybrané styly.
     const gauge = Layout.page('CENTER')?.cells.find(c => c.id === 'widget-ref-CENTER-1' && c.type === 'SPEED_GAUGE');
     if (gauge?.look === 5) gauge.look = 1;
   }
-  S.widgetLayoutVersion = 2;
+  for (const page of S.pages) {
+    for (const cell of page.cells) {
+      if (cell.type === 'PEUGEOT_STATUS' && cell.w === 12 && cell.h === 11) cell.h = 7;
+    }
+  }
+  S.widgetLayoutVersion = 3;
   save();
 }
 

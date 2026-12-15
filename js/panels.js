@@ -1329,7 +1329,7 @@ const V41 = (function () {
   };
 
   WT.PEUGEOT_STATUS = ['Peugeot 407 – stav vozidla', 'Výstrahy vozidla, napětí, ruční brzda a světla', 'VEHICLE', 2, 4, 1, 2];
-  WT.PEUGEOT_STATUS.exactSize = [12, 11];
+  WT.PEUGEOT_STATUS.exactSize = [12, 7];
   W_RENDER.PEUGEOT_STATUS = (cell, W, H, preview) => {
     const linked = CAR.linked;
     const volts = linked ? CAR.volts : null;
@@ -1346,9 +1346,10 @@ const V41 = (function () {
       if (!linked || typeof value !== 'boolean') return field(name, DASH, 'unknown');
       return field(name, value ? on : off, value === good ? 'ok' : 'bad');
     };
-    const scale = Math.min(W / 380, H / 356);
+    const scale = Math.min(W / 380, H / 216);
     return `<div class="peugeot-status" ${preview ? '' : 'data-act="panel:CAR"'}><div class="ps-face" style="transform:translate(-50%,-50%) scale(${scale})">
       <div class="ps-warnings" title="${esc(messages.join(' · '))}">${field('Výstrahy vozidla', warning, messages.length ? 'bad' : warnings ? 'ok' : 'unknown')}</div>
+      <svg class="ps-car" viewBox="60 302 1140 500" aria-hidden="true"><image href="assets/peugeot_status.webp" width="1295" height="1214" preserveAspectRatio="none"/></svg>
       <div class="ps-readings">${field('Napětí', Number.isFinite(volts) ? decimal(volts) + ' V' : DASH, voltageStatus(volts))}
       ${flag('Ruční brzda', CAR.handbrake, 'Zataženo', 'Povoleno', false)}
       ${flag('Světla', CAR.headlights, 'Zapnuto', 'Vypnuto', true)}</div>
