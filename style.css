@@ -144,3 +144,24 @@ table.tb th { font-size: 13px; font-weight: 500; }
 .sb.ok .mi { color: #3DDC84; }
 .propbar { width: 100%; text-align: center; background: #3a2a00; color: #FFD54F; border: 1px solid #FFB300; border-radius: 12px; padding: 8px 10px; font-weight: 700; letter-spacing: .5px; display: flex; align-items: center; justify-content: center; gap: 6px; }
 .propbar .mi { color: #FFD54F; font-size: 20px; }
+
+/* Widget surfaces are transparent; icon buttons, controls, charts and editor handles keep their own styling. */
+#area .cell :is(.card,.pc,.v4>.frame,.oball,.qn>.t,.mapy4,.mediaCard), .catalog .v4>.frame {
+  background: none !important; border: 0 !important; box-shadow: none !important;
+}
+#area .cell :is(.card,.pc)::before, #area .cell :is(.card,.pc)::after { display:none !important; }
+#area .cell .pc>i[style*="border-style"] { display:none; }
+.wg {overflow:hidden;cursor:pointer}
+.wgplot {position:relative;margin:0 auto}
+.wgvalue {position:absolute;inset:0;display:grid;place-content:center;text-align:center;font-weight:650;line-height:1.02;font-variant-numeric:tabular-nums}
+.wgvalue small {display:block;margin-top:.32em;font-weight:550}
+.wgmeta {position:absolute;left:2%;right:2%;text-align:center;font-weight:600;white-space:pre}
+.cell .media-art-frameless {inset:4% 24% auto!important;width:52%!important;height:58%!important;object-fit:contain!important;}
+
+/* Pevný testovací dok v původním prostoru spodní lišty. */
+#bottombar.dash-bottom .dk5{padding-inline:23px}
+#bottombar.dash-bottom .ic{appearance:none;display:block;padding:0;border:0;background:transparent}
+#bottombar.dash-bottom .ic:focus-visible{outline:3px solid #fff;outline-offset:3px}
+#bottombar.dash-bottom .ic:active{transform:scale(.94)}
+
+#floatHost .win{z-index:101}

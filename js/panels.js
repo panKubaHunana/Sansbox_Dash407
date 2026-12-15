@@ -132,7 +132,7 @@ function settingsBody() {
   h += sect('Tankování') + sw('Automatické tankování (okno „Tankoval jsi?“ u pumpy)', pr.autoFuel, 'pref:autoFuel');
   h += sect('Lišty rádia') + sw('Horní a spodní lišta jednotky', pr.showBars, 'pref:showBars') + `<div style="color:${P.Muted};font-size:13px">Vypnuto = náhled, jak by vypadalo rádio se skrytými lištami (mřížka se přepočítá stejně jako v rádiu).</div>`;
   h += sect('Rozložení') + `<div class="row" style="gap:8px;flex-wrap:wrap">${btn('Obnovit výchozí rozložení ploch', 'layout:reset')}</div>`;
-  h += sect('Aktualizace') + `<div class="srow"><div class="lab">Sandbox</div><div style="color:${P.Muted}">${APP_VERSION} (odpovídá rádiu ${S.baseline ? S.baseline.radioVersion : '?'})</div></div><div class="srow"><div class="lab">Rádio na GitHubu</div><div style="color:${P.Muted}">${Upd.radioLatest || 'zatím nezjištěno'}</div></div><div class="row" style="gap:8px">${btn('Zkontrolovat teď', 'upd:check', true)}</div>`;
+  h += sect('Aktualizace') + `<div class="srow"><div class="lab">Sandbox</div><div style="color:${P.Muted}">${APP_VERSION} · TEST build ${APP_BUILD} (odpovídá rádiu ${S.baseline ? S.baseline.radioVersion : '?'})</div></div><div class="srow"><div class="lab">Rádio na GitHubu</div><div style="color:${P.Muted}">${Upd.radioLatest || 'zatím nezjištěno'}</div></div><div class="row" style="gap:8px">${btn('Zkontrolovat teď', 'upd:check', true)}</div>`;
   h += sect('O aplikaci') + `<div style="color:${P.Muted};font-size:14px;line-height:1.5">Sandbox Dash 407 – kopie launcheru z rádia Peugeot 407 SW (Hizpo, 768 × 1024). Změny tady se do rádia nedostanou samy: pošli je Claudovi tlačítkem „Odeslat změny“ pod obrazovkou.<br>Počasí: Open-Meteo, místa: © OpenStreetMap (Nominatim), mapy: © OpenStreetMap © CARTO.</div>`;
   return h;
 }
@@ -156,7 +156,7 @@ function logbookBody() {
     const sum = from => { const l = S.drives.filter(d => d.start >= from); return [l.length, l.reduce((s, d) => s + d.distanceM, 0) / 1000, l.reduce((s, d) => s + d.movingMs, 0)]; };
     return h + `<div class="row" style="gap:12px">${[['Dnes', d0], ['Tento týden', wk], ['Tento měsíc', mo], ['Letos', yr]].map(([n, f]) => { const [c, km, ms] = sum(f); return `<div class="tile" style="flex:1;background:${P.Tile}"><div class="tt" style="color:${P.Muted}">${n}</div><div style="font-size:24px;font-weight:700">${decimal(km)} km</div><div style="color:${P.Muted};font-size:14px">${c} jízd · ${formatDuration(ms)}</div></div>`; }).join('')}</div>`;
   }
-  h += tile('Právě teď', `<div class="row" style="gap:16px;flex-wrap:wrap;font-size:15px"><div>${t.active ? 'Jízda probíhá' : 'Auto stojí'}</div><div>Ujeto ${decimal(t.distanceM / 1000)} km</div><div>Začátek ${hm(t.startedAt)}</div><div>Dnes jízd: ${t.drives}</div></div><div class="row" style="margin-top:8px">${btn('Ukončit jízdu', 'trip:end')}</div>`);
+  h += tile('Právě teď', `<div class="row" style="gap:16px;flex-wrap:wrap;font-size:15px"><div>${S.prefs.dataMode === 'demo' ? 'Demo – evidence pozastavena' : t.active ? 'Jízda probíhá' : 'Auto stojí'}</div><div>Ujeto ${decimal(t.distanceM / 1000)} km</div><div>Začátek ${hm(t.startedAt)}</div><div>Dnes jízd: ${t.drives}</div></div><div class="row" style="margin-top:8px">${btn('Ukončit jízdu', 'trip:end')}</div>`);
   h += tile('Jízdy', S.drives.length ? `<table class="tb"><tr style="color:${P.Muted}"><th>Datum</th><th>Začátek</th><th>Konec</th><th>km</th><th>Ø km/h</th><th>Max</th></tr>` + S.drives.slice(0, 100).map(d => `<tr><td>${new Date(d.start).toLocaleDateString('cs')}</td><td>${hm(d.start)}</td><td>${hm(d.end)}</td><td>${decimal(d.distanceM / 1000)}</td><td>${Math.round(d.avgKmh)}</td><td>${Math.round(d.topKmh)}</td></tr>`).join('') + `</table>` : `<div style="color:${P.Muted}">Zatím žádná jízda. Jízda začne rozjezdem (GPS ≥ 3 km/h) a skončí po stání delším než 5 minut; kratší než 300 m se nezapisují.</div>`);
   h += `<div style="color:${P.Muted};font-size:13px">V rádiu je navíc trasa na mapě, teplotní mapa, stav tachometru a export do Excelu – v sandboxu zatím zjednodušeně.</div>`;
   return h;
@@ -299,6 +299,7 @@ function act(name, el) {
     case 'intro': if (b === 'preview') { closePanel(); showIntro(true); } return;
     /* widgety */
     case 'trip':
+      if (S.prefs.dataMode === 'demo') { toast('Demo: skutečná kniha jízd je pozastavena'); return; }
       if (b === 'confirm') dialog('Ukončit jízdu?', 'Jízda se zapíše do Knihy jízd. Při dalším rozjezdu začne nová jízda a ujeto, průměr, maximum a začátek se vynulují.', [['Zrušit', 'dlgclose'], ['Ukončit', 'trip:end']]);
       else if (b === 'end') { Trip.endDrive(); S.trip = Trip.fresh(Date.now()); save(); U.dialog = null; render(); refreshPanel(); }
       return;
@@ -883,7 +884,7 @@ const V40 = (function () {
 
   const _render = render;
   render = function () {
-    if (U.float && (U.slot !== 'CENTER' || U.editing || U.panel)) U.float = null;
+    if (U.float && ((U.slot !== 'CENTER' && (!bottomDockActive() || U.float === 'QUICK')) || U.editing || U.panel)) U.float = null;
     _render();
     const area = document.getElementById('area');
     let host = document.getElementById('floatHost');
@@ -1038,7 +1039,7 @@ const V41 = (function () {
   function push(k, v) { if (v == null) return; const a = hist[k] || (hist[k] = []); const now = Date.now(); if (a.length && now - a[a.length - 1][0] < 900) return; a.push([now, v]); if (a.length > 40) a.shift(); }
   function obd2() {
     const o = V40.obd();
-    if (!o.connected) return o;
+    if (!o.connected) { for (const k of Object.keys(hist)) delete hist[k]; return o; }
     const v = o.speedKmh || 0, t = Date.now() / 1000;
     const r = Object.assign({ baroKpa: 100, ambientC: Weather.tempC != null ? Math.round(Weather.tempC) : 8, mafGs: Math.round((3 + (o.rpm || 800) / 220 + Math.sin(t) * 0.4) * 10) / 10, railBar: Math.round(280 + v * 6 + Math.sin(t * 1.3) * 12) }, o);
     if (S.prefs.dataMode === 'demo') r.rpm = Math.round(r.rpm + Math.sin(t * 2.1) * 25);
@@ -1145,18 +1146,35 @@ const V41 = (function () {
   ];
   const glossy = k => { const i = DOCK5.findIndex(d => d[0] === k), g = GL[i]; return `<svg viewBox="0 0 100 100"><defs><linearGradient id="gb${i}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#E2E2E2"/><stop offset=".5" stop-color="#6E6E6E"/><stop offset="1" stop-color="#C4C4C4"/></linearGradient><linearGradient id="gf${i}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${g[0]}"/><stop offset=".5" stop-color="${g[1]}"/><stop offset="1" stop-color="${g[2]}"/></linearGradient><linearGradient id="gh${i}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".5"/><stop offset="1" stop-color="#fff" stop-opacity=".02"/></linearGradient></defs><circle cx="50" cy="50" r="50" fill="url(#gb${i})"/><circle cx="50" cy="50" r="46.5" fill="#3C3C3C"/><circle cx="50" cy="50" r="44.5" fill="url(#gf${i})"/>${GI[i](g)}<ellipse cx="50" cy="29" rx="33" ry="19" fill="url(#gh${i})"/></svg>`; };
   const ICONS = {};
-  WT.DOCK_BAR = ['Dok 5 tlačítek', 'Telefon, YouTube Music, Navigace, Počasí a Google Gemini v jednom pruhu, lesklá kulatá tlačítka', 'DOCK', 3.5, 2, 2, 1];
+  WT.DOCK_BAR = ['Dok 6 tlačítek', 'Telefon, YouTube Music, Navigace, Počasí, Google Gemini a Nahlásit problém (simulace) v jednom pruhu, lesklá kulatá tlačítka', 'DOCK', 3.5, 2, 2, 1];
   WT.DOCK_BAR.grid = [21, 3];
-  W_RENDER.DOCK_BAR = (c, W, H, pv) => {
+  W_RENDER.DOCK_BAR = (c, W, H, pv, fixed = false) => {
     const side = Math.min(H * 0.86, W / 6 * 0.74);
     const tmp = W_RENDER.DOCK_PHONE; // ikony z verze 4.0 (SVG uvnitř)
-    const svg = glossy;
+    const svg = k => {
+      const html = glossy(k);
+      return fixed ? html.replace(/(id="|url\(#)/g, '$1fixed-') : html;
+    };
     return `<div class="dk5">${DOCK5.map(([k, n]) => {
       const on = k === 'NAV' ? !!S.mapyWin : U.float === k;
       const round = true;
       const act = pv ? '' : k === 'NAV' ? 'data-act="dnav" data-long="dnavoff"' : k === 'VOICE' ? 'data-act="voice"' : k === 'REPORT' ? 'data-act="reportwin"' : `data-act="float:${k}"`;
-      return `<div class="ic${on ? ' on' : ''}" ${act} title="${n}" style="width:${side}px;height:${side}px;border-radius:${round ? '50%' : side * 0.24 + 'px'}">${svg(k)}</div>`;
+      const tag = fixed ? 'button' : 'div';
+      return `<${tag}${fixed ? ' type="button" aria-label="' + n + '"' : ''} class="ic${on ? ' on' : ''}" ${act} title="${n}" style="width:${side}px;height:${side}px;border-radius:${round ? '50%' : side * 0.24 + 'px'}">${svg(k)}</${tag}>`;
     }).join('')}</div>`;
+  };
+
+  const renderExistingBars = renderBars;
+  renderBars = function () {
+    renderExistingBars();
+    if (!bottomDockActive()) return;
+    const bar = document.getElementById('bottombar');
+    bar.classList.add('dash-bottom');
+    seamless(bar, SCREEN_H - BOTTOM_BAR);
+    const markup = W_RENDER.DOCK_BAR(null, SCREEN_W, BOTTOM_BAR, false, true);
+    if (!bar.querySelector('.dk5') || bar._dockMarkup !== markup) bar.innerHTML = markup;
+    bar._dockMarkup = markup;
+    bar.querySelector('.dk5').inert = !!(U.editing || U.panel || U.dialog);
   };
 
   // ---------- rychloměr (obrázek 3712) ----------
@@ -1248,30 +1266,26 @@ const V41 = (function () {
   function viz(kind, k, v, w, h, warn) {
     const col = warn ? AMBER : BLUE;
     if (kind === 'none') return '';
-    if (kind === 'ring') { const r = h * 0.4, p = clamp((v || 0) / 100, 0, 1); return `<svg width="${h}" height="${h}"><circle cx="${h / 2}" cy="${h / 2}" r="${r}" stroke="rgba(255,255,255,.12)" stroke-width="${h * 0.09}" fill="none"/><path d="${arcPath(h / 2, h / 2, r, -90, Math.max(2, 360 * p))}" stroke="${col}" stroke-width="${h * 0.09}" fill="none" stroke-linecap="round"/></svg>`; }
-    if (kind === 'ticks') { const n = 17, p = clamp(((v || 40) - 40) / 80, 0, 1); let s = ''; for (let i = 0; i < n; i++) { const a = Math.PI * (1 + i / (n - 1)), x0 = h + Math.cos(a) * h * 0.72, y0 = h * 0.9 + Math.sin(a) * h * 0.72, x1 = h + Math.cos(a) * h * 0.92, y1 = h * 0.9 + Math.sin(a) * h * 0.92; s += `<line x1="${x0}" y1="${y0}" x2="${x1}" y2="${y1}" stroke="${i / (n - 1) <= p ? col : 'rgba(255,255,255,.18)'}" stroke-width="3" stroke-linecap="round"/>`; } return `<svg width="${h * 2}" height="${h}">${s}</svg>`; }
-    if (kind === 'battery') { const p = clamp(((v || 12) - 11.5) / 3, 0.06, 1), bw = h * 1.55; return `<svg width="${bw + 8}" height="${h}"><rect x="1" y="2" width="${bw}" height="${h - 4}" rx="8" stroke="rgba(255,255,255,.35)" stroke-width="2" fill="none"/><rect x="${bw + 2}" y="${h * 0.32}" width="5" height="${h * 0.36}" rx="2" fill="rgba(255,255,255,.35)"/><rect x="7" y="8" width="${Math.max(8, (bw - 12) * p)}" height="${h - 16}" rx="5" fill="${col}" style="filter:drop-shadow(0 0 6px ${col})"/></svg>`; }
-    // čára / vlnovka z historie hodnot
-    const a = (hist[TILE[k][5]] || []).map(x => x[1]);
-    let pts;
-    if (kind === 'line' && a.length < 3) pts = [[0, h / 2], [w, h / 2]];
-    else {
-      const src = a.length >= 3 ? a : Array.from({ length: 24 }, (_, i) => Math.sin(i * 1.3));
-      const mn = Math.min(...src), mx = Math.max(...src), sp = mx - mn || 1;
-      pts = src.map((y, i) => [i / (src.length - 1) * w, h * 0.15 + (1 - (y - mn) / sp) * h * 0.7]);
-      if (kind === 'line' && sp < 1e-6) pts = [[0, h / 2], [w, h / 2]];
-    }
+    if (kind === 'ring') { if (v == null || v <= 0) return ''; const r = h * 0.4, p = clamp((v || 0) / 100, 0, 1); return `<svg width="${h}" height="${h}"><circle cx="${h / 2}" cy="${h / 2}" r="${r}" stroke="rgba(255,255,255,.12)" stroke-width="${h * 0.09}" fill="none"/><path d="${arcPath(h / 2, h / 2, r, -90, Math.max(2, 360 * p))}" stroke="${col}" stroke-width="${h * 0.09}" fill="none" stroke-linecap="round"/></svg>`; }
+    if (kind === 'ticks') { const n = 17, p = clamp(((v || 40) - 40) / 80, 0, 1); let s = ''; for (let i = 0; i < n; i++) { const a = Math.PI * (1 + i / (n - 1)), x0 = h + Math.cos(a) * h * 0.72, y0 = h * 0.9 + Math.sin(a) * h * 0.72, x1 = h + Math.cos(a) * h * 0.92, y1 = h * 0.9 + Math.sin(a) * h * 0.92; s += `<line x1="${x0}" y1="${y0}" x2="${x1}" y2="${y1}" stroke="${v != null && p > 0 && i / (n - 1) <= p ? col : 'rgba(255,255,255,.18)'}" stroke-width="3" stroke-linecap="round"/>`; } return `<svg width="${h * 2}" height="${h}">${s}</svg>`; }
+    if (kind === 'battery') { const p = clamp(((v ?? 11.5) - 11.5) / 3, 0, 1), bw = h * 1.55; return `<svg width="${bw + 8}" height="${h}"><rect x="1" y="2" width="${bw}" height="${h - 4}" rx="8" stroke="rgba(255,255,255,.35)" stroke-width="2" fill="none"/><rect x="${bw + 2}" y="${h * 0.32}" width="5" height="${h * 0.36}" rx="2" fill="rgba(255,255,255,.35)"/><rect x="7" y="8" width="${Math.max(0, (bw - 12) * p)}" height="${h - 16}" rx="5" fill="${col}" style="filter:drop-shadow(0 0 6px ${col})"/></svg>`; }
+    if (!Number.isFinite(v)) return '';
+    const src = (hist[TILE[k][5]] || []).map(x => x[1]).filter(Number.isFinite);
+    if (src.length < 2) return '';
+    const mn = Math.min(...src), mx = Math.max(...src);
+    const pts = src.map((y,i) => [i/(src.length-1)*Math.max(0,w-4)+2,
+      mx-mn<1e-6 ? h/2 : h*.15+(1-(y-mn)/(mx-mn))*h*.7]);
     return `<svg width="${w}" height="${h}"><polyline points="${pts.map(p => p[0].toFixed(1) + ',' + p[1].toFixed(1)).join(' ')}" fill="none" stroke="${col}" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/></svg>`;
   }
   const fmt = (k, v) => v == null ? '–' : TILE[k][6] ? decimal(v, k === 'BOOST' ? 2 : 1) : String(Math.round(v));
   function obdTile(k, W, H, pv) {
     const m = TILE[k], o = obd2(), v = o.connected || k === 'BATTERY' || k === 'SPEED' ? m[2](o) : null, warn = warnOf(k, v);
-    const small = H < 130, fs = clamp(Math.min(H * (small ? 0.36 : 0.32), W * 0.2), 22, 72), vh = clamp(H * (small ? 0.22 : 0.3), 18, 70);
+    const small = H < 130, fs = clamp(Math.min(H * .45, W * .27), 8, 92), vh = clamp(H * (small ? 0.22 : 0.3), 18, 70);
     const sub = v == null ? (o.connected ? 'bez dat' : 'OBD odpojeno') : m[3](v);
     return `<div class="pc ${pv ? '' : 'clickable'}" ${pv ? '' : 'data-act="panel:OBD"'} style="border-radius:${LOOK.corner}px;padding:${H * 0.1}px ${W * 0.08}px">` +
       `<div class="cap" style="position:absolute;left:${W * 0.08}px;top:${H * 0.1}px">${m[0]}</div>` +
-      `<div style="position:absolute;right:${W * 0.06}px;top:${small ? H * 0.4 : H * 0.1}px">${viz(m[4], k, v, W * (small ? 0.4 : 0.46), vh, warn)}</div>` +
-      `<div style="position:absolute;left:${W * 0.08}px;bottom:${H * 0.1}px;right:${W * 0.06}px"><div style="display:flex;align-items:baseline;gap:8px"><b class="num" style="font-size:${fs}px;font-weight:300;line-height:1;color:${warn ? AMBER : '#F0F3F6'}">${fmt(k, v)}</b><span style="font-size:${fs * 0.42}px;color:#9AA6B4">${m[1]}</span></div>${small ? '' : `<div class="sub" style="color:${warn ? AMBER : '#8D99A7'};margin-top:4px">${sub}</div>`}</div></div>`;
+      `<div style="position:absolute;right:${W * 0.04}px;top:${H * 0.06}px">${W >= 140 && H >= 90 ? viz(m[4], k, v, W * .39, vh * .85, warn) : ''}</div>` +
+      `<div style="position:absolute;left:${W * 0.08}px;bottom:${H * 0.1}px;right:${W * 0.06}px"><div style="display:flex;align-items:baseline;gap:8px"><b class="num" style="font-size:${fs}px;font-weight:650;line-height:1;color:${warn ? AMBER : '#F0F3F6'}">${fmt(k, v)}</b><span style="font-size:${fs * 0.42}px;color:#9AA6B4">${m[1]}</span></div>${small ? '' : `<div class="sub" style="color:${warn ? AMBER : '#8D99A7'};margin-top:4px">${sub}</div>`}</div></div>`;
   }
   const OLD = { M_RPM: 'RPM', M_COOLANT: 'COOLANT', M_INTAKE: 'INTAKE', M_LOAD: 'LOAD', M_THROTTLE: 'THROTTLE', M_BOOST: 'BOOST' };
   for (const k of Object.keys(TILE)) {
@@ -1338,7 +1352,7 @@ const V41 = (function () {
     return `<div class="pc ${pv ? '' : 'clickable'}" ${pv ? '' : 'data-act="diag:run"'} style="border-radius:${LOOK.corner}px;display:flex;flex-direction:column;padding:12px 18px;gap:6px">` +
       `<div style="display:flex;justify-content:space-between"><span class="cap">Monitory</span><span style="font-size:15px;color:${mil ? AMBER : '#34D06B'}">${m ? (mil ? 'Kontrolka motoru svítí' : 'Kontrolka motoru nesvítí') : ''}</span></div>` +
       `<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:0 10px">${grid}</div>` +
-      (codes.length && H > 140 ? `<div style="margin-top:auto;border-radius:12px;background:rgba(255,255,255,.05);padding:6px 14px;font-size:15px;overflow:hidden;text-overflow:ellipsis" class="nowrap"><b style="color:${AMBER}">${codes[0]}</b>&nbsp; ${esc(dtcText(codes[0]))}</div>` : '') + `</div>`;
+      (codes.length && H > 140 ? `<div style="margin-top:auto;padding:6px 0;font-size:15px;overflow:hidden;text-overflow:ellipsis" class="nowrap"><b style="color:${AMBER}">${codes[0]}</b>&nbsp; ${esc(dtcText(codes[0]))}</div>` : '') + `</div>`;
   };
 
   CATEGORIES.DIAG = 'Diagnostika';
@@ -1459,8 +1473,8 @@ const V41 = (function () {
       }
       case 'dtc':
         if (b === 'read') { readDtc(); return; }
-        if (b === 'clear') { if (!V40.obd().connected) { toast('OBD adaptér není připojený'); return; } dialog('Vymazat chybové kódy?', 'Vymaže kódy a zhasne kontrolku motoru. Zároveň se vynulují monitory emisí – na STK je pak potřeba nejdřív pár dní jezdit. Mazej jen motor v klidu se zapnutým zapalováním.', [['Zrušit', 'dlgclose'], ['Vymazat', 'dtc:clearok']]); return; }
-        if (b === 'clearok') { DTC.codes = []; DTC.at = Date.now(); closeDialog(); toast('Kódy vymazány'); render(); return; }
+        if (b === 'clear') { if (S.prefs.dataMode !== 'demo') { toast('Sandbox nemůže mazat závady skutečného auta.'); return; } dialog('Vymazat ukázkové kódy?', 'Změní se pouze simulace v Sandboxu, ne skutečné auto.', [['Zrušit', 'dlgclose'], ['Vymazat', 'dtc:clearok']]); return; }
+        if (b === 'clearok' && S.prefs.dataMode === 'demo') { DTC.codes = []; DTC.at = Date.now(); closeDialog(); toast('Ukázkové kódy vymazány'); render(); return; }
         if (b === 'search') { U.dtcQ = ''; searchDialog(); return; }
         if (b === 'find') { U.dtcQ = (U.dlg && U.dlg.q) || ''; searchDialog(); return; }
         return;
@@ -1515,7 +1529,7 @@ const V41 = (function () {
     const lf = S.fuel.slice().sort((a, b) => b.date - a.date)[0];
     const due = Service.mostUrgent();
     const dueT = due ? due.label + ' · ' + (due.line || '').split('<br>')[0].replace('zbývá ', '') : '–';
-    const row = (col, lab, val) => `<div class="row" style="align-items:center;gap:18px;padding:${compact ? 10 : 18}px 22px;border-radius:24px;background:linear-gradient(160deg,rgba(46,62,82,.55),rgba(12,16,23,.5));box-shadow:inset 0 0 0 1px rgba(255,255,255,.1)"><i style="width:14px;height:14px;border-radius:50%;background:${col};box-shadow:0 0 12px ${col};flex:none"></i><span style="flex:1;font-size:${compact ? 12 : 14}px;letter-spacing:.08em;color:#AEB8C5">${lab}</span><b class="nowrap" style="flex:1.4;text-align:right;font-size:${compact ? 15 : 20}px;font-weight:500;color:#EEF2F6;overflow:hidden;text-overflow:ellipsis">${val}</b></div>`;
+    const row = (col, lab, val) => `<div class="row" style="align-items:center;gap:18px;padding:${compact ? 10 : 18}px 22px;border-radius:0"><i style="width:14px;height:14px;border-radius:50%;background:${col};box-shadow:0 0 12px ${col};flex:none"></i><span style="flex:1;font-size:${compact ? 12 : 14}px;letter-spacing:.08em;color:#AEB8C5">${lab}</span><b class="nowrap" style="flex:1.4;text-align:right;font-size:${compact ? 15 : 20}px;font-weight:500;color:#EEF2F6;overflow:hidden;text-overflow:ellipsis">${val}</b></div>`;
     const d = compact ? 64 : 96;
     const btn = (ic, col, act2, t) => `<div class="${pv ? '' : 'clickable'}" ${pv ? '' : `data-act="${act2}"`} title="${t}" style="width:${d}px;height:${d}px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 35%,#2A3038,#11151A);box-shadow:inset 0 0 0 2.5px ${col}CC,0 0 20px ${col}55">${icon(ic, Math.round(d * 0.42), col)}</div>`;
     return `<div class="col" style="position:absolute;inset:0;padding:12px 20px;color:#EEF2F6">` +

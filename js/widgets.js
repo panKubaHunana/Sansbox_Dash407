@@ -131,12 +131,12 @@ const W_RENDER = {
       ['V pohybu', pad2(Math.floor(movingMin / 60)) + ':' + pad2(movingMin % 60)],
       ['Průměr km/h', String(Math.round(Trip.avg(t)))],
       ['Maximum km/h', String(Math.round(t.topKmh))],
-      ['Začátek', hm(t.startedAt)],
+      ['Začátek', t.active || t.distanceM > 0 || t.drives > 0 ? hm(t.startedAt) : DASH],
       ['Počet jízd', String(t.drives)],
       ['Průměr l/100km', avgL != null ? decimal(avgL) : DASH]
     ];
-    return card(W, H, { pad: 14, act: 'panel:LOGBOOK', long: 'trip:confirm' }, (cw, ch) => {
-      const fs = clamp(Math.min(ch / rows.length * 0.5, cw / 14, 22), 12, 99);
+    return card(W, H, { pad: 6, act: 'panel:LOGBOOK', long: 'trip:confirm' }, (cw, ch) => {
+      const fs = Math.max(4, Math.min(ch / rows.length * 0.68, cw / 12, 25));
       return `<div class="col" style="width:${cw}px;height:${ch}px;justify-content:space-evenly">` + rows.map(([l, v]) =>
         `<div class="row"><div class="nowrap" style="flex:1;color:${P.Label};font-size:${sp(fs)}">${l}</div><div class="nowrap" style="color:${P.Text};font-size:${sp(fs)}">${v}</div></div>`).join('') + `</div>`;
     });
@@ -292,12 +292,10 @@ const W_RENDER = {
   MEDIA(c, W, H) {
     const m = mediaState();
     // Tlačítka se musí vejít vedle sebe: velké + 2 × malé (0,86) + 2 mezery 8 px v šířce bez okrajů (2 × 22 px).
-    const inner = W - 44;
-    const big = clamp(Math.min((H - 24) * 0.36, 76, (inner - 16) / 2.72), 32, 76), small = big * 0.86;
+    const inner = Math.max(1,W - 32);
+    const big = clamp(Math.min((H - 24) * 0.36, 76, (inner - 16) / 2.72), 1, 76), small = big * 0.86;
     const titleSp = clamp(Math.min((H - 24) * 0.13, 32), 16, 32);
-    const bg = `linear-gradient(135deg,#3D8FC4,#7466A6,#B8735E,#1A1414)`;
-    return `<div class="card clickable" data-act="media:open" style="left:0;top:0;width:${W}px;height:${H}px;border-radius:${LOOK.corner}px;background:${bg}">` +
-      `<div class="fill" style="background:linear-gradient(rgba(0,0,0,.1), rgba(0,0,0,.45))"></div>` +
+    return `<div class="card clickable" data-act="media:open" style="left:0;top:0;width:${W}px;height:${H}px;border-radius:${LOOK.corner}px">` +
       `<div class="col" style="position:absolute;inset:0;padding:12px 22px;align-items:center">` +
       `<div style="flex:1.1"></div><div class="row" style="max-width:100%;text-shadow:0 2px 6px rgba(0,0,0,.8)">${icon('music_note', titleSp * 1.1, '#fff')}<div class="nowrap" style="color:#fff;font-size:${sp(titleSp)};font-weight:500">${esc(m.title)}</div></div>` +
       (m.artist ? `<div class="nowrap" style="max-width:100%;text-shadow:0 2px 6px rgba(0,0,0,.8);color:rgba(255,255,255,.85);font-size:${sp(titleSp * 0.65)}">${esc(m.artist)}</div>` : '') +
@@ -409,7 +407,8 @@ function enableMotion() {
 /* ---------- Časomíra z GPS ---------- */
 const Perf = { phase: 'WAITING', t50: null, t100: null, t400: null, start: 0, dist: 0, stillSince: 0,
   tick() {
-    const s = GPS.speed || 0, now = Date.now();
+    if (GPS.speed == null) { if (this.phase !== 'DONE') this.reset(); return; }
+    const s = GPS.speed, now = Date.now();
     if (this.phase === 'WAITING') { if (s === 0) { if (!this.stillSince) this.stillSince = now; if (now - this.stillSince > 2000) this.phase = 'READY'; } else this.stillSince = 0; }
     else if (this.phase === 'READY') { if (s > 2) { this.phase = 'RUNNING'; this.start = now - 1000; this.dist = 0; } }
     else if (this.phase === 'RUNNING') {
