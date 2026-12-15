@@ -329,7 +329,7 @@ function addWidget(type) {
   const page = Layout.page(U.slot === 'MENU' ? 'CENTER' : U.slot);
   if (U.slot === 'MENU') U.slot = 'CENTER';
   let w = wt.w(type), h = wt.h(type), spot = Layout.findSpace(page.cells, w, h);
-  while (!spot && (w > wt.minW(type) || h > wt.minH(type))) { if (h > wt.minH(type)) h--; else w--; spot = Layout.findSpace(page.cells, w, h); }
+  while (!spot && !WT[type].exactSize && (w > wt.minW(type) || h > wt.minH(type))) { if (h > wt.minH(type)) h--; else w--; spot = Layout.findSpace(page.cells, w, h); }
   if (!spot) { toast(`Na ploše „${page.name}“ není místo. Zmenši nebo smaž jiný widget.`); return; }
   const cell = { id: newId(), type, x: spot[0], y: spot[1], w, h, scale: 1 };
   U.undo.push([page.slot, page.cells]);

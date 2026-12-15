@@ -703,6 +703,25 @@ const V40 = (function () {
     AVGN = tp.avgL100 || 0; TPARTS = [(tp.distanceKm || 0) / 1000, (tp.avgL100 || 0) / 12, (tp.avgKmh || 0) / 130];
   }
 
+  WT.DRIVE_NAV = ['Jízda + Navigace', 'Aktuální rychlost a palubní počítač s přepínáním Trip 1 a Trip 2', 'DRIVING', 2, 6, 1, 2];
+  WT.DRIVE_NAV.exactSize = [12, 16];
+  W_RENDER.DRIVE_NAV = (c, W, H, preview) => {
+    setTrip(c.id);
+    const speed = GPS.speed;
+    const tabs = [1, 2].map(n => {
+      const action = preview ? '' : `data-act="tripselect:${esc(c.id)}:${n}"`;
+      return `<button type="button" aria-pressed="${TRIPN === n}" ${action}>Trip ${n}</button>`;
+    }).join('');
+    const values = T.map(([label, value, unit]) =>
+      `<div><div class="dn-label">${label}</div><span class="dn-value">${esc(String(value))}</span> <small>${unit}</small></div>`
+    ).join('');
+    const scale = Math.min(W / 303, H / 174);
+    return `<div class="drive-nav"><div class="dn-face" style="transform:translate(-50%, -50%) scale(${scale})">
+      <div class="dn-speed">${speed == null ? '–' : Math.round(speed)}</div><small>km/h</small>
+      <div class="dn-trip"><div class="dn-tabs"><b>Palubní počítač</b>${tabs}</div>
+      <div class="dn-values">${values}</div></div></div></div>`;
+  };
+
   const LETTERS = ['', 'A', 'B', 'C', 'D', 'E'];
   const NAMES = ['Původní', 'A · Meridian', 'B · Carbon Sport', 'C · Minimal', 'D · Chrom klasik', 'E · Aurora sklo'];
   const REF = { SPEED_GAUGE: 300, WEATHER: 300, DOORS: 380, CLOCK: 170, TRIP_COMPUTER: 240 };
@@ -957,6 +976,7 @@ const V40 = (function () {
       case 'dnav': U.float = null; S.mapyWin = true; render(); toast('Navigace: v rádiu se otevře Mapy.com v plovoucím okně'); return;
       case 'reportwin': toast('V rádiu se otevře okno Nahlásit problém – popis se odešle jako hlášení'); return;
       case 'dnavoff': if (S.mapyWin) { S.mapyWin = false; render(); toast('Navigace v okně vypnutá'); } return;
+      case 'tripselect': tripPage[b] = Number(c); render(); return;
       case 'trip4': tripPage[b] = tripPage[b] === 2 ? 1 : 2; render(); return;
       case 'look': {
         const page = Layout.page(U.slot), sel = page.cells.find(x => x.id === U.selected);
@@ -1362,8 +1382,8 @@ const V41 = (function () {
 
   // Velikosti v mřížce 24 × 21 přesně podle Kuby (Widgets.kt gridW/gridH).
   const _w = wt.w, _h = wt.h;
-  wt.w = t => WT[t].grid ? WT[t].grid[0] : _w(t);
-  wt.h = t => WT[t].grid ? Math.max(1, Math.round(WT[t].grid[1] * S.rows / 21)) : _h(t);
+  wt.w = t => WT[t].exactSize?.[0] ?? (WT[t].grid ? WT[t].grid[0] : _w(t));
+  wt.h = t => WT[t].exactSize?.[1] ?? (WT[t].grid ? Math.max(1, Math.round(WT[t].grid[1] * S.rows / 21)) : _h(t));
 
   // Lišta úprav: Vzhled přepíná i rozložení rychlé navigace.
   const _eb = editBarHtml;

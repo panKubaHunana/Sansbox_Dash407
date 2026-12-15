@@ -160,3 +160,16 @@ table.tb th { font-size: 13px; font-weight: 500; }
 #bottombar.dash-bottom .ic:active{transform:scale(.94)}
 
 #floatHost .win{z-index:101}
+
+.drive-nav { position:absolute; inset:0; overflow:hidden; }
+.dn-face { position:absolute; top:50%; left:50%; width:303px; height:174px; text-align:center; font-variant-numeric:tabular-nums; }
+.dn-speed { font-size:76px; font-weight:700; line-height:80px; color:#00ae42; }
+.dn-face small { font-size:10px; color:#aab3be; }
+.dn-trip { width:240px; margin:6px auto 0; background:rgba(16,23,30,.18); }
+.dn-tabs, .dn-values { display:flex; align-items:center; justify-content:space-around; }
+.dn-tabs b { text-transform:uppercase; font-size:8px; letter-spacing:1.4px; }
+.dn-tabs button { font-family:inherit; font-size:10px; font-weight:600; padding:4px 8px; border:1px solid transparent; border-radius:7px; color:#81a9e4; background:transparent; cursor:pointer; }
+.dn-tabs button[aria-pressed=true] { border-color:#24d488; color:#24d488; }
+.dn-values { margin-top:5px; }
+.dn-label { font-size:10px; color:#bac3ce; }
+.dn-value { font-size:26px; font-weight:300; }

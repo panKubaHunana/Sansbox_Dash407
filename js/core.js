@@ -2,7 +2,7 @@
 /* Sandbox Dash 407 – jádro: stav, vzhled, mřížka, rozložení ploch a data (kopie logiky z launcheru v rádiu). */
 
 const APP_VERSION = '4.7.2'; // vydání PWA, nezávislé na nativním rádiu
-const APP_BUILD = 6; // číslo sestavení sandboxu – opravy jen v sandboxu, verze se nemění
+const APP_BUILD = 7; // číslo sestavení sandboxu – opravy jen v sandboxu, verze se nemění
 const SANDBOX_REPO = 'panKubaHunana/Sansbox_Dash407';
 const RADIO_REPO = 'panKubaHunana/Dashboard_Peugeot_407';
 const SCREEN_W = 768, SCREEN_H = 1024, TOP_BAR = 174, BOTTOM_BAR = 170;
@@ -149,7 +149,9 @@ const WT = {
   PHONE_DIAL: ['Rychlá volba', 'Pět kontaktů v zelených kolečkách se jménem a seznam kontaktů, volání jedním klepnutím', 'PHONE', 1, 7, 1, 1],
   DOCK: ['Dok aplikací', 'Oblíbené aplikace na jedno klepnutí', 'MEDIA', 4, 2, 1, 1]
 };
-const RETIRED = ['CAR_COMPUTER', 'TRIP'];
+const REMOVED_WIDGETS = new Set(['DIRECTIONS', 'MAP', 'SPEED_LIMIT', 'COMPASS', 'PERF', 'GFORCE', 'PHONE_DIAL', 'CAR_CHECK']);
+const RETIRED = ['CAR_COMPUTER', 'TRIP', ...REMOVED_WIDGETS];
+function availableCells(cells) { return cells.filter(c => !REMOVED_WIDGETS.has(c.type)); }
 const wt = {
   title: t => WT[t][0], desc: t => WT[t][1], cat: t => WT[t][2],
   w: t => Grid.col(WT[t][3]), h: t => Grid.row(WT[t][4]),
@@ -185,7 +187,7 @@ const Layout = {
   },
   /** Stav rádia (radio-state.json) převedený na aktuální počet řádků. */
   fromBaseline(b) {
-    return b.pages.map(p => Object.assign({}, p, { cells: p.cells.map(c => scaleRows(Object.assign({ scale: 1 }, c), b.rows, S.rows)) }));
+    return b.pages.map(p => Object.assign({}, p, { cells: availableCells(p.cells).map(c => scaleRows(Object.assign({ scale: 1 }, c), b.rows, S.rows)) }));
   }
 };
 
@@ -213,6 +215,10 @@ function load() {
     if (!raw) return false;
     const o = JSON.parse(raw);
     Object.assign(S, o);
+    if (Array.isArray(S.pages) && S.pages.some(p => p.cells.some(c => REMOVED_WIDGETS.has(c.type)))) {
+      S.pages = S.pages.map(p => ({ ...p, cells: availableCells(p.cells) }));
+      save();
+    }
     S.appearance = Object.assign({}, DEFAULT_APPEARANCE, o.appearance || {});
     S.prefs = Object.assign({ dataMode: 'snapshot', showBars: true, homeAddress: '', workAddress: '', musicApp: 'YouTube Music', navHeadingUp: true, autoFuel: true, testRoad: 'auto' }, o.prefs || {});
     return Array.isArray(S.pages) && S.pages.length > 0;
@@ -220,7 +226,7 @@ function load() {
 }
 function applyBaseline(b, keepPersonal) {
   S.rows = b.rows;
-  S.pages = b.pages.map(p => Object.assign({}, p, { cells: p.cells.map(c => Object.assign({ scale: 1 }, c)) }));
+  S.pages = Layout.fromBaseline(b);
   S.appearance = Object.assign({}, DEFAULT_APPEARANCE, b.appearance);
   if (!keepPersonal || !S.quickDial.length) S.quickDial = (b.quickDial || []).map(c => Object.assign({}, c));
   S.baseAt = b.capturedAt;
