@@ -3,8 +3,7 @@
   "radioVersion": "4.7",
   "date": "2026-12-15",
   "notes": [
-    "Nový widget Jízda + Navigace (12 × 16) ukazuje rychlost a údaje Trip 1 nebo Trip 2.",
-    "Z katalogu a ploch bylo odebráno osm widgetů."
+    "Nový widget Peugeot 407 – stav vozidla (12 × 11) zobrazuje výstrahy, napětí, ruční brzdu a světla."
   ],
-  "build": 7
+  "build": 8
 }

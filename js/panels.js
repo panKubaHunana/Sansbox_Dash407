@@ -1328,6 +1328,33 @@ const V41 = (function () {
     return `<div class="pc ${pv ? '' : 'clickable'}" ${pv ? '' : 'data-act="panel:CAR"'} style="border-radius:${Math.min(LOOK.corner, H / 2)}px;display:flex;align-items:stretch">${half('Spotřeba', CAR.instantL100 != null ? decimal(CAR.instantL100) : '–', 'l/100', CAR.instantL100 > 12)}<div style="width:1px;margin:${H * 0.2}px 0;background:rgba(255,255,255,.12)"></div>${half('Dojezd', CAR.rangeKm != null ? CAR.rangeKm : '–', 'km', CAR.rangeKm != null && CAR.rangeKm < 80)}</div>`;
   };
 
+  WT.PEUGEOT_STATUS = ['Peugeot 407 – stav vozidla', 'Výstrahy vozidla, napětí, ruční brzda a světla', 'VEHICLE', 2, 4, 1, 2];
+  WT.PEUGEOT_STATUS.exactSize = [12, 11];
+  W_RENDER.PEUGEOT_STATUS = (cell, W, H, preview) => {
+    const linked = CAR.linked;
+    const volts = linked ? CAR.volts : null;
+    const warnings = linked && Array.isArray(CAR.warnings) ? CAR.warnings : null;
+    const messages = (warnings || []).map(code => S.warningLabels[code] ||
+      (typeof code === 'number' ? 'Výstraha 0x' + code.toString(16).toUpperCase().padStart(2, '0') : String(code)));
+    if (V40.obd().connected && DTC.sample === (S.prefs.dataMode === 'demo')) {
+      for (const code of DTC.codes || []) messages.push(code + ' – ' + dtcText(code));
+    }
+    const warning = messages.length ? messages[0] + (messages.length > 1 ? ' (+' + (messages.length - 1) + ')' : '')
+      : warnings ? 'Žádné výstrahy' : 'Bez dat z auta';
+    const field = (name, value, state) => `<div><div>${name}</div><strong data-state="${state}">${esc(value)}</strong></div>`;
+    const flag = (name, value, on, off, good) => {
+      if (!linked || typeof value !== 'boolean') return field(name, DASH, 'unknown');
+      return field(name, value ? on : off, value === good ? 'ok' : 'bad');
+    };
+    const scale = Math.min(W / 380, H / 356);
+    return `<div class="peugeot-status" ${preview ? '' : 'data-act="panel:CAR"'}><div class="ps-face" style="transform:translate(-50%,-50%) scale(${scale})">
+      <div class="ps-warnings" title="${esc(messages.join(' · '))}">${field('Výstrahy vozidla', warning, messages.length ? 'bad' : warnings ? 'ok' : 'unknown')}</div>
+      <div class="ps-readings">${field('Napětí', Number.isFinite(volts) ? decimal(volts) + ' V' : DASH, voltageStatus(volts))}
+      ${flag('Ruční brzda', CAR.handbrake, 'Zataženo', 'Povoleno', false)}
+      ${flag('Světla', CAR.headlights, 'Zapnuto', 'Vypnuto', true)}</div>
+      </div></div>`;
+  };
+
   // ---------- Kontrola vozu 9 × 12 ----------
   function checks() {
     const o = obd2(), v = CAR.volts != null ? CAR.volts : o.volts, d = CAR.linked ? (CAR.doors || {}) : null, open = d ? Object.keys(NAMES).filter(k => d[k]) : [];

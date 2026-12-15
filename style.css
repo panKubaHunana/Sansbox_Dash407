@@ -173,3 +173,18 @@ table.tb th { font-size: 13px; font-weight: 500; }
 .dn-values { margin-top:5px; }
 .dn-label { font-size:10px; color:#bac3ce; }
 .dn-value { font-size:26px; font-weight:300; }
+
+.peugeot-status { position:absolute; inset:0; overflow:hidden; }
+.ps-face { position:absolute; top:50%; left:50%; width:380px; height:356px; overflow:hidden; background:#202832 url('assets/peugeot_status.webp') center / 100% 100%; color:white; text-align:center; text-transform:uppercase; font:13px/1.2 Roboto,sans-serif; }
+.ps-face::before, .ps-face::after { content:""; position:absolute; left:0; right:0; background-image:inherit; }
+.ps-face::before { top:0; height:25%; background-size:100% 720%; background-position:top; mask-image:linear-gradient(to bottom, black 88%, transparent); }
+.ps-face::after { bottom:0; height:32%; background-size:100% 460%; background-position:bottom; mask-image:linear-gradient(to bottom, transparent, black 5%); }
+.ps-warnings, .ps-readings { position:absolute; z-index:1; left:4%; right:4%; }
+.ps-warnings { bottom:77%; }
+.ps-warnings strong { display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; overflow-wrap:anywhere; }
+.ps-readings { top:70%; display:grid; grid-template-columns:repeat(3,1fr); }
+.ps-face strong { font-weight:500; font-size:12px; }
+.ps-face [data-state=ok] { color:#39ef41; }
+.ps-face [data-state=bad] { color:#ff453e; }
+.ps-face [data-state=warn] { color:#ffbd45; }
+.ps-face [data-state=unknown] { color:#b6c0c9; }

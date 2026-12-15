@@ -37,6 +37,11 @@ function roadZone() {
   if (o && o !== 'auto') return o;
   return SpeedLimit.zone || 'rural';
 }
+function voltageStatus(volts) {
+  if (!Number.isFinite(volts)) return 'unknown';
+  return volts < 11.8 ? 'bad' : volts < 12.2 ? 'warn' : 'ok';
+}
+
 function speedColor(v, fallback) {
   if (v == null) return fallback || P.Text;
   const z = SPEED_ZONES[roadZone()];
@@ -231,7 +236,7 @@ const W_RENDER = {
     const lights = CAR.headlights === true ? ['Zapnuto', good] : CAR.headlights === false ? ['Vypnuto', P.Text] : [DASH, P.Muted];
     const brake = CAR.handbrake === true ? ['Zataženo', bad] : CAR.handbrake === false ? ['Uvolněno', good] : [DASH, P.Muted];
     const v = CAR.volts;
-    const volts = v == null ? [DASH + ' V', P.Muted] : v < 11.8 ? [decimal(v) + ' V', bad] : v < 12.2 ? [decimal(v) + ' V', P.Amber] : [decimal(v) + ' V', good];
+    const volts = [v == null ? DASH + ' V' : decimal(v) + ' V', { unknown: P.Muted, bad, warn: P.Amber, ok: good }[voltageStatus(v)]];
     const rows = [['VÝSTRAHY VOZU', warn], ['SVĚTLA', lights], ['RUČNÍ BRZDA', brake], ['NAPĚTÍ', volts]];
     return card(W, H, { pad: 14, act: 'panel:CAR' }, (cw, ch) => {
       const inner = cw - 12, picW = inner * 0.85 / 2, txtW = inner * 1.15 / 2;
