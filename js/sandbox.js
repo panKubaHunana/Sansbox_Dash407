@@ -407,6 +407,7 @@ async function init() {
   }
   if (!S.pages.length && baseline) applyBaseline(baseline, false);
   migrateWidgetLayout();
+  applyHomeAfterUpdate();
   computeLook();
   setupInput();
   document.getElementById('sbx').addEventListener('click', e => { const b = e.target.closest('[data-sb]'); if (b) onSandboxButton(b.dataset.sb); });
