@@ -1,0 +1,11 @@
+{
+  "version": "4.7.2",
+  "radioVersion": "4.7",
+  "date": "2026-12-15",
+  "notes": [
+    "Šest barevných tlačítek DASH místo spodní lišty klimatizace; horní lišta zůstává.",
+    "Původní rozložení widgetů se při testu nepřepisuje. Přepínač Spodní lišta vrací původní zobrazení.",
+    "Jde jen o webový Sandbox. Rádio se neaktualizuje."
+  ],
+  "build": 4
+}
