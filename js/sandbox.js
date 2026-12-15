@@ -406,7 +406,7 @@ async function init() {
     else if (S.baseAt && S.baseAt !== baseline.capturedAt) { if (IS_PROPOSAL) applyBaseline(baseline, true); else S.pendingBaseline = baseline; }
   }
   if (!S.pages.length && baseline) applyBaseline(baseline, false);
-  if (!IS_PROPOSAL && S.widgetLayoutVersion !== 1 && baseline) { applyWidgetReference(true); S.widgetLayoutVersion = 1; save(); }
+  migrateWidgetLayout();
   computeLook();
   setupInput();
   document.getElementById('sbx').addEventListener('click', e => { const b = e.target.closest('[data-sb]'); if (b) onSandboxButton(b.dataset.sb); });

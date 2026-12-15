@@ -3,9 +3,10 @@
   "radioVersion": "4.7",
   "date": "2026-12-15",
   "notes": [
+    "Rychloměr a spotřeba se vrací ke vzhledu z verze 4.6 s údaji Trip 1, Trip 2 a okamžitou spotřebou.",
     "Šest barevných tlačítek DASH místo spodní lišty klimatizace; horní lišta zůstává.",
     "Původní rozložení widgetů se při testu nepřepisuje. Přepínač Spodní lišta vrací původní zobrazení.",
     "Jde jen o webový Sandbox. Rádio se neaktualizuje."
   ],
-  "build": 4
+  "build": 5
 }
