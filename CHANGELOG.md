@@ -19,3 +19,5 @@
 - Přidán náhled návrhu v4.7.2 s bezpečnou simulací telefonu a ukončení hovoru.
 - Opraveno porovnání plné verze návrhu, zvýšen build 13 a cache.
 - Android: pouze návrh, kompilace běží, test HW zbývá. Cloudflare bez nasazení.
+
+- Živý náhled: ověřeno přijetí, vzdálené/lokální zavěšení a opakované volání; JS syntakticky validní. Android kompilace úspěšná, artefakt zatím ve výrobě.

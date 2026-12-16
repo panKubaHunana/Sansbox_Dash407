@@ -24,3 +24,6 @@
 - Nový náhled `navrh/` kopíruje současné rozložení se samostatným tlačítkem Telefon. Simuluje příchozí, odchozí, přijatý a ukončený hovor včetně ukončení protistranou; nikdy nepředává číslo do `tel:`.
 - Kořen 4.7.2 build 13 opravuje porovnání celého čísla verze návrhu (dosud jen major/minor). Produkce rádia zůstává beze změny. Cloudflare neaktualizujeme.
 - Známá chyba: pád rádia na konci hovoru. Oprava skutečného firmware zatím neověřena; test na stojícím vozidle v nativním režimu, pak volitelná lišta DASH. Při zamrznutí získat logcat/ANR bez kontaktů.
+
+- Ověření živého náhledu GitHub Pages: 16. 12. 2026 zobrazeno tlačítko Telefon; příchozí hovor → přijmout → ukončení protistranou → opět nečinný telefon. Odchozí z fiktivního kontaktu → přijetí → ukončit → nový hovor fungují. Syntaktická kontrola upraveného JS a test přechodů stavu/porovnávání verzí prošly. Android: krok Kompilace v Actions 49763245251 úspěšný; tvorba APK artefaktu zatím probíhá.
+- Návrh má PWA build 14 (kořen build 13), aby po případném schválení nebyla verze pro PWA nižší. Bez produkčního sloučení.

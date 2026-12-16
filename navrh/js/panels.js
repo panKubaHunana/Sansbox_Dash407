@@ -251,7 +251,7 @@ function showPhoneSimulation(action, label) {
     state === 'outgoing' ? [['Simulovat přijetí', 'simphone:connect', true], ['Ukončit', 'simphone:end']] :
     [['Ukončit hovor', 'simphone:end', true]];
   actions.push(['Ukončí druhý účastník', 'simphone:remote'], ['Zavřít okno', 'dlgclose']);
-  dialog(title, desc + '<div style="text-align:center;padding:20px"><div style="font-size:36px;color:#3DDC84">☎</div><div style="font-size:22px;color:' + P.Text + '">' + esc(phoneSimulation.label) + '</div><div style="margin-top:8px">' + esc(title) + '</div></div>', actions);
+  dialog(title, desc + '<div style="text-align:center;padding:20px"><div style="display:flex;justify-content:center;align-items:center;height:48px;margin-bottom:8px">' + icon('phone', 36, '#3DDC84') + '</div><div style="font-size:22px;color:' + P.Text + '">' + esc(phoneSimulation.label) + '</div><div style="margin-top:8px">' + esc(title) + '</div></div>', actions);
 }
 
 /* ---------- Akce ---------- */
