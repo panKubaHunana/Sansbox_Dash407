@@ -21,3 +21,5 @@
 - Android: pouze návrh, kompilace běží, test HW zbývá. Cloudflare bez nasazení.
 
 - Živý náhled: ověřeno přijetí, vzdálené/lokální zavěšení a opakované volání; JS syntakticky validní. Android kompilace úspěšná, artefakt zatím ve výrobě.
+
+- Kontrolní sestavení APK #35 úspěšné; APK staženo, SHA-256 a podpis v2 ověřeny. Vydání zůstává testovací, radio HW test čeká.

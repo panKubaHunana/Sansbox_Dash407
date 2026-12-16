@@ -27,3 +27,9 @@
 
 - Ověření živého náhledu GitHub Pages: 16. 12. 2026 zobrazeno tlačítko Telefon; příchozí hovor → přijmout → ukončení protistranou → opět nečinný telefon. Odchozí z fiktivního kontaktu → přijetí → ukončit → nový hovor fungují. Syntaktická kontrola upraveného JS a test přechodů stavu/porovnávání verzí prošly. Android: krok Kompilace v Actions 49763245251 úspěšný; tvorba APK artefaktu zatím probíhá.
 - Návrh má PWA build 14 (kořen build 13), aby po případném schválení nebyla verze pro PWA nižší. Bez produkčního sloučení.
+
+## Výsledek sestavení 16. 12. 2026
+
+- Kontrola návrhu [#35](https://github.com/panKubaHunana/Dashboard_Peugeot_407/actions/runs/49763245251), zdrojový commit `ac5c1f7dcd30904f8ad9d5da0ca7dc79f31c7aa7`: SUCCESS; Kotlin/R8 sestavení i task testDebugUnitTest/recordPaparazziDebug dokončeny. Artefakt `Dash407-navrh-apk` (ID 16981447860, platnost do 23. 12. 2026) stažen a zkontrolován.
+- APK `DASH407_4.7.2_BT_TEST.apk`: 3 983 418 B, applicationId `cz.kuba.dash407`, versionName `4.7.1.46.0-test`, versionCode 46, SHA-256 `c7577c5ae8786efff95a803148da7dd29f6bcb5ab9e5207133c869957335eb6a`. Integrita ZIP/APK a kryptografický v2 podpis včetně digestu obsahu ověřeny, shoda certifikátu s již nainstalovaným APK na konkrétním rádiu zatím neověřena.
+- Skutečné BT volání a černá obrazovka: stále čeká na HW test. Produkční main a stabilní release v4.7.1.46 beze změny. Bez nasazení na Cloudflare.
