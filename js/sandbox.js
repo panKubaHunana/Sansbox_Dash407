@@ -300,7 +300,7 @@ function majorMinor(v) { return String(v).split('.').slice(0, 2).join('.'); }
 const Prop = {
   data: null,
   get pending() { return !!this.data && !this.released; },
-  get released() { return !!(this.data && Upd.radioLatest && cmpVer(majorMinor(Upd.radioLatest), majorMinor(this.data.version)) >= 0); },
+  get released() { return !!(this.data && Upd.radioLatest && cmpVer(Upd.radioLatest, this.data.version) >= 0); },
   async load() {
     if (IS_DOCK_PREVIEW) return null;
     try {

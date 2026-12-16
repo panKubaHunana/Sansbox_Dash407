@@ -3,8 +3,8 @@
   "radioVersion": "4.7",
   "date": "2026-12-16",
   "notes": [
-    "Průhledné hodiny s pětidenní předpovědí, barevné ikony a kovová rychlá volba.",
-    "Spodní lišta DASH simuluje hlasitost a ventilaci. Podrž hudbu pro telefon."
+    "Náhled opravy telefonování 4.7.2: pouze simulace, testovací APK se sestavuje.",
+    "Oprava porovnání verzí návrhu; 4.7.1 se nesmí považovat za vydání 4.7.2."
   ],
-  "build": 12
+  "build": 13
 }

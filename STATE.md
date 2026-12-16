@@ -16,3 +16,11 @@
 - Domů zachovává mřížku a používá nový průhledný widget Hodiny a předpověď. Původní hodiny zůstávají v katalogu. Horní ikony mají nové barvy a rychlá volba kovová tlačítka.
 - Spodní lišta DASH nahrazuje Dok 6 tlačítek. Pět zkratek podle předlohy, telefon je dostupný podržením hudby. Hlasitost a ventilace jsou lokální simulace.
 - V Chromu ověřen vzhled s ukázkovými daty, ventilátor, směr vzduchu, hudba, podržení pro telefon a přepnutí na lištu výrobce. Zbývá ověřit čitelnost a dotyk na iPhonu. Android a CAN bez změn.
+
+
+## 16. 12. 2026 – Návrh opravy BT hovorů 4.7.2
+
+- Produkční základ c303591, stabilní APK v4.7.1.46; návrh Android ve větvi navrh-4.7.2, commit ac5c1f7. Kontrola návrhu: https://github.com/panKubaHunana/Dashboard_Peugeot_407/actions/runs/49763245251 .
+- Nový náhled `navrh/` kopíruje současné rozložení se samostatným tlačítkem Telefon. Simuluje příchozí, odchozí, přijatý a ukončený hovor včetně ukončení protistranou; nikdy nepředává číslo do `tel:`.
+- Kořen 4.7.2 build 13 opravuje porovnání celého čísla verze návrhu (dosud jen major/minor). Produkce rádia zůstává beze změny. Cloudflare neaktualizujeme.
+- Známá chyba: pád rádia na konci hovoru. Oprava skutečného firmware zatím neověřena; test na stojícím vozidle v nativním režimu, pak volitelná lišta DASH. Při zamrznutí získat logcat/ANR bez kontaktů.

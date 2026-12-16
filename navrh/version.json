@@ -1,0 +1,11 @@
+{
+  "version": "4.7.2",
+  "radioVersion": "4.7.2",
+  "date": "2026-12-16",
+  "notes": [
+    "Telefon: návrh návratu k nativnímu BT telefonu (jako v3.0).",
+    "Rychlá volba 4×: tlačítko Telefon a bezpečná simulace volání i vzdáleného ukončení.",
+    "PWA neověřuje Bluetooth ani skutečný vzhled okna firmwaru. Schválit až po testu APK ve stojícím vozidle."
+  ],
+  "build": 1
+}
