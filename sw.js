@@ -1,5 +1,5 @@
 /* Service worker sandboxu: aplikace funguje i bez internetu; version.json a radio-state.json vždy čerstvé. */
-const CACHE = 'sbx407-4.7.2-main-b11';
+const CACHE = 'sbx407-4.7.2-main-b12';
 const matchCurrent = (request, options) => caches.open(CACHE).then(cache => cache.match(request, options));
 const FILES = ['./', 'index.html', 'style.css', 'js/core.js', 'js/widgets.js', 'js/ui.js', 'js/panels.js', 'js/widget-redesign.js', 'js/sandbox.js',
   'manifest.webmanifest', 'version.json', 'radio-state.json', 'assets/brushed_metal.jpg', 'assets/car_407sw.png', 'assets/peugeot_status.webp', 'assets/intro_peugeot.jpg', 'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png',

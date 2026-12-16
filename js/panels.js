@@ -664,6 +664,33 @@ const V40 = (function () {
     RPM = o.rpm || 0; RPMT = o.rpm != null ? String(o.rpm) : '–';
     SCOL = v == null ? '#F4F7FA' : speedColor(v, '#F4F7FA');
   }
+  WT.CLOCK_FORECAST = ['Hodiny a předpověď', 'Čas, datum, počasí a výhled na pět dní', 'INFO', 5, 4, 3, 2];
+  WT.CLOCK_FORECAST.grid = [13, 6];
+  W_RENDER.CLOCK_FORECAST = (c,W,H) => {
+    const now = new Date(), time = timeText(now, LOOK.seconds);
+    const compact = W/H > 3.6, width = compact ? 560 : 392;
+    const half = width*.49, step = (width-half)/5;
+    const label = (x,y,size,value,max,weight=400,color='currentColor') =>
+      `<text x="${x}" y="${y}" font-size="${Math.min(size,max/(value.length*.56))}" font-weight="${weight}" fill="${color}">${esc(value)}</text>`;
+    const sky = (x,y,code,size,day=true) => code == null ? '' :
+      wIcon(code,day)==='grain' ? `<g transform="translate(${x} ${y-size*.57}) scale(${size/24})"><path fill="#aec5da" d="M-6 2a4 4 0 0 1-1-8 6 6 0 0 1 11-2 5 5 0 0 1 1 10Z"/><path stroke="#64bfff" stroke-width="2" d="M-4 4l-2 4m6-4-2 4m6-4-2 4"/></g>` :
+      `<text x="${x}" y="${y}" class="mi" style="font-size:${size}px;fill:${LOOK.light?'#465e75':'#b0c5d8'}">${wIcon(code,day)}</text>`;
+    const days = Array.from({length:5}, (_,i) => {
+      const d = Weather.days?.[i], date = new Date(now);
+      date.setDate(now.getDate()+i);
+      const x = half + step*(i+.5);
+      return label(x,compact?57:92,compact?16:13,cap(DAYS_SHORT[(d?.date || date).getDay()]),step) +
+        sky(x,compact?81:116,d?.code,24) + label(x-step*.18,compact?101:137,compact?18:14,deg(d?.maxC),step*.58,700) +
+        label(x+step*.25,compact?101:137,compact?14:11,deg(d?.minC),step*.43,400,LOOK.light?"#444":"#c3d0df");
+    }).join('');
+    return `<svg width="${W}" height="${H}" viewBox="0 0 ${width} ${compact?106:158}" text-anchor="middle" style="color:${P.Text};font-family:Roboto,sans-serif">
+      ${label(half/2,compact?72:88,91,time,half-8,700)}
+      ${label(half/2,compact?99:119,compact?20:17,dateText(now),half-6)}
+      ${label(half+step*.83,compact?35:56,compact?40:49,deg(Weather.tempC),step*1.6,300)}
+      ${sky(half+step*2.15,compact?35:49,Weather.code,39,Weather.isDay)}
+      ${label(half+step*3.76,compact?26:39,compact?19:16,describe(Weather.code),step*2.38,500)}
+      ${days}</svg>`;
+  };
   function setWeather() {
     const w = Weather, now = new Date();
     TMPN = w.tempC; TMP = deg(w.tempC); TMPS = signed(w.tempC); WXN = wxk(w.code); WXD = w.tempC == null && w.error ? w.error : describe(w.code);
@@ -751,7 +778,7 @@ const V40 = (function () {
   // ---------------- nové widgety (Widgets.kt 4.0) ----------------
   CATEGORIES.DOCK = 'Dok a okna';
   Object.assign(WT, {
-    PHONE_DIAL4: ['Rychlá volba 4×', 'Čtyři kontakty v zelených kruzích (jako v Meridianu), volání jedním klepnutím', 'PHONE', 1, 7, 1, 2],
+    PHONE_DIAL4: ['Rychlá volba 4×', 'Čtyři kontakty s kovovým rámečkem, volání jedním klepnutím', 'PHONE', 1, 7, 1, 2],
     DOCK_PHONE: ['Dok: Telefon', 'Ikona, která otevře plovoucí okno s rychlou volbou a kontakty', 'DOCK', 1, 3, 1, 1],
     DOCK_MUSIC: ['Dok: YouTube Music', 'Ikona, která otevře plovoucí okno přehrávače', 'DOCK', 1, 3, 1, 1],
     DOCK_NAV: ['Dok: Navigace', 'Ikona, která otevře Mapy.com v plovoucím okně (podržením zavřeš)', 'DOCK', 1, 3, 1, 1],
@@ -1155,13 +1182,13 @@ const V41 = (function () {
   WT.PHONE_DIAL4.grid = [3, 12];
   W_RENDER.PHONE_DIAL4 = (c, W, H, pv) => {
     const vertical = H >= W, cell = (vertical ? H : W) / 4;
-    const disc = Math.max(28, Math.min(vertical ? W * 0.8 : H - 34, cell - 36, 88));
+    const disc = Math.max(28, Math.min(vertical ? W * 0.8 : H - 34, cell - 25, 88));
     const PH = '<svg viewBox="0 0 24 24"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1z" fill="FILL" stroke="STROKE" stroke-width="SW" stroke-linejoin="round"/></svg>';
     const lab = Math.round(clamp(disc * 0.2, 11, 17));
     const item = i => {
       const q = S.quickDial[i], k = q && q.number ? q : null; // bez čísla = nezadaný kontakt
-      const ic = k ? PH.replace('FILL', '#fff').replace('STROKE', 'none').replace('SW', '0') : PH.replace('FILL', 'none').replace('STROKE', '#2E9A2E').replace('SW', '2');
-      return `<div class="col" style="align-items:center;width:${vertical ? '100%' : disc + 16 + 'px'}"><div class="nowrap" style="height:22px;max-width:100%;overflow:hidden;text-overflow:ellipsis;font-size:${lab}px;font-weight:600;color:${k ? '#fff' : '#7A828C'}">${k ? esc(k.name) : 'Nezadáno'}</div><div class="rbtn ${pv ? '' : 'clickable'}" ${pv ? '' : `data-act="dial:${i}" data-long="dialedit:${i}"`} title="${k ? '' : 'Volné – podržením přiřadíš kontakt'}" style="width:${disc}px;height:${disc}px;background:${k ? '#0C940C' : 'rgba(255,255,255,.08)'};box-shadow:${k ? '0 8px 16px rgba(0,0,0,.5)' : 'inset 0 0 0 ' + Math.max(2, disc * 0.04) + 'px #6E7C73'}"><span style="width:${disc * 0.5}px;height:${disc * 0.5}px;display:block">${ic}</span></div></div>`;
+      const ic = k ? PH.replace('FILL', '#fff').replace('STROKE', 'none').replace('SW', '0') : PH.replace('FILL', '#009600').replace('STROKE', '#006400').replace('SW', '.4');
+      return `<div class="col" style="align-items:center;width:${vertical ? '100%' : disc + 16 + 'px'}"><div class="nowrap" style="height:22px;max-width:100%;overflow:hidden;text-overflow:ellipsis;font-size:${lab}px;font-weight:600;color:${k ? '#fff' : '#7A828C'}">${k ? esc(k.name) : 'Nezadáno'}</div><div class="rbtn dial-metal ${k ? "assigned" : ""} ${pv ? '' : 'clickable'}" ${pv ? '' : `data-act="dial:${i}" data-long="dialedit:${i}"`} title="${k ? '' : 'Volné – podržením přiřadíš kontakt'}" style="width:${disc}px;height:${disc}px"><span style="width:${disc * 0.5}px;height:${disc * 0.5}px;display:block">${ic}</span></div></div>`;
     };
     return `<div class="${vertical ? 'col' : 'row'}" style="position:absolute;inset:0;border-radius:22px;background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.02));box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 12px 24px rgba(0,0,0,.35);justify-content:space-evenly;align-items:center">${[0, 1, 2, 3].map(item).join('')}</div>`;
   };
@@ -1170,7 +1197,7 @@ const V41 = (function () {
   const MIC = `<svg viewBox="0 0 100 100"><defs><linearGradient id="iv5" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7b5cff"/><stop offset=".55" stop-color="#3d7bff"/><stop offset="1" stop-color="#1ec8e0"/></linearGradient></defs><circle cx="50" cy="50" r="50" fill="url(#iv5)"/><rect x="40" y="22" width="20" height="36" rx="10" fill="#fff"/><path d="M30 48a20 20 0 0 0 40 0M50 68v10M38 80h24" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round"/></svg>`;
   const DOCK5 = [['PHONE', 'Telefon'], ['MUSIC', 'YouTube Music'], ['NAV', 'Navigace'], ['WEATHER', 'Počasí'], ['VOICE', 'Gemini'], ['REPORT', 'Nahlásit problém']];
   // 4.3: lesklé kulaté tlačítka s kovovým rámem (podle přiloženého obrázku)
-  const GL = [['#3FE04B', '#16A82C', '#063D0C'], ['#E5393F', '#B5141B', '#2A0508'], ['#F4C51C', '#C59A10', '#4A3604'], ['#DC4A2C', '#9E1E12', '#2A0A06'], ['#3B50F0', '#1B2FC0', '#080F3D'], ['#B07BFF', '#7A3FD6', '#260F4A']];
+  const GL = [['#3FE04B', '#16A82C', '#063D0C'], ['#adff2d', '#20a000', '#002400'], ['#F4C51C', '#C59A10', '#4A3604'], ['#DC4A2C', '#9E1E12', '#2A0A06'], ['#3B50F0', '#1B2FC0', '#080F3D'], ['#B07BFF', '#7A3FD6', '#260F4A']];
   const GI = [
     c => `<rect x="35" y="20" width="30" height="60" rx="5" fill="none" stroke="#fff" stroke-width="3.5"/><rect x="45" y="72" width="10" height="2.5" rx="1" fill="#fff"/>`,
     c => `<circle cx="50" cy="50" r="31" fill="#fff"/><circle cx="50" cy="50" r="24" fill="none" stroke="${c[1]}" stroke-width="2.5"/><path d="M44 38l20 12-20 12z" fill="${c[1]}"/>`,
@@ -1180,23 +1207,56 @@ const V41 = (function () {
     c => `<rect x="26" y="28" width="48" height="36" rx="8" fill="#fff"/><path d="M38 62l-8 16 22-16z" fill="#fff"/><line x1="50" y1="36" x2="50" y2="50" stroke="${c[1]}" stroke-width="4.5" stroke-linecap="round"/><circle cx="50" cy="57" r="2.8" fill="${c[1]}"/>`
   ];
   const glossy = k => { const i = DOCK5.findIndex(d => d[0] === k), g = GL[i]; return `<svg viewBox="0 0 100 100"><defs><linearGradient id="gb${i}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#E2E2E2"/><stop offset=".5" stop-color="#6E6E6E"/><stop offset="1" stop-color="#C4C4C4"/></linearGradient><linearGradient id="gf${i}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${g[0]}"/><stop offset=".5" stop-color="${g[1]}"/><stop offset="1" stop-color="${g[2]}"/></linearGradient><linearGradient id="gh${i}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".5"/><stop offset="1" stop-color="#fff" stop-opacity=".02"/></linearGradient></defs><circle cx="50" cy="50" r="50" fill="url(#gb${i})"/><circle cx="50" cy="50" r="46.5" fill="#3C3C3C"/><circle cx="50" cy="50" r="44.5" fill="url(#gf${i})"/>${GI[i](g)}<ellipse cx="50" cy="29" rx="33" ry="19" fill="url(#gh${i})"/></svg>`; };
-  const ICONS = {};
-  WT.DOCK_BAR = ['Dok 6 tlačítek', 'Telefon, YouTube Music, Navigace, Počasí, Google Gemini a Nahlásit problém (simulace) v jednom pruhu, lesklá kulatá tlačítka', 'DOCK', 3.5, 2, 2, 1];
+  // Lokální simulace, bez zápisu do CAN nebo systémového zvuku.
+  const air = {fan:5, front:true, rear:false, loop:true, flow:'body', volume:2};
+  function adjustConsole(k) {
+    if (k === 'plus' || k === 'minus') {
+      air.volume = clamp(air.volume + (k === 'plus' ? 1 : -1),0,30);
+      toast('Simulace hlasitosti · ' + air.volume);
+    } else if (k === 'fan') air.fan = (air.fan + 1) % 7;
+    else if (k === 'loop' || k === 'outside') air.loop = k === 'loop';
+    else if (k === 'front' || k === 'rear') air[k] = !air[k];
+    else air.flow = k;
+    render();
+  }
+  WT.DOCK_BAR = ['Spodní lišta DASH', 'Pět zkratek, simulace ventilace a hlasitosti. Podržením hudby otevřeš telefon.', 'DOCK', 3.5, 2, 2, 1];
   WT.DOCK_BAR.grid = [21, 3];
   W_RENDER.DOCK_BAR = (c, W, H, pv, fixed = false) => {
-    const side = Math.min(H * 0.86, W / 6 * 0.74);
-    const tmp = W_RENDER.DOCK_PHONE; // ikony z verze 4.0 (SVG uvnitř)
-    const svg = k => {
-      const html = glossy(k);
-      return fixed ? html.replace(/(id="|url\(#)/g, '$1fixed-') : html;
-    };
-    return `<div class="dk5">${DOCK5.map(([k, n]) => {
+    const s = Math.min(W/768,H/170);
+    const key = (k,title,x,y,w,h,body,cls='',lit=false) =>
+      `<div class="key407 ${cls}${lit?' lit407':''}" title="${title}" aria-label="${title}" ${pv?'':'data-act="console407:'+k+'"'} style="left:${x-w/2}px;top:${y-h/2}px;width:${w}px;height:${h}px">${body}</div>`;
+    const svg = (body,box='0 0 64 44') => `<svg viewBox="${box}" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">${body}</svg>`;
+    const volume = [44,724].map(x => [true,false].map(up =>
+      key(up?'plus':'minus',up?'Zesílit':'Ztlumit',x,48+(up?0:65),60,60,
+        svg(`<path stroke-width="6" d="M19 22h26${up?'M32 9v26':''}"/>`+
+          [2,3,5,4,2].map((n,i)=>`<path stroke="${up&&i===3?'#5ad4e4':'white'}" stroke-width="6" stroke-dasharray="3 1" stroke-linecap="butt" d="M${16+i*8} 53v-${n*4}"/>`).join(''),'0 0 64 64'),'vol407')).join('')).join('');
+    const glass = ['front','rear'].map((k,i)=>key(k,i?'Výhřev zadního okna':'Odmlžení čelního skla',i?106:124,i?103:50,48,44,
+      svg(`<path d="${i?'M14 34H7V6h50v28h-7':'M15 33L5 11Q32 -5 59 11L49 33'}"/>`+
+        [21,32,43].map(x=>`<path stroke="#ff4336" d="M${x} 40c-5-10 5-10 0-23m-3 5 3-7 3 7"/>`).join('')),'',air[k])).join('');
+    const intake = ['loop','outside'].map((k,i)=>key(k,i?'Venkovní vzduch':'Recirkulace',i?655:636,i?103:50,57,44,
+      svg(`<path d="M7 32H3V21L14 18 24 10H43L53 19 61 22V32H56a6 6 0 0 1-12 0H19a6 6 0 0 1-12 0Z"/><path d="${i?'M1 24h21l-5-5m5 5-5 5':'M24 21q7-9 17-2l-1-4m1 4h-5m5 5q-7 7-17 1'}"/>`),'',air.loop===!i)).join('');
+    const fan = key('fan','Ventilátor · '+air.fan,384,27,118,45,svg(
+      [0,90,180,270].map(a=>`<path transform="rotate(${a} 22 21)" fill="white" stroke="none" d="M22 21C-1 13 22 -6 25 10Z"/>`).join('')+
+      Array.from({length:6},(_,i)=>`<path stroke="${i<air.fan?'#13ef00':'#eee'}" stroke-width="7" stroke-linecap="butt" d="M${48+i*10} 35v-${7+i*2.7}"/>`).join('')+
+      `<text x="94" y="12" stroke="none" fill="#13ef00" font-size="14" font-weight="bold">${air.fan}</text>`,'0 0 110 40'),'plate407');
+    const flow = ['feet','body','head'].map((k,i)=>key(k,['Na nohy','Na tělo','Na hlavu'][i],[240,384,528][i],147,64,36,
+      svg(`<circle cx="48" cy="8" r="4" fill="currentColor"/><path stroke-width="7" d="M45 18l-5 11H26l-9 11"/><path d="${['M10 19v16l-4-5m4 5 4-5','M5 13h21l-5-5m5 5-5 5M3 26h12l-3-3m3 3-3 3','M9 19Q16 8 33 8l-6-4m6 4-5 6'][i]}"/>`),'plate407',air.flow===k)).join('');
+    const side = 76;
+    const apps = DOCK5.slice(1).map(([k,n],i) => {
       const on = k === 'NAV' ? !!S.mapyWin : U.float === k;
-      const round = true;
-      const act = pv ? '' : k === 'NAV' ? 'data-act="dnav" data-long="dnavoff"' : k === 'VOICE' ? 'data-act="voice"' : k === 'REPORT' ? 'data-act="reportwin"' : `data-act="float:${k}"`;
+      const act = pv ? '' : k === 'NAV' ? 'data-act="dnav" data-long="dnavoff"' : k === 'VOICE' ? 'data-act="voice"' : k === 'REPORT' ? 'data-act="reportwin"' : k === 'MUSIC' ? 'data-act="float:MUSIC" data-long="float:PHONE"' : 'data-act="float:WEATHER"';
       const tag = fixed ? 'button' : 'div';
-      return `<${tag}${fixed ? ' type="button" aria-label="' + n + '"' : ''} class="ic${on ? ' on' : ''}" ${act} title="${n}" style="width:${side}px;height:${side}px;border-radius:${round ? '50%' : side * 0.24 + 'px'}">${svg(k)}</${tag}>`;
-    }).join('')}</div>`;
+      const title = i ? n : n+' · podrž pro telefon';
+      const art = glossy(k).replace(/(id="|url\(#)/g, '$1'+(fixed?'fixed':pv?'preview':c.id)+'-');
+      return `<${tag} aria-label="${title}" class="ic${on?' on':''}" ${act} title="${title}" style="position:absolute;left:${154+i*96}px;top:51px;width:${side}px;height:${side}px;border-radius:50%">${art}</${tag}>`;
+    }).join('');
+    return `<div class="dk5 console407"><div style="position:absolute;left:50%;top:50%;width:768px;height:170px;transform:translate(-50%,-50%) scale(${s})">${volume+glass+intake+fan+flow+apps}</div></div>`;
+  };
+
+  const beforeConsole = act;
+  act = function(action, el, e) {
+    if (action.startsWith('console407:')) return adjustConsole(action.split(':')[1]);
+    return beforeConsole(action, el, e);
   };
 
   const renderExistingBars = renderBars;

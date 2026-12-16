@@ -1,9 +1,10 @@
 {
   "version": "4.7.2",
   "radioVersion": "4.7",
-  "date": "2026-12-15",
+  "date": "2026-12-16",
   "notes": [
-    "Po aktualizaci se plocha Domů nastaví podle uloženého vzoru s rychlou volbou, hodinami, jízdou, počasím a stavem Peugeotu."
+    "Průhledné hodiny s pětidenní předpovědí, barevné ikony a kovová rychlá volba.",
+    "Spodní lišta DASH simuluje hlasitost a ventilaci. Podrž hudbu pro telefon."
   ],
-  "build": 11
+  "build": 12
 }

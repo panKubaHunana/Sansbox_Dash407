@@ -6,7 +6,7 @@ const WIDGET_REFERENCE = {
     ['DOCK_BAR', 1, 18, 21, 3, 0, 'h41_7'],
     ['PEUGEOT_STATUS', 12, 12, 12, 9],
     ['DRIVE_NAV', 6, 3, 13, 9],
-    ['CLOCK', 3, 0, 19, 3],
+    ['CLOCK_FORECAST', 3, 0, 19, 3],
     ['WEATHER', 3, 12, 9, 9, 1]
   ],
   DOWN: [['M_BATTERY',2,0,9,5],['M_RPM',13,0,9,5],['M_BOOST',2,5,9,5],['M_COOLANT',13,5,9,5],['M_MAF',2,10,9,5],['M_MAP',13,10,9,5],['MONITORS',0,15,12,6],['DTC',12,15,12,6]]

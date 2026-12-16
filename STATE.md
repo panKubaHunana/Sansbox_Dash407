@@ -10,3 +10,9 @@
 
 - PWA čte verzi ze serveru, odkud byla spuštěna. Zástupce jiné kopie Sandboxu může ukazovat odlišné sestavení.
 - Při další změně ověřit na starším sestavení PWA nabídku aktualizace a po načtení zkontrolovat číslo sestavení. Zvlášť ověřit chování při návratu z pozadí.
+
+## 16. 12. 2026 – Sandbox 4.7.2, sestavení 12
+
+- Domů zachovává mřížku a používá nový průhledný widget Hodiny a předpověď. Původní hodiny zůstávají v katalogu. Horní ikony mají nové barvy a rychlá volba kovová tlačítka.
+- Spodní lišta DASH nahrazuje Dok 6 tlačítek. Pět zkratek podle předlohy, telefon je dostupný podržením hudby. Hlasitost a ventilace jsou lokální simulace.
+- V Chromu ověřen vzhled s ukázkovými daty, ventilátor, směr vzduchu, hudba, podržení pro telefon a přepnutí na lištu výrobce. Zbývá ověřit čitelnost a dotyk na iPhonu. Android a CAN bez změn.

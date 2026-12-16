@@ -186,3 +186,23 @@ table.tb th { font-size: 13px; font-weight: 500; }
 .ps-face [data-state=bad] { color:#ff453e; }
 .ps-face [data-state=warn] { color:#ffbd45; }
 .ps-face [data-state=unknown] { color:#b6c0c9; }
+
+/* DASH 407 • ovládací prvky */
+body #topbar.v41bar .sb svg,body #topbar.v41bar .sb .mi{color:#92badd}
+body #topbar.v41bar .sb:nth-child(2) svg{color:#fff9ac}
+body #topbar.v41bar .sb .mi{color:#f3b77f}
+body #topbar.v41bar .sb:last-child svg{color:#80df91}
+#topbar.v41bar rect:nth-child(1){stroke:#83d898}
+#topbar.v41bar rect:nth-child(3){stroke:#fa8a93}
+#topbar.v41bar rect:nth-child(4){stroke:#ffe681}
+.rbtn.dial-metal{position:relative;border-radius:22%;background:conic-gradient(#767779,#fff,#555,#eee,#696969,#fff,#686868,#ddd,#767779);box-shadow:0 3px 6px #000b,inset 0 0 2px 1px #fff}
+.dial-metal:before{content:"";position:absolute;inset:4%;border-radius:21%;background:conic-gradient(from 25deg,#666,#fff,#777,#ccc,#555,#eee,#777,#fff,#666);box-shadow:inset 0 0 3px #111}
+.dial-metal.assigned:before{inset:8%;background:linear-gradient(165deg,#bfff97,#00ae00 36%,#007100 54%,#003f00 80%,#26dc00);box-shadow:0 0 0 2px #151515,inset 0 0 4px #000,inset 0 1px 3px #fff}
+.dial-metal span{position:relative;filter:drop-shadow(0 2px 2px #0009)}
+.dk5.console407{display:block;color:white}
+.console407 .key407{position:absolute;display:grid;place-items:center;cursor:pointer;filter:drop-shadow(0 2px 3px #000);line-height:1}
+.console407 .key407:active{filter:brightness(1.35)}
+.console407 .plate407{background:linear-gradient(#333,#030303 55%);border:2px solid #ccc;border-radius:6px;box-shadow:inset 0 0 2px #000}
+.console407 .vol407{border-radius:50%;background:linear-gradient(#fff,#686868 40%,#202020 73%,#888);border:2px solid silver;box-shadow:inset 0 0 0 2px #222;color:#8dcbd6}
+.console407 .key407 svg{position:absolute;width:100%;height:100%;overflow:visible}
+.console407 .lit407{color:#32fa16}
