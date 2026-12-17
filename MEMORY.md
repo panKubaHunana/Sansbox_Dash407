@@ -20,3 +20,11 @@
 - Nezaměňovat Android navigační lištu s vlastní OEM klimatizací. Přímé ovládání vozu musí používat ověřené rozhraní rádia, nikdy jen simulované hodnoty. Diagnostické záznamy nezveřejňovat s kontakty nebo telefonními čísly.
 
 - Pro snímky nových widgetů spouštět Paparazzi ze stejné větve jako APK, nikoli náhled ze Sandboxu nebo produkční main; při volání rememberLauncherForActivityResult v preview musí mít Paparazzi izolovaný ActivityResult registr. Kontrolovat nejen výsledek workflow, ale reálnou existenci a obsah konkrétního snímku (volitelný krok může selhat). Test2 je diagnostický, bez schválení HW.
+
+## Povinné ověřování widgetů a rozložení – Paparazzi (schváleno 17. 12. 2026)
+
+- **Každá úprava nativních widgetů, jejich stylu, rozměrů, umístění a rozložení ploch DASH 407 musí projít snímkovými testy Paparazzi ze stejného zdrojového kódu (větev/commit) jako připravované APK.** Nestačí webový Sandbox, obrázkový návrh ani úspěšná kompilace.
+- Pokrýt jednotlivé dotčené widgety, celé rozložení Domů a dalších dotčených ploch v cílovém rozlišení autorádia 768 × 1024 (i skutečné výšce dostupné pod systémovými/OEM lištami). Ověřit relevantní stavy, velikosti a dlouhé texty, prázdné/nedostupné hodnoty, čitelnost, zarovnání, ořez, překryvy a správné rozmístění. Použít reprezentativní testovací data, ne soukromá data uživatele.
+- Zkontrolovat výsledek snímkových testů, **skutečně otevřít a vizuálně zkontrolovat nativní PNG**, porovnat s předchozím schváleným snímkem nebo cílovou předlohou a opravit zjištěné nedostatky; zopakovat test. Chybějící či neúspěšný snímek je nesplněná kontrola i při zeleném workflow.
+- K testovacímu APK doložit revizi kódu, verzi, výsledek testů a nativní obrazový náhled z Paparazzi. Bez splnění této kontroly neoznačovat widgety/rozložení za ověřené a nepředávat návrh k produkčnímu schválení.
+- Paparazzi ověřuje nativní vykreslení a rozložení; interakce, Bluetooth, CAN/MCU, systémové/OEM lišty a fyzické chování rádia vyžadují navíc odpovídající jednotkové/integrační a HW testy. Výsledky jasně oddělovat. Nejde o náhradu testu skutečného autorádia.

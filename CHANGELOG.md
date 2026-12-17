@@ -31,3 +31,7 @@
 - Sandbox: jen dokumentace fyzického testu a plánu, jeho kořenový kód, verze i cache beze změny. Bez produkčního sloučení a bez Cloudflare.
 
 - Dokončena kompilace a jednotkové testy nativního test2 (#41); po neúspěšném prvním snímkovém testu opraven jeho setup a následně ořez kompaktní předpovědi. Skutečný nativní snímek z Paparazzi vizuálně ověřen. Test APK a náhled předány uživateli, test fyzického rádia a diagnostika hovoru čekají.
+
+## 17. 12. 2026 – pravidlo Paparazzi
+
+- Do dlouhodobé paměti a projektových instrukcí uloženo povinné ověřování widgetů a rozložení Paparazzi, včetně ruční kontroly výsledných snímků a oddělení od ověření skutečného HW. Bez změny kódu, APK či nasazení.

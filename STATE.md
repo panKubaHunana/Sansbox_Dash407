@@ -55,3 +55,7 @@
 - APK `DASH407_5.0.1_RADIO_TEST.apk`, 4 017 342 B, manifest `cz.kuba.dash407`, versionName `5.0.1.47-test2`, versionCode 47, SHA-256 `b8cf3854a78c1195770790189dba8227cdd47a4a5b457fd75fc59cac74d72066`. Integrita ZIP, APK v2 kryptografický podpis a digest obsahu ověřeny; certifikát shodný s předchozím testovacím APK. Uložen APK a PNG do souborů uživatele.
 - Předchozí interní test1 měl oříznuté teploty v kompaktní předpovědi; test2 je opravil. Volitelná nativní předloha z Nastavení > Widgety. Test2 ještě NENÍ ověřen na fyzickém rádiu a NEŘEŠÍ potvrzeně černý displej při telefonu; viz [test a diagnostika](RADIO_TEST_5.0.1.md).
 - Produkční main f801b718 a latest v5.0 beze změny. PWA kód/verze nezměněny, Cloudflare bez nasazení.
+
+## 17. 12. 2026 – nové závazné pravidlo testování
+
+- Uživatel schválil povinné nativní snímkové testy Paparazzi pro každou změnu widgetů a rozmístění; podmínky jsou v MEMORY.md a AGENTS.md. Změna pouze dokumentace, APK, zdrojový kód, verze a Cloudflare beze změny. Fyzický BT/HW test nadále čeká.
