@@ -1212,7 +1212,8 @@ const V41 = (function () {
     const keys = barKeys.map(([action, label, glyph, color, x, y], i) => {
       const small = i >= 5;
       const tag = pv ? 'span' : 'button';
-      return `<${tag} class="bar50-key${small ? ' volume' : ''}" aria-label="${label}" title="${label}" ${pv ? '' : 'data-act="' + action + '"'} style="left:${x}px;top:${y}px">${icon(glyph, small ? 32 : 52, color)}</${tag}>`;
+      const art = action === 'float:CHAT' ? '<img src="assets/chatgpt.svg" width="52" height="52" alt="">' : icon(glyph, small ? 32 : 52, color);
+      return `<${tag} class="bar50-key${small ? ' volume' : ''}" aria-label="${label}" title="${label}" ${pv ? '' : 'data-act="' + action + '"'} style="left:${x}px;top:${y}px">${art}</${tag}>`;
     }).join('');
     return `<div class="dk5 console407"><div style="position:absolute;left:50%;top:50%;width:768px;height:170px;transform:translate(-50%,-50%) scale(${scale})">${keys}</div></div>`;
   };
