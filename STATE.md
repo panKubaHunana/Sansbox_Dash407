@@ -38,3 +38,13 @@
 
 - Hlavní Sandbox zobrazuje novou lištu s pěti zkratkami a ovládáním hlasitosti. V Chromu prošlo všech sedm tlačítek ve dvou velikostech okna.
 - [Ostré vydání pro rádio](https://github.com/panKubaHunana/Dashboard_Peugeot_407/releases/tag/v5.0) má stejný podpis jako 4.7.1.46 a vyšší instalační číslo 47. [Test na Androidu 10](https://github.com/panKubaHunana/Dashboard_Peugeot_407/actions/runs/50004984215) ověřil všech sedm tlačítek, tři testovací aplikace v plovoucích oknech, hlasitost médií a obě obrazovky. Další krok je zkouška v konkrétním autorádiu.
+
+## 17. 12. 2026 – výsledek fyzického testu: NEPROŠEL
+
+- Rádio podle uživatele mělo APK `4.7.1.46.0-test`, nativní režim (experimentální lišta vypnutá) stále končí černou obrazovkou; okno hovoru a ovládání chybí. Předchozí návrh se nesmí schválit jako opravený.
+- Foto/video ukazuje staré kruhové kontakty, rychloměr s obloukem, svislý vůz, Knihu vozu a bílou OEM lištu klimatizace; v obraze je také nový dok. Při vytáčení je vidět hláška o předání telefonu, nikoli důkaz aktivního spojení. Číslo APK na fotografii není doložené, potvrzená verze pochází od uživatele.
+- PWA 5.0 build 16 je prototyp; vizuální změny PWA z 16. 12. se automaticky nepřenesly do Kotlinu. V5.0 (main f801b718) přidalo nativní dok a neobsahovalo BT návrh ac5c1f7.
+- Nový čistý testovací [návrh 5.0.1](https://github.com/panKubaHunana/Dashboard_Peugeot_407/tree/navrh-5.0.1-radio), zdroj `169e23b`, přidává nativní kovové widgety a volitelnou předlohu Domů (s obnovou původního rozložení), fallback doku na normální otevření aplikace, zachovává volitelnou BT lištu a loguje životní cyklus/předání hovoru bez kontaktních dat. [Kontrola](https://github.com/panKubaHunana/Dashboard_Peugeot_407/actions/runs/50062657591) – stav ověřit v Actions, dokud neskončí.
+- Příčinu úplného zamrznutí nelze potvrdit z videa. Zdrojem může být interakce se službou horní lišty, automatickým návratem DASH na obrazovku, nebo OEM telefon/firmware. Nutný izolovaný hovor s DASH zcela ukončeným a logcat (uživatel může zkusit ADB), včetně ověření reakce na fyzické ovladače. Test pouze ve stojícím autě.
+- OEM HVAC není obyčejná Android navigační lišta; funkční náhrada vyžaduje ověřený výrobní interface; nepoužívat simulaci k potvrzení funkčního CAN/MCU. Hlasitost musí potvrdit konkrétní HW.
+- Priorita: hovor a bezpečné obnovení po zavěšení; potom verze, nativní předloha, všech 7 tlačítek doku, původní klimatizace. Žádné schválení, produkční vydání ani Cloudflare.

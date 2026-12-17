@@ -23,3 +23,9 @@
 - Živý náhled: ověřeno přijetí, vzdálené/lokální zavěšení a opakované volání; JS syntakticky validní. Android kompilace úspěšná, artefakt zatím ve výrobě.
 
 - Kontrolní sestavení APK #35 úspěšné; APK staženo, SHA-256 a podpis v2 ověřeny. Vydání zůstává testovací, radio HW test čeká.
+
+## 17. 12. 2026 – neúspěšný HW test a nativní testovací návrh
+
+- Fyzický test 4.7.1.46.0-test neprošel ani s vypnutou experimentální lištou; předchozí kompilace a PWA simulace nejsou důkazem funkčnosti telefonu.
+- Zkontrolován rozdíl PWA vs. skutečný nativní zdroj v5.0. Založena větev navrh-5.0.1-radio s nativními widgety, volitelným rozložením a návratem k původním widgetům, barevnými piktogramy, kovovou rychlou volbou a fallbackem doku. BT diagnostika, nikoli potvrzená oprava pádu. Zdroj `169e23b5e9693f608d1b4a85332558ad24100a9e`.
+- Sandbox: jen dokumentace fyzického testu a plánu, jeho kořenový kód, verze i cache beze změny. Bez produkčního sloučení a bez Cloudflare.
