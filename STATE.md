@@ -48,3 +48,10 @@
 - Příčinu úplného zamrznutí nelze potvrdit z videa. Zdrojem může být interakce se službou horní lišty, automatickým návratem DASH na obrazovku, nebo OEM telefon/firmware. Nutný izolovaný hovor s DASH zcela ukončeným a logcat (uživatel může zkusit ADB), včetně ověření reakce na fyzické ovladače. Test pouze ve stojícím autě.
 - OEM HVAC není obyčejná Android navigační lišta; funkční náhrada vyžaduje ověřený výrobní interface; nepoužívat simulaci k potvrzení funkčního CAN/MCU. Hlasitost musí potvrdit konkrétní HW.
 - Priorita: hovor a bezpečné obnovení po zavěšení; potom verze, nativní předloha, všech 7 tlačítek doku, původní klimatizace. Žádné schválení, produkční vydání ani Cloudflare.
+
+## 17. 12. 2026 – dokončený nativní test 5.0.1.47-test2
+
+- Zdroj `c6df3f75be75258c7bc6f586b902fa5e71c8c27b`, [Actions #41](https://github.com/panKubaHunana/Dashboard_Peugeot_407/actions/runs/50064621322): SUCCESS, Kotlin/R8 a jednotkové testy prošly. Nativní snímek Paparazzi vytvořen, vizuálně zkontrolován; zobrazuje celou předlohu Domů a dok, bez OEM HVAC a služby horní lišty. Údaje v něm jsou ukázkové.
+- APK `DASH407_5.0.1_RADIO_TEST.apk`, 4 017 342 B, manifest `cz.kuba.dash407`, versionName `5.0.1.47-test2`, versionCode 47, SHA-256 `b8cf3854a78c1195770790189dba8227cdd47a4a5b457fd75fc59cac74d72066`. Integrita ZIP, APK v2 kryptografický podpis a digest obsahu ověřeny; certifikát shodný s předchozím testovacím APK. Uložen APK a PNG do souborů uživatele.
+- Předchozí interní test1 měl oříznuté teploty v kompaktní předpovědi; test2 je opravil. Volitelná nativní předloha z Nastavení > Widgety. Test2 ještě NENÍ ověřen na fyzickém rádiu a NEŘEŠÍ potvrzeně černý displej při telefonu; viz [test a diagnostika](RADIO_TEST_5.0.1.md).
+- Produkční main f801b718 a latest v5.0 beze změny. PWA kód/verze nezměněny, Cloudflare bez nasazení.

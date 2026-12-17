@@ -18,3 +18,5 @@
 - APK 4.7.1.46.0-test na rádiu problém s černou obrazovkou NEVYŘEŠILO ani s vypnutým pozorováním hovorů. Neprohlašovat předchozí BT návrh za funkční. Příčina čeká na logcat a izolaci OEM aplikace bez DASH.
 - PWA a nativní Android mají oddělené implementace; shoda vzhledu ani samotné úspěšné sestavení není ověření fyzické funkce. Vždy doložit konkrétní SHA, versionName, versionCode, snímek skutečného nativního kódu a následně HW test. Uživatelské widgety a kontakty nemažeme při testu; předvolba musí mít obnovu nebo souhlas.
 - Nezaměňovat Android navigační lištu s vlastní OEM klimatizací. Přímé ovládání vozu musí používat ověřené rozhraní rádia, nikdy jen simulované hodnoty. Diagnostické záznamy nezveřejňovat s kontakty nebo telefonními čísly.
+
+- Pro snímky nových widgetů spouštět Paparazzi ze stejné větve jako APK, nikoli náhled ze Sandboxu nebo produkční main; při volání rememberLauncherForActivityResult v preview musí mít Paparazzi izolovaný ActivityResult registr. Kontrolovat nejen výsledek workflow, ale reálnou existenci a obsah konkrétního snímku (volitelný krok může selhat). Test2 je diagnostický, bez schválení HW.
