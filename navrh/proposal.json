@@ -1,11 +1,10 @@
 {
-  "version": "4.7.2",
-  "branch": "navrh-4.7.2",
-  "title": "Bluetooth telefon – obnovení nativního ovládání",
-  "created": "2026-12-16T09:24:25.596Z",
+  "version": "5.2",
+  "branch": "navrh-5.2",
+  "title": "Telefon – automatický start nepřekrývá hovor",
+  "created": "2026-12-17T22:22:51+00:00",
   "notes": [
-    "Telefon: návrh návratu k nativnímu BT telefonu (jako v3.0).",
-    "Rychlá volba 4×: tlačítko Telefon a bezpečná simulace volání i vzdáleného ukončení.",
-    "PWA neověřuje Bluetooth ani skutečný vzhled okna firmwaru. Schválit až po testu APK ve stojícím vozidle."
+    "Telefon: během hovoru se Dash nevytahuje před telefon rádia (možná příčina černé obrazovky).",
+    "Neověřeno v rádiu: příčina černé obrazovky není potvrzená, PWA hovor nesimuluje."
   ]
 }

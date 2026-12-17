@@ -1,13 +1,13 @@
 {
- "radioVersion": "4.7.2",
- "capturedAt": "2026-12-16T09:24:25.596Z",
+ "radioVersion": "5.2",
+ "capturedAt": "2026-12-17T22:22:51+00:00",
  "source": "Fotky obrazovky rádia z 15. 11. 2026 (IMG_2805, IMG_2806); ostatní plochy podle výchozího rozložení 2.11, plocha Jízda je v rádiu prázdná.",
  "screen": {
   "width": 768,
   "height": 1024,
   "topBar": 174,
   "bottomBar": 170,
-  "density": 1
+  "density": 1.0
  },
  "rows": 21,
  "appearance": {
@@ -17,7 +17,7 @@
   "corner": 22,
   "gap": 8,
   "border": false,
-  "textScale": 1,
+  "textScale": 1.0,
   "animations": true,
   "titles": true,
   "darkMap": true,
@@ -28,7 +28,7 @@
   "font": "default",
   "intro": true,
   "introStyle": "photo",
-  "introSeconds": 4
+  "introSeconds": 4.0
  },
  "quickDial": [
   {

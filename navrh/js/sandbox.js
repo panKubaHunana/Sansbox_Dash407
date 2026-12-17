@@ -299,7 +299,7 @@ function majorMinor(v) { return String(v).split('.').slice(0, 2).join('.'); }
 /* ---------- Návrhy od Clauda ke schválení (složka navrh/) ---------- */
 const Prop = {
   data: null,
-  get pending() { return !!this.data && !this.released; },
+  get pending() { return !!this.data && cmpVer(this.data.version, APP_VERSION) >= 0 && !this.released; },
   get released() { return !!(this.data && Upd.radioLatest && cmpVer(Upd.radioLatest, this.data.version) >= 0); },
   async load() {
     if (IS_DOCK_PREVIEW) return null;

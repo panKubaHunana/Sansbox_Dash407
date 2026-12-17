@@ -325,7 +325,7 @@ function cellOf(id) { return Layout.page(U.slot).cells.find(c => c.id === id); }
 
 /** Přidání widgetu (Panels.kt › addWidget): když se nevejde, zmenšuje se až na minimum. */
 function addWidget(type) {
-  if (type === 'DOCK_BAR' && bottomDockActive()) { toast('Šest tlačítek už je na spodní liště.'); return; }
+  if (type === 'DOCK_BAR' && bottomDockActive()) { toast('Tlačítka už jsou na spodní liště.'); return; }
   const page = Layout.page(U.slot === 'MENU' ? 'CENTER' : U.slot);
   if (U.slot === 'MENU') U.slot = 'CENTER';
   let w = wt.w(type), h = wt.h(type), spot = Layout.findSpace(page.cells, w, h);

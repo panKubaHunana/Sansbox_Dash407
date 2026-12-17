@@ -228,32 +228,6 @@ function onInput(e, final) {
 const debTimers = {};
 function debounce(k, fn, ms) { clearTimeout(debTimers[k]); debTimers[k] = setTimeout(fn, ms); }
 
-/* Pouze simulace nativního BT telefonu. Nikdy nespouští tel: ani nevolá skutečná čísla. */
-let phoneSimulation = { phase: 'idle', label: '' };
-function showPhoneSimulation(action, label) {
-  if (action === 'dial' && phoneSimulation.phase === 'idle') phoneSimulation = { phase: 'outgoing', label: label || 'Ukázkový kontakt' };
-  if (action === 'incoming' && phoneSimulation.phase === 'idle') phoneSimulation = { phase: 'incoming', label: 'Ukázkový příchozí hovor' };
-  if (action === 'connect' && ['outgoing', 'incoming'].includes(phoneSimulation.phase)) phoneSimulation.phase = 'connected';
-  if (action === 'end' || action === 'remote') {
-    phoneSimulation = { phase: 'idle', label: '' };
-    closeDialog();
-    toast(action === 'remote' ? 'Simulace: druhý účastník ukončil hovor' : 'Simulace: hovor ukončen');
-    return;
-  }
-  const state = phoneSimulation.phase;
-  const desc = '<div style="font-size:13px;color:#E6B756;margin-bottom:12px">SIMULACE · Skutečné ovládání a vzhled závisí na firmwaru rádia.</div>';
-  if (state === 'idle') {
-    dialog('Telefon rádia', desc + 'Žádný probíhající hovor. Vyzkoušej příchozí hovor nebo se vrať do Rychlé volby.', [['Příchozí hovor', 'simphone:incoming', true], ['Zavřít', 'dlgclose']]);
-    return;
-  }
-  const title = state === 'incoming' ? 'Příchozí hovor' : state === 'outgoing' ? 'Vytáčení' : 'Probíhající hovor';
-  const actions = state === 'incoming' ? [['Přijmout', 'simphone:connect', true], ['Odmítnout', 'simphone:end']] :
-    state === 'outgoing' ? [['Simulovat přijetí', 'simphone:connect', true], ['Ukončit', 'simphone:end']] :
-    [['Ukončit hovor', 'simphone:end', true]];
-  actions.push(['Ukončí druhý účastník', 'simphone:remote'], ['Zavřít okno', 'dlgclose']);
-  dialog(title, desc + '<div style="text-align:center;padding:20px"><div style="display:flex;justify-content:center;align-items:center;height:48px;margin-bottom:8px">' + icon('phone', 36, '#3DDC84') + '</div><div style="font-size:22px;color:' + P.Text + '">' + esc(phoneSimulation.label) + '</div><div style="margin-top:8px">' + esc(title) + '</div></div>', actions);
-}
-
 /* ---------- Akce ---------- */
 function act(name, el) {
   const [a, b, c] = name.split(':');
@@ -342,11 +316,11 @@ function act(name, el) {
       else if (S.mapyWin) toast('V rádiu klepnutí okno Mapy.com znovu ukáže');
       return;
     case 'map': toast('Mapa sleduje auto – v rádiu klepnutí otevře Kam jedeme?'); return;
-    case 'simphone': showPhoneSimulation(b || 'open'); return;
     case 'dial': {
       const k = S.quickDial[+b];
       if (!k || !k.number) { act('dialedit:' + b); return; }
-      showPhoneSimulation('dial', k.name);
+      if (k.number) location.href = 'tel:' + k.number.replace(/\s/g, '');
+      else toast(`${k.name}: číslo doplň podržením kolečka`);
       return;
     }
     case 'dialedit': {
@@ -920,7 +894,9 @@ const V40 = (function () {
     const f = U.float; if (!f) return '';
     const ab = areaBox();
     let body = '', border = '#3d8bff', top = 60;
-    if (f === 'PHONE') {
+    if (f === 'MAPS' || f === 'CHAT') {
+      body = head(f === 'MAPS' ? 'Mapy.com' : 'Pitomeček · ChatGPT', 'Náhled plovoucího okna v rádiu');
+    } else if (f === 'PHONE') {
       border = '#3DDC84';
       body = head('Rychlá volba', 'Klepnutím zavoláš, podržením změníš') + `<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">${[0, 1, 2, 3].map(i => { const k = S.quickDial[i]; return `<div class="t4 clickable" data-act="dial:${i}" data-long="dialedit:${i}" style="display:flex;align-items:center;gap:14px"><div class="rbtn" style="width:58px;height:58px;background:radial-gradient(circle at 50% 30%,#1d3a2c,#0c1712 70%);box-shadow:0 0 0 3px #3DDC84">${k ? `<span style="color:#D9FFE9;font-size:20px;font-weight:600">${esc(initials(k.name))}</span>` : icon('add', 26, '#3DDC84')}</div><div style="min-width:0"><b style="font-size:18px;margin:0">${esc(k ? k.name : 'Volné')}</b><div style="color:#93A1B0;font-size:13px">${k ? 'zavolat' : 'nastavit kontakt'}</div></div></div>`; }).join('')}</div><div class="row" style="gap:12px;margin-top:14px"><div class="chip clickable" data-act="contacts">${icon('contacts', 20, '#F2F5F9', 'vertical-align:-4px;margin-right:6px')}Kontakty</div><div class="chip clickable" data-act="contacts">${icon('dialpad', 20, '#F2F5F9', 'vertical-align:-4px;margin-right:6px')}Klávesnice</div></div>`;
     } else if (f === 'MUSIC') {
@@ -1207,8 +1183,8 @@ const V41 = (function () {
   WT.PHONE_DIAL4[3] = 0.5; WT.PHONE_DIAL4[4] = 7;
   WT.PHONE_DIAL4.grid = [3, 12];
   W_RENDER.PHONE_DIAL4 = (c, W, H, pv) => {
-    const vertical = H >= W, footer = H >= 124 ? 36 : 0, bodyH = H - footer, cell = (vertical ? bodyH : W) / 4;
-    const disc = Math.max(28, Math.min(vertical ? W * 0.8 : bodyH - 34, cell - 25, 88));
+    const vertical = H >= W, cell = (vertical ? H : W) / 4;
+    const disc = Math.max(28, Math.min(vertical ? W * 0.8 : H - 34, cell - 25, 88));
     const PH = '<svg viewBox="0 0 24 24"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1z" fill="FILL" stroke="STROKE" stroke-width="SW" stroke-linejoin="round"/></svg>';
     const lab = Math.round(clamp(disc * 0.2, 11, 17));
     const item = i => {
@@ -1216,72 +1192,45 @@ const V41 = (function () {
       const ic = k ? PH.replace('FILL', '#fff').replace('STROKE', 'none').replace('SW', '0') : PH.replace('FILL', '#009600').replace('STROKE', '#006400').replace('SW', '.4');
       return `<div class="col" style="align-items:center;width:${vertical ? '100%' : disc + 16 + 'px'}"><div class="nowrap" style="height:22px;max-width:100%;overflow:hidden;text-overflow:ellipsis;font-size:${lab}px;font-weight:600;color:${k ? '#fff' : '#7A828C'}">${k ? esc(k.name) : 'Nezadáno'}</div><div class="rbtn dial-metal ${k ? "assigned" : ""} ${pv ? '' : 'clickable'}" ${pv ? '' : `data-act="dial:${i}" data-long="dialedit:${i}"`} title="${k ? '' : 'Volné – podržením přiřadíš kontakt'}" style="width:${disc}px;height:${disc}px"><span style="width:${disc * 0.5}px;height:${disc * 0.5}px;display:block">${ic}</span></div></div>`;
     };
-    return `<div class="${vertical ? 'col' : 'row'}" style="position:absolute;inset:0 0 ${footer}px;border-radius:22px;background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.02));box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 12px 24px rgba(0,0,0,.35);justify-content:space-evenly;align-items:center">${[0, 1, 2, 3].map(item).join('')}</div>${footer ? `<div ${pv ? '' : 'data-act="simphone:open"'} class="${pv ? '' : 'clickable'}" style="position:absolute;bottom:0;left:0;right:0;height:${footer}px;display:flex;align-items:center;justify-content:center;border-radius:8px;background:#302E9A2E;background:rgba(46,154,46,.2);color:white;font-weight:600;font-size:13px">Telefon</div>` : ''}`;
+    return `<div class="${vertical ? 'col' : 'row'}" style="position:absolute;inset:0;border-radius:22px;background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.02));box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 12px 24px rgba(0,0,0,.35);justify-content:space-evenly;align-items:center">${[0, 1, 2, 3].map(item).join('')}</div>`;
   };
 
-  // ---------- dok: jeden widget 21 × 3 s pěti tlačítky ----------
-  const MIC = `<svg viewBox="0 0 100 100"><defs><linearGradient id="iv5" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7b5cff"/><stop offset=".55" stop-color="#3d7bff"/><stop offset="1" stop-color="#1ec8e0"/></linearGradient></defs><circle cx="50" cy="50" r="50" fill="url(#iv5)"/><rect x="40" y="22" width="20" height="36" rx="10" fill="#fff"/><path d="M30 48a20 20 0 0 0 40 0M50 68v10M38 80h24" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round"/></svg>`;
-  const DOCK5 = [['PHONE', 'Telefon'], ['MUSIC', 'YouTube Music'], ['NAV', 'Navigace'], ['WEATHER', 'Počasí'], ['VOICE', 'Gemini'], ['REPORT', 'Nahlásit problém']];
-  // 4.3: lesklé kulaté tlačítka s kovovým rámem (podle přiloženého obrázku)
-  const GL = [['#3FE04B', '#16A82C', '#063D0C'], ['#adff2d', '#20a000', '#002400'], ['#F4C51C', '#C59A10', '#4A3604'], ['#DC4A2C', '#9E1E12', '#2A0A06'], ['#3B50F0', '#1B2FC0', '#080F3D'], ['#B07BFF', '#7A3FD6', '#260F4A']];
-  const GI = [
-    c => `<rect x="35" y="20" width="30" height="60" rx="5" fill="none" stroke="#fff" stroke-width="3.5"/><rect x="45" y="72" width="10" height="2.5" rx="1" fill="#fff"/>`,
-    c => `<circle cx="50" cy="50" r="31" fill="#fff"/><circle cx="50" cy="50" r="24" fill="none" stroke="${c[1]}" stroke-width="2.5"/><path d="M44 38l20 12-20 12z" fill="${c[1]}"/>`,
-    c => `<circle cx="50" cy="40" r="19" fill="#fff"/><path d="M33 47h34L50 72z" fill="#fff"/><circle cx="50" cy="40" r="12" fill="none" stroke="${c[1]}" stroke-width="2.5"/><circle cx="50" cy="40" r="5.5" fill="none" stroke="${c[1]}" stroke-width="2.5"/><path d="M26 80h48l-9-11H35z" fill="#fff"/>`,
-    c => `<circle cx="37" cy="38" r="8" fill="#fff"/>` + [0, 45, 90, 135, 180, 225, 270, 315].map(a => `<line x1="${37 + 11.5 * Math.cos(a * Math.PI / 180)}" y1="${38 + 11.5 * Math.sin(a * Math.PI / 180)}" x2="${37 + 16 * Math.cos(a * Math.PI / 180)}" y2="${38 + 16 * Math.sin(a * Math.PI / 180)}" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/>`).join('') + `<circle cx="46" cy="52" r="10" fill="#fff"/><circle cx="58" cy="46" r="13" fill="#fff"/><circle cx="68" cy="53" r="9" fill="#fff"/><rect x="45" y="51" width="24" height="11" rx="4" fill="#fff"/>` + [47, 56, 65].map(x => `<line x1="${x}" y1="67" x2="${x - 2}" y2="75" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/>`).join(''),
-    c => `<path d="M50 17Q53 47 83 50Q53 53 50 83Q47 53 17 50Q47 47 50 17Z" fill="#fff"/>`,
-    c => `<rect x="26" y="28" width="48" height="36" rx="8" fill="#fff"/><path d="M38 62l-8 16 22-16z" fill="#fff"/><line x1="50" y1="36" x2="50" y2="50" stroke="${c[1]}" stroke-width="4.5" stroke-linecap="round"/><circle cx="50" cy="57" r="2.8" fill="${c[1]}"/>`
+  // Souřadnice jsou v jednotkách původní spodní lišty (768 × 170).
+  const barKeys = [
+    ['float:MUSIC', 'YouTube Music', 'play_circle_filled', '#ff5964', 72, 83],
+    ['float:MAPS', 'Mapy.com', 'navigation', '#79d8ff', 222, 104],
+    ['gopage:DOWN', 'Diagnostika', 'car_repair', '#a6eeee', 384, 120],
+    ['float:CHAT', 'Pitomeček', 'forum', '#cbf6ee', 546, 104],
+    ['bar:stats', 'Kniha jízd – Statistika', 'menu_book', '#ffc26c', 696, 83],
+    ['bar:up', 'Zvýšit hlasitost', 'volume_up', '#deefff', 325, 32],
+    ['bar:down', 'Snížit hlasitost', 'volume_down', '#deefff', 443, 32]
   ];
-  const glossy = k => { const i = DOCK5.findIndex(d => d[0] === k), g = GL[i]; return `<svg viewBox="0 0 100 100"><defs><linearGradient id="gb${i}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#E2E2E2"/><stop offset=".5" stop-color="#6E6E6E"/><stop offset="1" stop-color="#C4C4C4"/></linearGradient><linearGradient id="gf${i}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${g[0]}"/><stop offset=".5" stop-color="${g[1]}"/><stop offset="1" stop-color="${g[2]}"/></linearGradient><linearGradient id="gh${i}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".5"/><stop offset="1" stop-color="#fff" stop-opacity=".02"/></linearGradient></defs><circle cx="50" cy="50" r="50" fill="url(#gb${i})"/><circle cx="50" cy="50" r="46.5" fill="#3C3C3C"/><circle cx="50" cy="50" r="44.5" fill="url(#gf${i})"/>${GI[i](g)}<ellipse cx="50" cy="29" rx="33" ry="19" fill="url(#gh${i})"/></svg>`; };
-  // Lokální simulace, bez zápisu do CAN nebo systémového zvuku.
-  const air = {fan:5, front:true, rear:false, loop:true, flow:'body', volume:2};
-  function adjustConsole(k) {
-    if (k === 'plus' || k === 'minus') {
-      air.volume = clamp(air.volume + (k === 'plus' ? 1 : -1),0,30);
-      toast('Simulace hlasitosti · ' + air.volume);
-    } else if (k === 'fan') air.fan = (air.fan + 1) % 7;
-    else if (k === 'loop' || k === 'outside') air.loop = k === 'loop';
-    else if (k === 'front' || k === 'rear') air[k] = !air[k];
-    else air.flow = k;
-    render();
-  }
-  WT.DOCK_BAR = ['Spodní lišta DASH', 'Pět zkratek, simulace ventilace a hlasitosti. Podržením hudby otevřeš telefon.', 'DOCK', 3.5, 2, 2, 1];
+  WT.DOCK_BAR = ['Spodní lišta DASH', 'Pět zkratek a hlasitost médií', 'DOCK', 3.5, 2, 2, 1];
   WT.DOCK_BAR.grid = [21, 3];
-  W_RENDER.DOCK_BAR = (c, W, H, pv, fixed = false) => {
-    const s = Math.min(W/768,H/170);
-    const key = (k,title,x,y,w,h,body,cls='',lit=false) =>
-      `<div class="key407 ${cls}${lit?' lit407':''}" title="${title}" aria-label="${title}" ${pv?'':'data-act="console407:'+k+'"'} style="left:${x-w/2}px;top:${y-h/2}px;width:${w}px;height:${h}px">${body}</div>`;
-    const svg = (body,box='0 0 64 44') => `<svg viewBox="${box}" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">${body}</svg>`;
-    const volume = [44,724].map(x => [true,false].map(up =>
-      key(up?'plus':'minus',up?'Zesílit':'Ztlumit',x,48+(up?0:65),60,60,
-        svg(`<path stroke-width="6" d="M19 22h26${up?'M32 9v26':''}"/>`+
-          [2,3,5,4,2].map((n,i)=>`<path stroke="${up&&i===3?'#5ad4e4':'white'}" stroke-width="6" stroke-dasharray="3 1" stroke-linecap="butt" d="M${16+i*8} 53v-${n*4}"/>`).join(''),'0 0 64 64'),'vol407')).join('')).join('');
-    const glass = ['front','rear'].map((k,i)=>key(k,i?'Výhřev zadního okna':'Odmlžení čelního skla',i?106:124,i?103:50,48,44,
-      svg(`<path d="${i?'M14 34H7V6h50v28h-7':'M15 33L5 11Q32 -5 59 11L49 33'}"/>`+
-        [21,32,43].map(x=>`<path stroke="#ff4336" d="M${x} 40c-5-10 5-10 0-23m-3 5 3-7 3 7"/>`).join('')),'',air[k])).join('');
-    const intake = ['loop','outside'].map((k,i)=>key(k,i?'Venkovní vzduch':'Recirkulace',i?655:636,i?103:50,57,44,
-      svg(`<path d="M7 32H3V21L14 18 24 10H43L53 19 61 22V32H56a6 6 0 0 1-12 0H19a6 6 0 0 1-12 0Z"/><path d="${i?'M1 24h21l-5-5m5 5-5 5':'M24 21q7-9 17-2l-1-4m1 4h-5m5 5q-7 7-17 1'}"/>`),'',air.loop===!i)).join('');
-    const fan = key('fan','Ventilátor · '+air.fan,384,27,118,45,svg(
-      [0,90,180,270].map(a=>`<path transform="rotate(${a} 22 21)" fill="white" stroke="none" d="M22 21C-1 13 22 -6 25 10Z"/>`).join('')+
-      Array.from({length:6},(_,i)=>`<path stroke="${i<air.fan?'#13ef00':'#eee'}" stroke-width="7" stroke-linecap="butt" d="M${48+i*10} 35v-${7+i*2.7}"/>`).join('')+
-      `<text x="94" y="12" stroke="none" fill="#13ef00" font-size="14" font-weight="bold">${air.fan}</text>`,'0 0 110 40'),'plate407');
-    const flow = ['feet','body','head'].map((k,i)=>key(k,['Na nohy','Na tělo','Na hlavu'][i],[240,384,528][i],147,64,36,
-      svg(`<circle cx="48" cy="8" r="4" fill="currentColor"/><path stroke-width="7" d="M45 18l-5 11H26l-9 11"/><path d="${['M10 19v16l-4-5m4 5 4-5','M5 13h21l-5-5m5 5-5 5M3 26h12l-3-3m3 3-3 3','M9 19Q16 8 33 8l-6-4m6 4-5 6'][i]}"/>`),'plate407',air.flow===k)).join('');
-    const side = 76;
-    const apps = DOCK5.slice(1).map(([k,n],i) => {
-      const on = k === 'NAV' ? !!S.mapyWin : U.float === k;
-      const act = pv ? '' : k === 'NAV' ? 'data-act="dnav" data-long="dnavoff"' : k === 'VOICE' ? 'data-act="voice"' : k === 'REPORT' ? 'data-act="reportwin"' : k === 'MUSIC' ? 'data-act="float:MUSIC" data-long="float:PHONE"' : 'data-act="float:WEATHER"';
-      const tag = fixed ? 'button' : 'div';
-      const title = i ? n : n+' · podrž pro telefon';
-      const art = glossy(k).replace(/(id="|url\(#)/g, '$1'+(fixed?'fixed':pv?'preview':c.id)+'-');
-      return `<${tag} aria-label="${title}" class="ic${on?' on':''}" ${act} title="${title}" style="position:absolute;left:${154+i*96}px;top:51px;width:${side}px;height:${side}px;border-radius:50%">${art}</${tag}>`;
+  W_RENDER.DOCK_BAR = (c, W, H, pv) => {
+    const scale = Math.min(W / 768, H / 170);
+    const keys = barKeys.map(([action, label, glyph, color, x, y], i) => {
+      const small = i >= 5;
+      const tag = pv ? 'span' : 'button';
+      const art = action === 'float:CHAT' ? '<img src="assets/chatgpt.svg" width="52" height="52" alt="">' : icon(glyph, small ? 32 : 52, color);
+      return `<${tag} class="bar50-key${small ? ' volume' : ''}" aria-label="${label}" title="${label}" ${pv ? '' : 'data-act="' + action + '"'} style="left:${x}px;top:${y}px">${art}</${tag}>`;
     }).join('');
-    return `<div class="dk5 console407"><div style="position:absolute;left:50%;top:50%;width:768px;height:170px;transform:translate(-50%,-50%) scale(${s})">${volume+glass+intake+fan+flow+apps}</div></div>`;
+    return `<div class="dk5 console407"><div style="position:absolute;left:50%;top:50%;width:768px;height:170px;transform:translate(-50%,-50%) scale(${scale})">${keys}</div></div>`;
   };
 
+  let mediaVolume = 2;
   const beforeConsole = act;
   act = function(action, el, e) {
-    if (action.startsWith('console407:')) return adjustConsole(action.split(':')[1]);
+    if (action === 'bar:stats') {
+      U.logTab = 1;
+      openPanel('LOGBOOK');
+      return;
+    }
+    if (action === 'bar:up' || action === 'bar:down') {
+      mediaVolume = clamp(mediaVolume + (action === 'bar:up' ? 1 : -1), 0, 30);
+      toast('Simulace hlasitosti · ' + mediaVolume);
+      return;
+    }
     return beforeConsole(action, el, e);
   };
 
