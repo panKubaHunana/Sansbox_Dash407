@@ -20,6 +20,12 @@ jobs:
         run: |
           if [ ! -f navrh/proposal.json ]; then echo "Žádný návrh."; echo "go=no" >> "$GITHUB_OUTPUT"; exit 0; fi
           PV=$(jq -r .version navrh/proposal.json)
+          # Starý návrh nesmí při vydání novější verze vrátit produkční Sandbox zpět.
+          CURRENT=$(jq -r .version version.json)
+          if [ "$PV" != "$CURRENT" ] && [ "$(printf '%s\n%s\n' "$PV" "$CURRENT" | sort -V | tail -1)" = "$CURRENT" ]; then
+            echo "go=no" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
           # Verze rádia = nejvyšší tag vX.Y(.Z) v repu rádia (spolehlivější než API releases/latest)
           TAG=$(git ls-remote --tags --refs https://github.com/panKubaHunana/Dashboard_Peugeot_407.git \
             | sed 's#.*refs/tags/##' | grep -E '^v?[0-9]+(\.[0-9]+)*$' | sed 's/^v//' | sort -V | tail -1)
