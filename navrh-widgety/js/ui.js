@@ -147,7 +147,8 @@ function renderHint() {
 }
 
 /* ---------- Menu (MenuPage.kt) ---------- */
-const MENU_ITEMS = [['apps', 'Aplikace', 'APPS'], ['auto_awesome', 'Vzhled', 'APPEARANCE'], ['settings', 'Nastavení', 'SETTINGS'], ['search', 'Kam jedeme?', 'DESTINATION'], ['local_gas_station', 'Tankování', 'FUEL'], ['menu_book', 'Kniha jízd', 'LOGBOOK'], ['directions_car', 'Auto a signály', 'CAR'], ['build', 'Servisní knížka', 'SERVICE'], ['tune', 'Zvuk, volant, klima', 'CARAPPS'], ['bluetooth', 'OBD adaptér', 'OBD'], ['grid_view', 'Plochy', 'PAGES']];
+// 3.0.4: z Menu odebráno Kam jedeme?, Auto a signály, Zvuk/volant/klima, OBD adaptér a Plochy (dál dostupné jinde: widget Navigace, AUTO v záhlaví, Nastavení, křížek v úpravách).
+const MENU_ITEMS = [['apps', 'Aplikace', 'APPS'], ['auto_awesome', 'Vzhled', 'APPEARANCE'], ['settings', 'Nastavení', 'SETTINGS'], ['local_gas_station', 'Tankování', 'FUEL'], ['menu_book', 'Kniha jízd', 'LOGBOOK'], ['build', 'Servisní knížka', 'SERVICE']];
 function menuHtml(ab) {
   const r = Math.min(LOOK.corner, 28), now = new Date(), ts = LOOK.textScale;
   const f = v => (v * ts) + 'px';
@@ -265,6 +266,11 @@ function setupInput() {
     press = { x0: e.clientX, y0: e.clientY, sc, t: Date.now(), target: e.target, moved: false, swipe: !U.editing && !U.panel && !U.dialog && !!e.target.closest('#area') };
     const lt = e.target.closest('[data-long]');
     if (lt && !U.editing) press.long = setTimeout(() => { if (press && !press.moved) { press.fired = true; act(lt.dataset.long); } }, 600);
+    // 3.0.4: podržení prstu 2 s kdekoli na ploše (i na widgetu) = úpravy této plochy.
+    if (press.swipe && U.slot !== 'MENU') press.hold = setTimeout(() => {
+      // Okno, které otevřel dlouhý stisk widgetu (0,6 s) tímhle prstem, se při vstupu do úprav zavře.
+      if (press && !press.moved && !U.editing && !U.panel && (!U.dialog || press.fired)) { press.fired = true; clearTimeout(press.long); U.dialog = null; act('editpage:' + U.slot); }
+    }, EDIT_HOLD_MS);
   });
   window.addEventListener('pointermove', e => {
     if (drag) {
@@ -278,7 +284,7 @@ function setupInput() {
     }
     if (press) {
       const dx = (e.clientX - press.x0) / press.sc, dy = (e.clientY - press.y0) / press.sc;
-      if (Math.hypot(dx, dy) > 12) { press.moved = true; clearTimeout(press.long); }
+      if (Math.hypot(dx, dy) > 12) { press.moved = true; clearTimeout(press.long); clearTimeout(press.hold); }
       press.dx = dx; press.dy = dy;
     }
   });
@@ -302,7 +308,7 @@ function setupInput() {
     }
     if (press) {
       const p = press; press = null;
-      clearTimeout(p.long);
+      clearTimeout(p.long); clearTimeout(p.hold);
       if (p.fired) { suppressClick = true; setTimeout(() => suppressClick = false, 50); return; }
       if (p.moved) {
         suppressClick = true; setTimeout(() => suppressClick = false, 50);

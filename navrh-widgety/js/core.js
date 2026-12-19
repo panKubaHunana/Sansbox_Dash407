@@ -2,7 +2,7 @@
 /* Sandbox Dash 407 – jádro: stav, vzhled, mřížka, rozložení ploch a data (kopie logiky z launcheru v rádiu). */
 
 const APP_VERSION = '3.0.4'; // vždy stejná jako verze Dash 407 v rádiu
-const APP_BUILD = 7;
+const APP_BUILD = 8;
 /* Lišty: jedno nastavení pro horní i spodní. 'radio' = lišta výrobce, 'dash' = lišta Dash 407 přes ni, 'hidden' = skrytá.
    Dřívější volba showBars se převede. */
 function barMode(which) {
@@ -122,6 +122,8 @@ function fontCss(id) {
 const COLS = 24;
 /** Rychlá volba v pozadí: průhlednost v klidu a jak dlouho zůstane navrchu po klepnutí. */
 const BACK_ALPHA = 0.3, RAISE_MS = 3000;
+/** Jak dlouho podržet prst na ploše pro vstup do úprav (3.0.4). */
+const EDIT_HOLD_MS = 2000;
 const SLOTS = {
   CENTER: { dx: 0, dy: 0, where: 'uprostřed' }, UP: { dx: 0, dy: -1, where: 'nahoře' }, DOWN: { dx: 0, dy: 1, where: 'dole' },
   LEFT: { dx: -1, dy: 0, where: 'vlevo' }, RIGHT: { dx: 1, dy: 0, where: 'vpravo' }, MENU: { dx: 0, dy: 2, where: 'menu' }
