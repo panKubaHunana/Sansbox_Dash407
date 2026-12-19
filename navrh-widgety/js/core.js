@@ -2,7 +2,7 @@
 /* Sandbox Dash 407 – jádro: stav, vzhled, mřížka, rozložení ploch a data (kopie logiky z launcheru v rádiu). */
 
 const APP_VERSION = '3.0.4'; // vždy stejná jako verze Dash 407 v rádiu
-const APP_BUILD = 19;
+const APP_BUILD = 20;
 /* Lišty: jedno nastavení pro horní i spodní. 'radio' = lišta výrobce, 'dash' = lišta Dash 407 přes ni, 'hidden' = skrytá.
    Dřívější volba showBars se převede. */
 function barMode(which) {
@@ -139,7 +139,10 @@ function overlaps(a, b) { return a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y
 const BACK_TYPES = new Set(['PHONE_DIAL', 'PHONE_DIAL_METAL']);
 const isBack = c => !!c && BACK_TYPES.has(c.type);
 /** Překážejí si dva widgety? Widget v pozadí nepřekáží nikomu a nikdo nepřekáží jemu. */
-function blocks(a, b) { return !isBack(a) && !isBack(b) && overlaps(a, b); }
+/** 6.0 (Kuba 19. 12.): widgety „navrch“ (Počítač): průhledné, smí ležet přes jiné widgety a kreslí se nad nimi. */
+const OVER_TYPES = new Set(['COMPUTER']);
+const isOver = c => !!c && OVER_TYPES.has(c.type);
+function blocks(a, b) { return !isBack(a) && !isBack(b) && !(isOver(a) !== isOver(b)) && overlaps(a, b); }
 let idCounter = 0;
 function newId() { return 'w' + Date.now().toString(36) + (idCounter++); }
 
