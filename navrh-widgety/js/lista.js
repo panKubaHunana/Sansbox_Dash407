@@ -13,9 +13,9 @@
   };
   // Střed a velikost tlačítek spodní lišty v jednotkách 768 × 170 (jen pro zvýraznění stisku).
   const KEYS = [
-    ['Hlasitost +', 80, 39, 62, 62, 'r'], ['Hlasitost −', 80, 116, 60, 60, 'r'],
+    ['Hlasitost +', 80, 39, 66, 66, 'r'], ['Hlasitost −', 80, 118, 66, 66, 'r'],
     ['A/C', 243, 28, 58, 40], ['Proud k nohám', 318.8, 28, 58, 40], ['Proud k obličeji a nohám', 394.6, 28, 58, 40], ['Proud k obličeji', 470.4, 28, 58, 40], ['Odmlžování čelního skla', 546.2, 28, 58, 40], ['Ventilátor', 622, 28, 58, 40],
-    ['Přehrávač', 190, 99, 77, 77], ['Navigace', 303, 99, 77, 77], ['Auto a servis', 416, 99, 77, 77], ['Rychlá volba', 529, 99, 77, 77], ['Kniha vozu', 642, 99, 77, 77]
+    ['YouTube Music', 190, 101, 88, 88, 'r'], ['Navigace', 303, 101, 88, 88, 'r'], ['Stav vozu', 416, 101, 88, 88, 'r'], ['Claude', 529, 101, 88, 88, 'r'], ['Kniha jízd', 642, 101, 88, 88, 'r']
   ];
   const slice = (el, top) => {
     el.style.background = backgroundCss(LOOK.background, LOOK.light);

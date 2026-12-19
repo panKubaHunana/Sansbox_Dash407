@@ -4,7 +4,7 @@
   "date": "2026-12-19",
   "notes": [
     "Vzhled: nové pozadí Broušený kov přes celou obrazovku i lišty, widgety bez karet – údaje a ikony leží přímo na kovu.",
-    "Lišty: barevné ikony horní i spodní lišty.",
+    "Lišty: barevné ikony horní lišty, spodní lišta s kulatými chromovými tlačítky se svítícími ikonami (Claude místo ChatGPT).",
     "Plochy: úpravy otevře podržení prstu 2 s kdekoli na ploše nebo na widgetu.",
     "Menu: odebrány Kam jedeme?, Auto a signály, Zvuk/volant/klima, OBD adaptér a Plochy (zůstávají dostupné jinde).",
     "Widgety: Rychlá volba – nezadané kontakty šedé a bez jména, jméno se ukáže až po zadání.",
@@ -20,5 +20,5 @@
     "Widgety: odstraněny Stav vozu, Napětí, Navigace (rychlost), GPS, Počasí a Palubní počítač – na plochách je nahradí nové widgety.",
     "Lišty Dash 407 jako ve 3.0.3 (spodní lišta přes lištu klimatizace, horní lišta, jedno ovládání lišt)."
   ],
-  "build": 11
+  "build": 12
 }
