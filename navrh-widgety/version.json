@@ -1,0 +1,14 @@
+{
+  "version": "3.0.4",
+  "radioVersion": "3.0.2",
+  "date": "2026-12-19",
+  "notes": [
+    "Widgety: nový Peugeot 407SW – auto shora, výstrahy, napětí, ruční brzda a světla (zeleně v pořádku, červeně problém).",
+    "Widgety: nové Hodiny a počasí – velký čas, teplota, stav počasí a předpověď na 5 dní.",
+    "Widgety: nový Počítač – rychlost, tachometr a palubní počítač auta s přepínačem Trip 1 / Trip 2.",
+    "Widgety: obsah se zvětšuje s velikostí widgetu na ploše.",
+    "Widgety: odstraněny Stav vozu, Napětí, Navigace (rychlost), GPS, Počasí a Palubní počítač – na plochách je nahradí nové widgety.",
+    "Lišty Dash 407 jako ve 3.0.3 (spodní lišta přes lištu klimatizace, horní lišta, jedno ovládání lišt)."
+  ],
+  "build": 1
+}
