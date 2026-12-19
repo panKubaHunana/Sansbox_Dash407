@@ -27,12 +27,7 @@ function fmtAp(k, v) {
   if (typeof v === 'boolean') return v ? 'zapnuto' : 'vypnuto';
   return String(v);
 }
-function cellLook(c) { return Number.isInteger(c.look) && c.look >= 1 && c.look <= 5 ? c.look : 0; }
-function lookLabel(c) {
-  const k = cellLook(c);
-  return c.type === 'QUICK_NAV' ? (k === 1 ? '2 × 2' : '1 × 2') : (k ? 'ABCDE'[k - 1] : 'výchozí');
-}
-function cellText(c) { return `${wt.title(c.type)} (${c.type}) – sloupec ${c.x}, řádek ${c.y}, ${c.w} × ${c.h}${c.scale && c.scale !== 1 ? ', text ' + Math.round(c.scale * 100) + ' %' : ''}${cellLook(c) ? ', vzhled ' + lookLabel(c) : ''}`; }
+function cellText(c) { return `${wt.title(c.type)} (${c.type}) – sloupec ${c.x}, řádek ${c.y}, ${c.w} × ${c.h}${c.scale && c.scale !== 1 ? ', text ' + Math.round(c.scale * 100) + ' %' : ''}`; }
 /** Strukturované změny proti stavu rádia: každá má klíč, text a možnost vrátit ji v sandboxu. */
 function computeChangeItems() {
   const out = [];
@@ -56,12 +51,10 @@ function computeChangeItems() {
       if (o.x !== c.x || o.y !== c.y) ch.push(`posun z ${o.x},${o.y} na ${c.x},${c.y}`);
       if (o.w !== c.w || o.h !== c.h) ch.push(`velikost z ${o.w} × ${o.h} na ${c.w} × ${c.h}`);
       if ((o.scale || 1) !== (c.scale || 1)) ch.push(`text z ${Math.round((o.scale || 1) * 100)} % na ${Math.round((c.scale || 1) * 100)} %`);
-      if (cellLook(o) !== cellLook(c)) ch.push(`vzhled z ${lookLabel(o)} na ${lookLabel(c)}`);
       if (ch.length) out.push({
         key: `cell:${slot}:${c.id}:edit`, text: `${tag}: ${wt.title(c.type)} – ${ch.join(', ')}`,
         revert: () => {
           const cells = Layout.page(slot).cells, back = Object.assign({}, c, { x: o.x, y: o.y, w: o.w, h: o.h, scale: o.scale || 1 });
-          if (Object.prototype.hasOwnProperty.call(o, 'look')) back.look = o.look; else delete back.look;
           if (!Layout.fits(cells, back)) return `${wt.title(c.type)} nejde vrátit – původní místo zabírá jiný widget. Nejdřív vrať ten.`;
           Layout.setCells(slot, cells.map(x => x.id === c.id ? back : x));
         }
@@ -96,7 +89,7 @@ function sendLines() {
 function changePackage() {
   const d = draft(), note = (d.note || '').trim();
   const lines = sendLines();
-  const pkg = { sandbox: APP_VERSION, build: APP_BUILD, radioVersion: S.baseline ? S.baseline.radioVersion : null, sent: new Date().toISOString(), grid: { cols: COLS, rows: S.rows, area: [SCREEN_W, areaBox().h] }, onlyListed: true, appearance: S.appearance, pages: S.pages.map(p => ({ slot: p.slot, name: p.name, enabled: p.enabled, cells: p.cells.map(c => ({ id: c.id, type: c.type, x: c.x, y: c.y, w: c.w, h: c.h, scale: c.scale || 1, look: cellLook(c) })) })) };
+  const pkg = { sandbox: APP_VERSION, radioVersion: S.baseline ? S.baseline.radioVersion : null, sent: new Date().toISOString(), grid: { cols: COLS, rows: S.rows, area: [SCREEN_W, areaBox().h] }, onlyListed: true, appearance: S.appearance, pages: S.pages.map(p => ({ slot: p.slot, name: p.name, enabled: p.enabled, cells: p.cells.map(c => ({ id: c.id, type: c.type, x: c.x, y: c.y, w: c.w, h: c.h, scale: c.scale || 1 })) })) };
   const body = `## Změny ze sandboxu Dash 407\n\n${note ? '**Poznámka:** ' + note + '\n\n' : ''}**Proveď jen tyto změny (proti rádiu ${pkg.radioVersion}):**\n${lines.length ? lines.map(c => '- ' + c).join('\n') : '- (bez změn rozložení a vzhledu – jen poznámka)'}\n\nSandbox ${APP_VERSION} · mřížka ${COLS} × ${S.rows} · ${new Date().toLocaleString('cs')}\n\n<details><summary>Celý stav sandboxu pro Clauda (JSON – řiď se seznamem výše)</summary>\n\n\`\`\`json\n${JSON.stringify(pkg)}\n\`\`\`\n</details>\n`;
   return { lines, body, title: 'Sandbox: ' + (note ? note.slice(0, 60) : lines.length + ' změn rozložení/vzhledu') };
 }
@@ -107,7 +100,7 @@ function renderSandboxBar() {
   const n = computeChanges().length;
   const modes = { snapshot: 'Snímek z rádia', demo: 'Ukázková jízda', off: 'Bez auta' };
   const pv = Prop.data ? Prop.data.version : '';
-  const key = [n, S.prefs.dataMode, S.prefs.showBars, S.prefs.bottomDock, Upd.available ? Upd.remote.version + Upd.remote.build : '', Upd.radioNewer, U.editing, pv, Prop.released, Upd.radioLatest].join('|');
+  const key = [n, S.prefs.dataMode, S.prefs.showBars, Upd.available ? Upd.remote.version + Upd.remote.build : '', Upd.radioNewer, U.editing, pv, Prop.released, Upd.radioLatest].join('|');
   if (bar.dataset.key === key) return;
   bar.dataset.key = key;
   let h = '';
@@ -116,15 +109,14 @@ function renderSandboxBar() {
     if (!Prop.released) h += `<button class="sb ok" data-sb="approve"><span class="mi">check_circle</span>Schválit a nahrát</button><button class="sb" data-sb="comment"><span class="mi">rate_review</span>Připomínky</button>`;
     h += `<button class="sb" data-sb="propinfo"><span class="mi">info</span>Co je v návrhu</button><button class="sb" data-sb="toradio"><span class="mi">arrow_back</span>Stav rádia</button>`;
   } else {
-    if (!IS_DOCK_PREVIEW && Prop.pending) h += `<button class="sb ok" data-sb="propinfo"><span class="mi">science</span>Návrh ${esc(pv)} ke schválení <span class="badge" style="background:#3DDC84;color:#06121C">!</span></button>`;
-    if (!IS_DOCK_PREVIEW) h += `<button class="sb${n ? ' hot' : ''}" data-sb="send"><span class="mi">send</span>Odeslat změny${n ? ` <span class="badge">${n}</span>` : ''}</button>` +
+    if (Prop.pending) h += `<button class="sb ok" data-sb="propinfo"><span class="mi">science</span>Návrh ${esc(pv)} ke schválení <span class="badge" style="background:#3DDC84;color:#06121C">!</span></button>`;
+    h += `<button class="sb${n ? ' hot' : ''}" data-sb="send"><span class="mi">send</span>Odeslat změny${n ? ` <span class="badge">${n}</span>` : ''}</button>` +
       `<button class="sb${Upd.available || Upd.radioNewer ? ' hot' : ''}" data-sb="update"><span class="mi">system_update</span>Aktualizace${Upd.available || Upd.radioNewer ? ' <span class="badge">!</span>' : ''}</button>`;
   }
   h += `<button class="sb" data-sb="mode"><span class="mi">directions_car</span>${modes[S.prefs.dataMode]}</button>` +
     `<button class="sb" data-sb="bars"><span class="mi">${S.prefs.showBars ? 'web_asset' : 'crop_free'}</span>Lišty ${S.prefs.showBars ? 'zapnuté' : 'skryté'}</button>`;
-  if (!IS_PROPOSAL && S.prefs.showBars) h += `<button class="sb" data-sb="bottomdock" aria-pressed="${bottomDockActive()}"><span class="mi">view_week</span>Spodní lišta: ${bottomDockActive() ? 'DASH' : 'výrobce'}</button>`;
-  if (!IS_PROPOSAL) h += `<button class="sb" data-sb="widgetpreset"><span class="mi">dashboard</span>Rozložení widgetů</button><button class="sb" data-sb="reset"><span class="mi">restart_alt</span>Stav rádia</button>`;
-  h += `<div class="sbinfo">${IS_PROPOSAL ? 'Návrh ' + esc(pv || APP_VERSION) + ' · rádio ' + esc(Upd.radioLatest || '?') : 'Sandbox ' + APP_VERSION + ' · TEST build ' + APP_BUILD + ' · rádio ' + (S.baseline ? S.baseline.radioVersion : '?') + (Upd.radioLatest ? ' (GitHub ' + Upd.radioLatest + ')' : '')}</div>`;
+  if (!IS_PROPOSAL) h += `<button class="sb" data-sb="reset"><span class="mi">restart_alt</span>Stav rádia</button>`;
+  h += `<div class="sbinfo">${IS_PROPOSAL ? 'Návrh ' + esc(pv || APP_VERSION) + ' · rádio ' + esc(Upd.radioLatest || '?') : 'Sandbox ' + APP_VERSION + ' · rádio ' + (S.baseline ? S.baseline.radioVersion : '?') + (Upd.radioLatest ? ' (GitHub ' + Upd.radioLatest + ')' : '')}</div>`;
   bar.innerHTML = h;
   layoutStage();
 }
@@ -244,17 +236,11 @@ const Upd = {
     this.checking = true;
     try {
       const r = await fetch('version.json?t=' + Date.now(), { cache: 'no-store' });
-      if (!r.ok) throw new Error('version HTTP '+r.status);
-      const v = await r.json();
-      if (!/^\d+(?:\.\d+){1,2}$/.test(v.version) || !Number.isInteger(v.build) || !Array.isArray(v.notes)) throw new Error('invalid version');
-      this.remote = v;
+      this.remote = await r.json();
       this.available = cmpVer(this.remote.version, APP_VERSION) > 0 || (cmpVer(this.remote.version, APP_VERSION) === 0 && (this.remote.build || 0) > APP_BUILD);
     } catch (e) { if (manual) toast('Aktualizaci se nepodařilo zjistit – chybí internet?'); }
     try {
-      const ctl = new AbortController();
-      const stop = setTimeout(() => ctl.abort(), 2500);
-      let j;
-      try { j = await (await fetch(`https://api.github.com/repos/${RADIO_REPO}/releases/latest`, { cache: 'no-store', signal:ctl.signal })).json(); } finally { clearTimeout(stop); }
+      const j = await (await fetch(`https://api.github.com/repos/${RADIO_REPO}/releases/latest`, { cache: 'no-store' })).json();
       if (j && j.tag_name) {
         this.radioLatest = j.tag_name.replace(/^v/, '');
         const base = S.baseline ? S.baseline.radioVersion : '0';
@@ -273,7 +259,7 @@ const Upd = {
     const n = this.remote;
     const notes = (n.notes || []).map(x => `<div style="display:flex;gap:6px"><span>•</span><span>${esc(x)}</span></div>`).join('');
     const same = n.version === APP_VERSION;
-    dialog(same ? `Aktualizace sandboxu ${esc(n.version)}` : `Nová verze ${esc(n.version)}`, `<div style="font-size:16px;color:${P.Text}">${same ? 'Je dostupné novější sestavení webového Sandboxu. Aktualizovat?' : `Máš verzi ${APP_VERSION}. Pro Sandbox je novější webová verze. Aktualizovat?`}</div><div style="margin-top:6px">Rádio se touto aktualizací nemění.</div><div style="margin-top:10px">${notes}</div>`, [['Později', 'updlater'], ['Stáhnout a nainstalovat', 'updinstall', true]]);
+    dialog(same ? `Aktualizace sandboxu ${esc(n.version)}` : `Nová verze ${esc(n.version)}`, `<div style="font-size:16px;color:${P.Text}">${same ? 'Sandbox má na GitHubu vylepšení (verze zůstává stejná jako v rádiu). Stáhnout a rovnou nainstalovat?' : `Máš verzi ${APP_VERSION}. Na GitHubu je novější – stáhnout a rovnou nainstalovat?`}</div><div style="margin-top:6px">Odpovídá rádiu ${esc(n.radioVersion)}.</div><div style="margin-top:10px">${notes}</div>`, [['Později', 'updlater'], ['Stáhnout a nainstalovat', 'updinstall', true]]);
   },
   info() {
     const base = S.baseline ? S.baseline.radioVersion : '?';
@@ -285,10 +271,11 @@ const Upd = {
   async install() {
     dialog('Instaluji verzi ' + esc(this.remote.version), 'Stahuji nové soubory… Sandbox se sám znovu spustí a ukáže novinky.', []);
     try {
+      if ('caches' in window) { const keys = await caches.keys(); await Promise.all(keys.map(k => caches.delete(k))); }
       const reg = navigator.serviceWorker && await navigator.serviceWorker.getRegistration();
       if (reg) await reg.update();
     } catch (e) { }
-    localStorage.setItem(PENDING_CHANGELOG_KEY, '1');
+    localStorage.setItem('sbx407_pending_changelog', '1');
     location.replace(location.pathname + '?v=' + encodeURIComponent(this.remote.version));
   }
 };
@@ -299,10 +286,9 @@ function majorMinor(v) { return String(v).split('.').slice(0, 2).join('.'); }
 /* ---------- Návrhy od Clauda ke schválení (složka navrh/) ---------- */
 const Prop = {
   data: null,
-  get pending() { return !!this.data && cmpVer(this.data.version, APP_VERSION) >= 0 && !this.released; },
-  get released() { return !!(this.data && Upd.radioLatest && cmpVer(Upd.radioLatest, this.data.version) >= 0); },
+  get pending() { return !!this.data && !this.released; },
+  get released() { return !!(this.data && Upd.radioLatest && cmpVer(majorMinor(Upd.radioLatest), majorMinor(this.data.version)) >= 0); },
   async load() {
-    if (IS_DOCK_PREVIEW) return null;
     try {
       const r = await fetch((IS_PROPOSAL ? 'proposal.json' : 'navrh/proposal.json') + '?t=' + Date.now(), { cache: 'no-store' });
       this.data = r.ok ? await r.json() : null;
@@ -356,7 +342,6 @@ window.sandboxAct = (a, b) => {
     const body = `## Srovnat sandbox s rádiem\n\nRádio má na GitHubu vydání **${Upd.radioLatest}**, sandbox ${APP_VERSION} kopíruje rádio ${S.baseline ? S.baseline.radioVersion : '?'}.\nProsím přenes změny z Dash 407 do sandboxu (vzhled, widgety, radio-state.json) a vydej novou verzi sandboxu.`;
     window.open(`https://github.com/${SANDBOX_REPO}/issues/new?title=${encodeURIComponent('Srovnat sandbox s rádiem ' + Upd.radioLatest)}&body=${encodeURIComponent(body)}`, '_blank');
   }
-  if (a === 'widgetpresetapply') { applyWidgetReference(false); U.slot='CENTER'; U.editing=false; U.selected=null; U.undo=[]; closeDialog(); wrapReset(); render(); toast('Rozložení podle snímků je nastavené.'); return; }
   if (a === 'propview') { location.href = 'navrh/'; return; }
   if (a === 'basenew') { applyBaseline(S.pendingBaseline, true); S.baseline = S.pendingBaseline; closeDialog(); toast('Sandbox teď odpovídá rádiu ' + S.baseline.radioVersion); }
   if (a === 'basekeep') { S.baseAt = S.pendingBaseline.capturedAt; save(); closeDialog(); }
@@ -369,11 +354,19 @@ function onSandboxButton(id) {
   else if (id === 'toradio') location.href = '../';
   else if (id === 'send') openSend();
   else if (id === 'update') Upd.check(true);
-  else if (id === 'widgetpreset') dialog('Použít rozložení ze snímků?', 'Změní se pouze rozložení ploch Domů a Diagnostika. Ostatní plochy, jízdy a nastavení zůstanou.', [['Ponechat moje', 'dlgclose'], ['Použít rozložení', 'widgetpresetapply', true]]);
   else if (id === 'mode') { const order = ['snapshot', 'demo', 'off']; S.prefs.dataMode = order[(order.indexOf(S.prefs.dataMode) + 1) % 3]; demoT = 0; save(); carTick(); render(); toast({ snapshot: 'Data: snímek z rádia 15. 11.', demo: 'Data: ukázková jízda', off: 'Data: bez auta' }[S.prefs.dataMode]); }
-  else if (id === 'bottomdock') { S.prefs.bottomDock = !bottomDockActive(); U.float = null; U.selected = null; save(); render(); }
   else if (id === 'bars') { S.prefs.showBars = !S.prefs.showBars; save(); render(); }
   else if (id === 'reset') dialog('Vrátit stav rádia?', 'Rozložení všech ploch a vzhled se vrátí přesně podle rádia. Neodeslané změny se ztratí.', [['Zrušit', 'dlgclose'], ['Vrátit', 'fullreset', true]]);
+}
+
+/** Počet řádků mřížky podle tvaru plochy (PageGrid v rádiu, s prodlevou 1,5 s). */
+function checkRows() {
+  const ab = areaBox(), g = LOOK.gap / 2;
+  const w = SCREEN_W - 2 * g, h = ab.pageH - 2 * g;
+  // 2.12: v režimu úprav se mřížka nepřepočítává (jako v rádiu).
+  if (U.editing || U.slot === 'MENU' || h < SCREEN_H * 0.5) return;
+  const rows = clamp(Math.round(COLS * h / w), 12, 48);
+  if (rows !== S.rows) { Layout.setRows(rows); render(); }
 }
 
 /* ---------- Úvodní obrazovka ---------- */
@@ -406,8 +399,6 @@ async function init() {
     else if (S.baseAt && S.baseAt !== baseline.capturedAt) { if (IS_PROPOSAL) applyBaseline(baseline, true); else S.pendingBaseline = baseline; }
   }
   if (!S.pages.length && baseline) applyBaseline(baseline, false);
-  migrateWidgetLayout();
-  applyHomeAfterUpdate();
   computeLook();
   setupInput();
   document.getElementById('sbx').addEventListener('click', e => { const b = e.target.closest('[data-sb]'); if (b) onSandboxButton(b.dataset.sb); });
@@ -423,8 +414,8 @@ async function init() {
   refreshWeather(true);
   if (S.pendingBaseline) {
     dialog('Rádio se změnilo', `Claude nahrál nový stav rádia (${esc(S.pendingBaseline.radioVersion)}, ${esc(new Date(S.pendingBaseline.capturedAt).toLocaleString('cs'))}). Převzít jeho rozložení a vzhled? Tvoje neodeslané změny v sandboxu se přepíšou.`, [['Ponechat moje', 'basekeep'], ['Převzít stav rádia', 'basenew', true]]);
-  } else if (localStorage.getItem(PENDING_CHANGELOG_KEY)) {
-    localStorage.removeItem(PENDING_CHANGELOG_KEY);
+  } else if (localStorage.getItem('sbx407_pending_changelog')) {
+    localStorage.removeItem('sbx407_pending_changelog');
     try {
       const v = await (await fetch('version.json?t=' + Date.now(), { cache: 'no-store' })).json();
       dialog('Co je nového ve verzi ' + esc(v.version), (v.notes || []).map(x => '• ' + esc(x)).join('<br>'), [['Rozumím', 'dlgclose', true]]);

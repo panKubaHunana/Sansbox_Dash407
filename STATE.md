@@ -59,3 +59,10 @@
 ## 17. 12. 2026 – nové závazné pravidlo testování
 
 - Uživatel schválil povinné nativní snímkové testy Paparazzi pro každou změnu widgetů a rozmístění; podmínky jsou v MEMORY.md a AGENTS.md. Změna pouze dokumentace, APK, zdrojový kód, verze a Cloudflare beze změny. Fyzický BT/HW test nadále čeká.
+
+## 19. 12. 2026 – Sandbox vrácen na 3.0 (na Kubovo přání)
+
+- Kořen Sandboxu = webová aplikace ze sandbox commitu `3e43b90` („Sandbox 3.0 – schválený návrh je v rádiu“), odpovídá vydání Dash 407 v3.0 (tag `v3.0`, `697a67f`). Proti originálu jen dvě technické úpravy: `sw.js` (nová mezipaměť `sbx407-3.0-obnova-b1`, stahování mimo HTTP cache) a `js/core.js` (vlastní klíč úložiště `sbx407_v30_obnova`, aby 3.0 nepadala na uloženém stavu 5.x).
+- Předchozí stav (kořen 5.0 build 16 + `navrh/` 5.2) je celý ve větvi `zaloha-sandbox-5.0` (`fcf7d6e`). Složky `navrh/` (5.2), `meridian/`, `designy/`, `test-spodni-lista/` a dokumentace zůstaly beze změny.
+- Rádio ani repozitář Dashboard_Peugeot_407 se neměnily. Pozor: `promote.yml` přesune `navrh/` 5.2 do kořene, jakmile v rádiu vyjde tag v5.2 nebo vyšší.
+- Návrat na 5.0: `git checkout zaloha-sandbox-5.0 -- .` v kořeni main, commit a push (nebo obnovit main na `fcf7d6e`).
