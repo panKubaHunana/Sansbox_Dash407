@@ -152,6 +152,7 @@ const WT = {
   /* Nové widgety 3.0.4 (podle Kubových obrázků 19. 12. 2026). */
   PEUGEOT_407SW: ['Peugeot 407SW', 'Auto shora, výstrahy, napětí, ruční brzda a světla – zeleně v pořádku, červeně problém', 'VEHICLE', 2, 5, 2, 3],
   CLOCK_WEATHER: ['Hodiny a počasí', 'Velký čas a datum, teplota, stav počasí a předpověď na 5 dní', 'INFO', 4, 3, 2, 2],
+  PHONE_DIAL_METAL: ['Rychlá volba kov', 'Stejné kontakty jako Rychlá volba na lesklých kovových tlačítkách, prázdné místo „Nezadáno“', 'PHONE', 1, 7, 1, 1],
   COMPUTER: ['Počítač', 'Rychlost, tachometr a palubní počítač auta: Trip 1 / Trip 2, dojezd, průměrná spotřeba a rychlost', 'VEHICLE', 2, 4, 2, 3]
 };
 /* Odstraněné widgety (Kuba schválil 19. 12. 2026) a čím se na plochách nahradí. */

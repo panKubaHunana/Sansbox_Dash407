@@ -296,19 +296,31 @@ const W_RENDER = {
     });
   },
   /* ---------- Telefon ---------- */
-  PHONE_DIAL(c, W, H) {
-    return card(W, H, { pad: 6 }, (cw, ch) => {
+  PHONE_DIAL(c, W, H) { return quickDial(W, H, false); },
+  // 3.0.4: Rychlá volba kov – kovová tlačítka podle Kubovy předlohy (zadaný kontakt = zelené sklo, nezadaný = broušený kov).
+  PHONE_DIAL_METAL(c, W, H) { return quickDial(W, H, true); }
+};
+/** Rychlá volba (zelená kolečka) a Rychlá volba kov – stejné rozložení a funkce. */
+function quickDial(W, H, metal) {
+    return card(W, H, metal ? { pad: 6, bg: metalBg() } : { pad: 6 }, (cw, ch) => {
       const gap = 6, label = 40;
       const vertical = ch > cw * 1.8, horizontal = !vertical && cw > ch * 1.8;
-      const ic = Math.max(24, vertical ? Math.min(cw * 0.72, (ch - gap * 5) / 6 - label - 4, 84) : horizontal ? Math.min((cw - gap * 5) / 6 * 0.85, ch - label - 4, 84) : Math.min((cw - gap * 2) / 3 * 0.8, (ch - gap) / 2 - label - 4, 84));
+      const ic = Math.max(24, vertical ? Math.min(cw * (metal ? 0.86 : 0.72), (ch - gap * 5) / 6 - label - 4, 84) : horizontal ? Math.min((cw - gap * 5) / 6 * 0.85, ch - label - 4, 84) : Math.min((cw - gap * 2) / 3 * 0.8, (ch - gap) / 2 - label - 4, 84));
       const nameW = vertical ? cw : horizontal ? (cw - gap * 5) / 6 : (cw - gap * 2) / 3;
-      const name = (t, col) => `<div style="height:${label}px;width:${nameW}px;display:flex;align-items:flex-end;justify-content:center"><div style="color:${col};font-size:${sp(16)};line-height:${sp(19)};text-align:center;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:break-word">${esc(t)}</div></div>`;
+      const name = (t, col, wgt) => `<div style="height:${label}px;width:${nameW}px;display:flex;align-items:flex-end;justify-content:center"><div style="color:${col};font-weight:${wgt || 400};font-size:${sp(16)};line-height:${sp(19)};text-align:center;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:break-word">${esc(t)}</div></div>`;
       const item = i => {
         let h = `<div class="col" style="align-items:center;gap:4px">`;
         if (i < 5) {
           const k = S.quickDial[i];
-          h += name(k ? k.name : 'Přidat', k ? P.Text : P.Muted);
-          h += `<div class="rbtn clickable" data-act="dial:${i}" data-long="dialedit:${i}" style="width:${ic}px;height:${ic}px;background:${k ? '#10E01A' : tA(0.08)}">${k ? `<span style="color:#fff;font-size:${ic * 0.38 * FS}px;font-weight:700">${esc(initials(k.name))}</span>` : icon('add', ic * 0.45, P.Muted)}</div>`;
+          if (metal) {
+            h += name(k ? k.name : 'Nezadáno', k ? '#F2F5F9' : '#8E959E', 700);
+            h += metalDial(ic, k ? 'green' : 'metal', 'call', `data-act="dial:${i}" data-long="dialedit:${i}"`);
+          } else {
+            h += name(k ? k.name : 'Přidat', k ? P.Text : P.Muted);
+            h += `<div class="rbtn clickable" data-act="dial:${i}" data-long="dialedit:${i}" style="width:${ic}px;height:${ic}px;background:${k ? '#10E01A' : tA(0.08)}">${k ? `<span style="color:#fff;font-size:${ic * 0.38 * FS}px;font-weight:700">${esc(initials(k.name))}</span>` : icon('add', ic * 0.45, P.Muted)}</div>`;
+          }
+        } else if (metal) {
+          h += name('Kontakty', '#F2F5F9', 700) + metalDial(ic, 'metal', 'contacts', 'data-act="contacts"');
         } else {
           h += name('Kontakty', P.Text) + `<div class="rbtn clickable" data-act="contacts" style="width:${ic}px;height:${ic}px;background:#F1F3F6">${icon('contacts', ic * 0.5, '#1E88E5')}</div>`;
         }
@@ -320,8 +332,7 @@ const W_RENDER = {
       else h = `<div class="col" style="gap:${gap}px;align-items:center"><div class="row" style="gap:${gap}px">${[0, 1, 2].map(item).join('')}</div><div class="row" style="gap:${gap}px">${[3, 4, 5].map(item).join('')}</div></div>`;
       return `<div class="fill" style="display:flex;align-items:center;justify-content:center">${h}</div>`;
     });
-  }
-};
+}
 
 /* ---------- Pomocné funkce nových widgetů 3.0.4 ---------- */
 /** Tmavý broušený kov jako na Kubových předlohách (vodorovné tahy). */
@@ -375,6 +386,18 @@ function wTintSoft(code, day) {
   if ([95, 96, 99].includes(code)) return '#FFB300';
   if ([71, 73, 75, 77, 85, 86].includes(code)) return '#E3ECF5';
   return '#5DA8F0';
+}
+
+/** Kovové tlačítko rychlé volby (stejně jako MetalDialButton v WidgetsPhone.kt). kind: 'green' = zadaný kontakt, 'metal' = prázdné. */
+function metalDial(sz, kind, ic, attrs) {
+  const r = sz * 0.22, inset = sz * 0.085, ri = sz * 0.16;
+  const frame = 'linear-gradient(135deg,#FAFAFA 0%,#A3A3A3 30%,#EDEDED 52%,#6E6E6E 78%,#D8D8D8 100%)';
+  const inner = kind === 'green'
+    ? 'radial-gradient(ellipse 90% 55% at 50% 0%,rgba(255,255,255,.55),rgba(255,255,255,0) 70%),linear-gradient(#5BEF63 0%,#17BE22 45%,#08861A 100%)'
+    : 'conic-gradient(from 0deg,#EFEFEF,#9C9C9C 12%,#F4F4F4 25%,#8F8F8F 37%,#EDEDED 50%,#9A9A9A 62%,#F2F2F2 75%,#8C8C8C 87%,#EFEFEF)';
+  const col = kind === 'green' ? '#FFFFFF' : ic === 'contacts' ? '#1E6FD9' : '#14C21F';
+  return `<div class="clickable" ${attrs} style="position:relative;width:${sz}px;height:${sz}px;border-radius:${r}px;background:${frame};box-shadow:0 3px 8px rgba(0,0,0,.55)">` +
+    `<div style="position:absolute;inset:${inset}px;border-radius:${ri}px;background:${inner};box-shadow:inset 0 1px 2px rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center">${icon(ic, sz * 0.5, col, kind === 'green' ? 'filter:drop-shadow(0 1px 1px rgba(0,0,0,.35))' : '')}</div></div>`;
 }
 
 /** Iniciály: „Honza Novák“ → „HN“. Emoji (např. ❤️) zůstane jako znak. */
