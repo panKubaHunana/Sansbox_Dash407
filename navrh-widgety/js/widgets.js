@@ -328,12 +328,13 @@ function quickDial(W, H, metal) {
       const item = i => {
         let h = `<div class="col" style="align-items:center;gap:4px">`;
         if (i < 5) {
-          const k = S.quickDial[i];
+          // 3.0.4: nezadaný kontakt (bez čísla) = šedá ikona bez jména; jméno až po zadání (jako rádio).
+          const k0 = S.quickDial[i], k = k0 && k0.number ? k0 : null;
           if (metal) {
-            h += name(k ? k.name : 'Nezadáno', k ? '#F2F5F9' : '#8E959E', 700);
+            h += name(k ? k.name : '', '#F2F5F9', 700);
             h += metalDial(ic, k ? 'green' : 'metal', 'call', `data-act="dial:${i}" data-long="dialedit:${i}"`);
           } else {
-            h += name(k ? k.name : 'Přidat', k ? P.Text : P.Muted);
+            h += name(k ? k.name : '', P.Text);
             h += `<div class="rbtn clickable" data-act="dial:${i}" data-long="dialedit:${i}" style="width:${ic}px;height:${ic}px;background:${k ? '#10E01A' : tA(0.08)}">${k ? `<span style="color:#fff;font-size:${ic * 0.38 * FS}px;font-weight:700">${esc(initials(k.name))}</span>` : icon('add', ic * 0.45, P.Muted)}</div>`;
           }
         } else if (metal) {
@@ -412,7 +413,7 @@ function metalDial(sz, kind, ic, attrs) {
   const inner = kind === 'green'
     ? 'radial-gradient(ellipse 90% 55% at 50% 0%,rgba(255,255,255,.55),rgba(255,255,255,0) 70%),linear-gradient(#5BEF63 0%,#17BE22 45%,#08861A 100%)'
     : 'conic-gradient(from 0deg,#EFEFEF,#9C9C9C 12%,#F4F4F4 25%,#8F8F8F 37%,#EDEDED 50%,#9A9A9A 62%,#F2F2F2 75%,#8C8C8C 87%,#EFEFEF)';
-  const col = kind === 'green' ? '#FFFFFF' : ic === 'contacts' ? '#1E6FD9' : '#14C21F';
+  const col = kind === 'green' ? '#FFFFFF' : ic === 'contacts' ? '#1E6FD9' : '#5F656D';
   return `<div class="clickable" ${attrs} style="position:relative;width:${sz}px;height:${sz}px;border-radius:${r}px;background:${frame};box-shadow:0 3px 8px rgba(0,0,0,.55)">` +
     `<div style="position:absolute;inset:${inset}px;border-radius:${ri}px;background:${inner};box-shadow:inset 0 1px 2px rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center">${icon(ic, sz * 0.5, col, kind === 'green' ? 'filter:drop-shadow(0 1px 1px rgba(0,0,0,.35))' : '')}</div></div>`;
 }

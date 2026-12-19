@@ -333,7 +333,7 @@ function act(name, el) {
     case 'map': toast('Mapa sleduje auto – v rádiu klepnutí otevře Kam jedeme?'); return;
     case 'dial': {
       const k = S.quickDial[+b];
-      if (!k) { act('dialedit:' + b); return; }
+      if (!k || !k.number) { act('dialedit:' + b); return; }
       if (k.number) location.href = 'tel:' + k.number.replace(/\s/g, '');
       else toast(`${k.name}: číslo doplň podržením kolečka`);
       return;
