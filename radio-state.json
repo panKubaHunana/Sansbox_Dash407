@@ -1,7 +1,7 @@
 {
- "radioVersion": "6.0",
- "capturedAt": "2026-12-19T19:15:00+01:00",
- "source": "Výchozí rozložení a vzhled Sandboxu 6.0 podle Kubova Sandboxu z 19. 12. 2026 19:10 (Odeslat změny).",
+ "radioVersion": "6.0.1",
+ "capturedAt": "2026-12-19T20:15:00+01:00",
+ "source": "Rozložení a vzhled Dash 407 6.0.1 = Kubův Sandbox z 19. 12. 2026 19:58.",
  "screen": {
   "width": 768,
   "height": 1024,
@@ -59,39 +59,48 @@
    "enabled": true,
    "cells": [
     {
-     "id": "c3",
-     "type": "PEUGEOT_407SW",
-     "x": 13,
-     "y": 10,
-     "w": 11,
-     "h": 8,
-     "scale": 1
-    },
-    {
-     "id": "wmxuf2idv3",
-     "type": "COMPUTER",
-     "x": 7,
-     "y": 0,
-     "w": 12,
-     "h": 10,
-     "scale": 1
-    },
-    {
-     "id": "wmxufgnxu0",
-     "type": "CLOCK_WEATHER",
-     "x": 1,
-     "y": 12,
-     "w": 12,
-     "h": 5,
-     "scale": 1
-    },
-    {
      "id": "wmxuh9oil0",
      "type": "PHONE_DIAL_METAL",
      "x": 0,
      "y": 0,
      "w": 3,
      "h": 21,
+     "scale": 1
+    },
+    {
+     "id": "wmxuruo821",
+     "type": "MEDIA",
+     "x": 11,
+     "y": 13,
+     "w": 13,
+     "h": 8,
+     "scale": 1
+    },
+    {
+     "id": "wmxurutex2",
+     "type": "PEUGEOT_407SW",
+     "x": 0,
+     "y": 13,
+     "w": 11,
+     "h": 8,
+     "scale": 1
+    },
+    {
+     "id": "wmxuryn3w0",
+     "type": "CLOCK",
+     "x": 3,
+     "y": 0,
+     "w": 7,
+     "h": 4,
+     "scale": 1
+    },
+    {
+     "id": "wmxurzcoo1",
+     "type": "COMPUTER",
+     "x": 5,
+     "y": 3,
+     "w": 13,
+     "h": 10,
      "scale": 1
     }
    ]
