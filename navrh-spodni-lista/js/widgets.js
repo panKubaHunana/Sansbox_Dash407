@@ -37,11 +37,6 @@ function roadZone() {
   if (o && o !== 'auto') return o;
   return SpeedLimit.zone || 'rural';
 }
-function voltageStatus(volts) {
-  if (!Number.isFinite(volts)) return 'unknown';
-  return volts < 11.8 ? 'bad' : volts < 12.2 ? 'warn' : 'ok';
-}
-
 function speedColor(v, fallback) {
   if (v == null) return fallback || P.Text;
   const z = SPEED_ZONES[roadZone()];
@@ -136,12 +131,12 @@ const W_RENDER = {
       ['V pohybu', pad2(Math.floor(movingMin / 60)) + ':' + pad2(movingMin % 60)],
       ['Průměr km/h', String(Math.round(Trip.avg(t)))],
       ['Maximum km/h', String(Math.round(t.topKmh))],
-      ['Začátek', t.active || t.distanceM > 0 || t.drives > 0 ? hm(t.startedAt) : DASH],
+      ['Začátek', hm(t.startedAt)],
       ['Počet jízd', String(t.drives)],
       ['Průměr l/100km', avgL != null ? decimal(avgL) : DASH]
     ];
-    return card(W, H, { pad: 6, act: 'panel:LOGBOOK', long: 'trip:confirm' }, (cw, ch) => {
-      const fs = Math.max(4, Math.min(ch / rows.length * 0.68, cw / 12, 25));
+    return card(W, H, { pad: 14, act: 'panel:LOGBOOK', long: 'trip:confirm' }, (cw, ch) => {
+      const fs = clamp(Math.min(ch / rows.length * 0.5, cw / 14, 22), 12, 99);
       return `<div class="col" style="width:${cw}px;height:${ch}px;justify-content:space-evenly">` + rows.map(([l, v]) =>
         `<div class="row"><div class="nowrap" style="flex:1;color:${P.Label};font-size:${sp(fs)}">${l}</div><div class="nowrap" style="color:${P.Text};font-size:${sp(fs)}">${v}</div></div>`).join('') + `</div>`;
     });
@@ -207,22 +202,6 @@ const W_RENDER = {
       return h;
     });
   },
-  /* 3.3: plocha Navigace podle Meridianu – vypínač a okno s aplikací Mapy.com (v rádiu plovoucí okno freeform) */
-  MAPY_WINDOW(c, W, H, pv) {
-    const on = !!S.mapyWin, small = H < 420, btn = small ? 40 : 46;
-    const ring = on ? '#3DDC84' : '#FF4B4B', frame = on ? 'rgba(61,155,255,.75)' : P.Line;
-    const pad = 6, top = btn + 12, strip = on ? (small ? 56 : 70) : 0, winH = H - top - strip - 6;
-    return `<div class="card" style="left:0;top:0;width:${W}px;height:${H}px;border-radius:${LOOK.corner}px;background:${LOOK.card}">`
-      + `<div style="position:absolute;left:${pad + 8}px;top:6px;color:${P.Text};font-size:${small ? 16 : 20}px;font-weight:500;letter-spacing:2px">NAVIGACE</div>`
-      + `<div style="position:absolute;left:${pad + 8}px;top:${small ? 28 : 31}px;color:${P.Muted};font-size:${small ? 11 : 13}px">Mapy.com · ${on ? 'zapnuto' : 'vypnuto'}</div>`
-      + `<div ${pv ? '' : 'data-act="mapywin:show"'} style="position:absolute;left:${pad}px;right:${pad}px;top:${top}px;height:${winH}px;border-radius:22px;background:rgba(8,12,18,.92);box-shadow:inset 0 0 0 ${on ? 2 : 1}px ${frame}${on ? ',0 0 34px rgba(61,155,255,.22)' : ''};display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;overflow:hidden">`
-      + (on ? `<div style="position:absolute;inset:8px;border-radius:24px;overflow:hidden">${MapRender.html(W - 2 * pad - 16, winH - 16, 16)}</div><div style="position:absolute;left:16px;top:14px;padding:8px 14px;border-radius:14px;background:rgba(10,14,20,.7);color:#E9EEF2;font-size:14px;font-weight:600">● Mapy.com</div><div style="position:absolute;left:16px;right:16px;bottom:34px;color:#9AA5B2;font-size:12.5px;text-shadow:0 1px 6px #000">V sandboxu jen náhled. V rádiu tu běží plnohodnotná aplikace Mapy.com v plovoucím okně.</div>`
-        : `${icon('place', small ? 56 : 120, 'rgba(169,210,255,.35)')}<div style="color:${P.Text};font-size:${small ? 17 : 26}px;font-weight:500">Navigace je vypnutá</div><div style="color:${P.Muted};font-size:${small ? 12 : 15}px">Zapni ji tlačítkem vpravo nahoře</div>`)
-      + `</div>`
-      + (on ? navTripStrip(pad, top + winH + 10, W - 2 * pad, strip - 10, small) : '')
-      + `<div ${pv ? '' : 'data-act="mapywin:toggle"'} class="clickable" style="position:absolute;right:${pad + 8}px;top:${(top - 6 - btn) / 2 + 3}px;width:${btn}px;height:${btn}px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 40%,${ring}2E,${ring}08);box-shadow:inset 0 0 0 2px ${ring},0 0 24px ${ring}73">${icon('power_settings_new', Math.round(btn * .5), ring)}</div>`
-      + `</div>`;
-  },
   MAP(c, W, H, pv) {
     return `<div class="card" data-act="map" style="left:0;top:0;width:${W}px;height:${H}px;border-radius:${LOOK.corner}px;background:${LOOK.darkMap ? '#1B2430' : '#E8E4DA'}">${MapRender.html(W, H, 16)}</div>`;
   },
@@ -236,7 +215,7 @@ const W_RENDER = {
     const lights = CAR.headlights === true ? ['Zapnuto', good] : CAR.headlights === false ? ['Vypnuto', P.Text] : [DASH, P.Muted];
     const brake = CAR.handbrake === true ? ['Zataženo', bad] : CAR.handbrake === false ? ['Uvolněno', good] : [DASH, P.Muted];
     const v = CAR.volts;
-    const volts = [v == null ? DASH + ' V' : decimal(v) + ' V', { unknown: P.Muted, bad, warn: P.Amber, ok: good }[voltageStatus(v)]];
+    const volts = v == null ? [DASH + ' V', P.Muted] : v < 11.8 ? [decimal(v) + ' V', bad] : v < 12.2 ? [decimal(v) + ' V', P.Amber] : [decimal(v) + ' V', good];
     const rows = [['VÝSTRAHY VOZU', warn], ['SVĚTLA', lights], ['RUČNÍ BRZDA', brake], ['NAPĚTÍ', volts]];
     return card(W, H, { pad: 14, act: 'panel:CAR' }, (cw, ch) => {
       const inner = cw - 12, picW = inner * 0.85 / 2, txtW = inner * 1.15 / 2;
@@ -297,10 +276,12 @@ const W_RENDER = {
   MEDIA(c, W, H) {
     const m = mediaState();
     // Tlačítka se musí vejít vedle sebe: velké + 2 × malé (0,86) + 2 mezery 8 px v šířce bez okrajů (2 × 22 px).
-    const inner = Math.max(1,W - 32);
-    const big = clamp(Math.min((H - 24) * 0.36, 76, (inner - 16) / 2.72), 1, 76), small = big * 0.86;
+    const inner = W - 44;
+    const big = clamp(Math.min((H - 24) * 0.36, 76, (inner - 16) / 2.72), 32, 76), small = big * 0.86;
     const titleSp = clamp(Math.min((H - 24) * 0.13, 32), 16, 32);
-    return `<div class="card clickable" data-act="media:open" style="left:0;top:0;width:${W}px;height:${H}px;border-radius:${LOOK.corner}px">` +
+    const bg = `linear-gradient(135deg,#3D8FC4,#7466A6,#B8735E,#1A1414)`;
+    return `<div class="card clickable" data-act="media:open" style="left:0;top:0;width:${W}px;height:${H}px;border-radius:${LOOK.corner}px;background:${bg}">` +
+      `<div class="fill" style="background:linear-gradient(rgba(0,0,0,.1), rgba(0,0,0,.45))"></div>` +
       `<div class="col" style="position:absolute;inset:0;padding:12px 22px;align-items:center">` +
       `<div style="flex:1.1"></div><div class="row" style="max-width:100%;text-shadow:0 2px 6px rgba(0,0,0,.8)">${icon('music_note', titleSp * 1.1, '#fff')}<div class="nowrap" style="color:#fff;font-size:${sp(titleSp)};font-weight:500">${esc(m.title)}</div></div>` +
       (m.artist ? `<div class="nowrap" style="max-width:100%;text-shadow:0 2px 6px rgba(0,0,0,.8);color:rgba(255,255,255,.85);font-size:${sp(titleSp * 0.65)}">${esc(m.artist)}</div>` : '') +
@@ -412,8 +393,7 @@ function enableMotion() {
 /* ---------- Časomíra z GPS ---------- */
 const Perf = { phase: 'WAITING', t50: null, t100: null, t400: null, start: 0, dist: 0, stillSince: 0,
   tick() {
-    if (GPS.speed == null) { if (this.phase !== 'DONE') this.reset(); return; }
-    const s = GPS.speed, now = Date.now();
+    const s = GPS.speed || 0, now = Date.now();
     if (this.phase === 'WAITING') { if (s === 0) { if (!this.stillSince) this.stillSince = now; if (now - this.stillSince > 2000) this.phase = 'READY'; } else this.stillSince = 0; }
     else if (this.phase === 'READY') { if (s > 2) { this.phase = 'RUNNING'; this.start = now - 1000; this.dist = 0; } }
     else if (this.phase === 'RUNNING') {
@@ -558,17 +538,3 @@ const Service = {
     return { label: best.label, level, color, line };
   }
 };
-
-// 4.1: pruh pod oknem Mapy.com – zbývá, celá trasa, odpočet a čas příjezdu (jako NavTripStrip v rádiu)
-function navTripStrip(x, y, w, h, small) {
-  let rem = null, tot = null, sec = null;
-  const r = Route.current, f = GPS.fix;
-  if (r) { tot = r.lengthM; rem = f ? Math.min(tot, haversine(f.lat, f.lon, r.lat, r.lon) * 1.3) : tot; sec = rem / (60 / 3.6); }
-  else if (S.prefs.dataMode === 'demo') { tot = 35200; rem = 12400; sec = 14 * 60; }
-  const km = m => m == null ? '–' : m < 1000 ? Math.round(m / 10) * 10 + ' m' : m < 100000 ? decimal(m / 1000) + ' km' : Math.round(m / 1000) + ' km';
-  const du = s => s == null ? '–' : s < 3600 ? Math.ceil(s / 60) + ' min' : Math.floor(s / 3600) + ' h ' + Math.floor(s % 3600 / 60) + ' min';
-  const arr = sec == null ? '–' : (d => d.getHours() + ':' + String(d.getMinutes()).padStart(2, '0'))(new Date(Date.now() + sec * 1000));
-  const cell = (l, v, c) => `<div style="flex:1;text-align:center;min-width:0"><div style="color:${P.Muted};font-size:12px;letter-spacing:1.2px">${l}</div><div style="color:${c || P.Text};font-size:${small ? 18 : 24}px;font-weight:600;white-space:nowrap">${v}</div></div>`;
-  return `<div style="position:absolute;left:${x}px;top:${y}px;width:${w}px;height:${h}px;border-radius:20px;background:${tA(.06)};display:flex;align-items:center;padding:0 12px;box-sizing:border-box">`
-    + cell('ZBÝVÁ', km(rem), '#3D9BFF') + cell('TRASA', km(tot)) + cell('ZA', du(sec)) + cell('PŘÍJEZD', arr, '#3DDC84') + `</div>`;
-}

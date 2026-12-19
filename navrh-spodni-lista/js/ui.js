@@ -12,6 +12,7 @@ function areaBox() {
   const eb = U.editing && U.slot !== 'MENU' ? EDITBAR_H : 0;
   return { top: t, h, pageH: h - eb };
 }
+let lastPageH = null, rowsTimer = null;
 
 function buildSkeleton() {
   $radio().innerHTML = `<div id="topbar"></div><div id="area"><div class="bg"></div><div class="pagewrap"></div><div id="hint" class="hint" style="opacity:0"></div><div id="editbarHost"></div><div id="panelHost"></div></div><div id="bottombar"></div><div id="dialogHost"></div>`;
@@ -29,10 +30,7 @@ function renderBars() {
     `<div class="r"><span class="mi">bluetooth</span><span style="font-size:13px;line-height:12px;text-align:center">4G<br>⇅</span><span class="mi">signal_cellular_alt</span><span class="mi">battery_full</span><span class="mi">sd_storage</span></div></div>` +
     `<div class="apps">` + [['filter_vintage', '#F4511E'], ['navigation', '#1E7BE0'], ['school', '#F57C00'], ['music_note', '#E53935'], ['headset', '#3F51B5'], ['radio', '#1976D2'], ['power_settings_new', '#43A047'], ['filter_none', '#1E88E5']]
       .map(([ic, col], i) => `<div class="app" data-act="unitapp:${i}"><span class="mi" style="color:${col}">${ic}</span></div>`).join('') + `</div>`;
-  if (!bottomShown()) return;
-  if (!bb.dataset.ok || bb.classList.contains('dash-bottom')) {
-    bb.classList.remove('dash-bottom');
-    bb.style.background = '';
+  if (!bb.dataset.ok) {
     bb.dataset.ok = 1;
     bb.innerHTML = `<div class="side" style="left:0" ><span class="mi" data-act="home">home</span><span class="mi" data-act="back">undo</span></div>` +
       `<div class="temp" style="left:110px"><div class="tri up"></div><div class="tbox">24.0°C</div><div class="tri down"></div></div>` +
@@ -80,6 +78,10 @@ function render() {
   area.style.top = ab.top + 'px'; area.style.height = ab.h + 'px';
   area.querySelector('.bg').style.background = backgroundCss(LOOK.background, LOOK.light);
   area.style.color = P.Text;
+  if (ab.pageH !== lastPageH) {
+    // PageGrid v rádiu: po 1,5 s ustálené velikosti se počet řádků dopočítá podle tvaru plochy.
+    lastPageH = ab.pageH; clearTimeout(rowsTimer); rowsTimer = setTimeout(checkRows, 1500);
+  }
   area.querySelector('.pagewrap').style.height = ab.pageH + 'px';
   area.querySelector('.pagewrap').style.bottom = 'auto';
   if (!drag && !anim) {
@@ -107,23 +109,22 @@ function pageHtml(slot, ab) {
     for (let j = 0; j <= S.rows; j++) lines += `<line x1="0" y1="${j * ch}" x2="${W}" y2="${j * ch}" stroke="rgba(255,255,255,${j % 3 === 0 ? .13 : .05})" stroke-width="1"/>`;
     h += `<svg class="fill" width="${W}" height="${H}" data-act="deselect">${lines}</svg>`;
   }
-  const visible = page.cells.filter(c => visibleGridCell(c, page.cells));
-  if (!visible.length) {
+  if (!page.cells.length) {
     h += `<div class="col" style="position:absolute;inset:0;align-items:center;justify-content:center;padding:24px;pointer-events:none"><div style="color:${P.Text};font-size:${20 * LOOK.textScale}px;font-weight:500">Plocha „${esc(page.name)}“ je prázdná</div><div style="color:${P.Muted};font-size:${15 * LOOK.textScale}px">${U.editing ? 'Klepni na + a přidej widget' : 'V Menu klepni na Rozložení a přidej widgety'}</div></div>`;
   }
-  for (const c of visible) h += cellHtml(c, cw, ch);
+  for (const c of page.cells) h += cellHtml(c, cw, ch);
   return h + `</div>`;
 }
 
 function cellHtml(c, cw, ch) {
   if (!WT[c.type]) return '';
   const g = LOOK.gap / 2;
-  const W = Math.max(1,c.w * cw - 2 * g), H = Math.max(1,c.h * ch - 2 * g);
+  const W = c.w * cw - 2 * g, H = c.h * ch - 2 * g;
   FS = LOOK.textScale * (c.scale || 1);
   let inner = '';
   try { inner = W_RENDER[c.type](c, W, H, U.editing); } catch (e) { inner = `<div style="color:red;font-size:12px">${esc(e.message)}</div>`; console.error(e); }
   const sel = U.editing && U.selected === c.id;
-  let h = `<div class="cell" data-widget="${c.type}" data-cell="${c.id}" style="left:${c.x * cw}px;top:${c.y * ch}px;width:${c.w * cw}px;height:${c.h * ch}px;padding:${g}px;z-index:${sel ? 1 : 0}"><div style="position:relative;width:${W}px;height:${H}px">${inner}`;
+  let h = `<div class="cell" data-cell="${c.id}" style="left:${c.x * cw}px;top:${c.y * ch}px;width:${c.w * cw}px;height:${c.h * ch}px;padding:${g}px;z-index:${sel ? 1 : 0}"><div style="position:relative;width:${W}px;height:${H}px">${inner}`;
   if (U.editing) {
     h += `<div class="editov" data-edit="${c.id}" style="border-radius:${LOOK.corner}px;background:rgba(0,0,0,${sel ? .05 : .22});box-shadow:inset 0 0 0 ${sel ? 3 : 1}px ${sel ? LOOK.accent : 'rgba(255,255,255,.35)'}"></div>`;
     if (sel) h += `<div class="seltag" style="background:${rgba(LOOK.accentC, .85)}">${esc(wt.title(c.type))}</div><div class="handle" data-resize="${c.id}" style="background:${LOOK.accent}"><span class="mi" style="font-size:22px">open_in_full</span></div>`;
@@ -199,7 +200,6 @@ function goSlot(target) {
   const from = U.slot;
   if (target === from) return;
   U.selected = null;
-  U.float = null;
   U.slot = target;
   U.hintUntil = Date.now() + 2500;
   setTimeout(scheduleRender, 2600);
@@ -325,11 +325,10 @@ function cellOf(id) { return Layout.page(U.slot).cells.find(c => c.id === id); }
 
 /** Přidání widgetu (Panels.kt › addWidget): když se nevejde, zmenšuje se až na minimum. */
 function addWidget(type) {
-  if (type === 'DOCK_BAR' && bottomDockActive()) { toast('Tlačítka už jsou na spodní liště.'); return; }
   const page = Layout.page(U.slot === 'MENU' ? 'CENTER' : U.slot);
   if (U.slot === 'MENU') U.slot = 'CENTER';
   let w = wt.w(type), h = wt.h(type), spot = Layout.findSpace(page.cells, w, h);
-  while (!spot && !WT[type].exactSize && (w > wt.minW(type) || h > wt.minH(type))) { if (h > wt.minH(type)) h--; else w--; spot = Layout.findSpace(page.cells, w, h); }
+  while (!spot && (w > wt.minW(type) || h > wt.minH(type))) { if (h > wt.minH(type)) h--; else w--; spot = Layout.findSpace(page.cells, w, h); }
   if (!spot) { toast(`Na ploše „${page.name}“ není místo. Zmenši nebo smaž jiný widget.`); return; }
   const cell = { id: newId(), type, x: spot[0], y: spot[1], w, h, scale: 1 };
   U.undo.push([page.slot, page.cells]);

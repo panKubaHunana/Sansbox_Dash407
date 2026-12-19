@@ -1,8 +1,17 @@
 'use strict';
 /* Sandbox Dash 407 – jádro: stav, vzhled, mřížka, rozložení ploch a data (kopie logiky z launcheru v rádiu). */
 
-const APP_VERSION = '5.3'; // vydání PWA, nezávislé na nativním rádiu
-const APP_BUILD = 1; // číslo sestavení sandboxu – opravy jen v sandboxu, verze se nemění
+const APP_VERSION = '3.0.3'; // vždy stejná jako verze Dash 407 v rádiu
+const APP_BUILD = 1;
+/* Lišty: jedno nastavení pro horní i spodní. 'radio' = lišta výrobce, 'dash' = lišta Dash 407 přes ni, 'hidden' = skrytá.
+   Dřívější volba showBars se převede. */
+function barMode(which) {
+  const v = S.prefs[which === 'top' ? 'topBar' : 'bottomBar'];
+  if (v === 'radio' || v === 'dash' || v === 'hidden') return v;
+  return S.prefs.showBars === false ? 'hidden' : 'radio';
+}
+const topShown = () => barMode('top') !== 'hidden';
+const bottomShown = () => barMode('bottom') !== 'hidden'; // skryté číslo sestavení sandboxu – opravy jen v sandboxu, verze se nemění
 const SANDBOX_REPO = 'panKubaHunana/Sansbox_Dash407';
 const RADIO_REPO = 'panKubaHunana/Dashboard_Peugeot_407';
 const SCREEN_W = 768, SCREEN_H = 1024, TOP_BAR = 174, BOTTOM_BAR = 170;
@@ -11,10 +20,8 @@ const HK_LAT = 50.2092, HK_LON = 15.8328;
 /** Náhled návrhu (složka navrh/) má vlastní uložený stav, aby nepřepsal stav rádia. */
 const IS_PROPOSAL = /\/navrh\//.test(location.pathname);
 const IS_BAR_PREVIEW = /\/navrh-spodni-lista(?:\/|$)/.test(location.pathname);
-const IS_DOCK_PREVIEW = IS_BAR_PREVIEW || /\/test-spodni-lista(?:\/|$)/.test(location.pathname);
-const STORE_KEY = IS_PROPOSAL ? 'sbx407_navrh_v1' : IS_BAR_PREVIEW ? 'sbx407_spodni_lista_v1' : IS_DOCK_PREVIEW ? 'sbx407_bottom_test_v1' : 'sbx407_v1';
-
-const PENDING_CHANGELOG_KEY = IS_BAR_PREVIEW ? 'sbx407_spodni_lista_pending_changelog' : IS_DOCK_PREVIEW ? 'sbx407_bottom_test_pending_changelog' : 'sbx407_pending_changelog';
+// Návrat na 3.0 (19. 12. 2026): vlastní klíč, aby 3.0 nečetla uložený stav novějších verzí (5.x) a ten zůstal netknutý.
+const STORE_KEY = IS_PROPOSAL ? 'sbx407_navrh_v1' : IS_BAR_PREVIEW ? 'sbx407_v30_spodni_lista' : 'sbx407_v30_obnova';
 
 /* ---------------- Formátování (česky) ---------------- */
 const pad2 = n => String(n).padStart(2, '0');
@@ -126,7 +133,6 @@ function newId() { return 'w' + Date.now().toString(36) + (idCounter++); }
 const CATEGORIES = { DRIVING: 'Jízda', NAVIGATION: 'Navigace', VEHICLE: 'Vozidlo', INFO: 'Info', MEDIA: 'Média', PHONE: 'Telefon' };
 // [název, popis, kategorie, šířka, výška, min. šířka, min. výška] v původní mřížce 4 × 12
 const WT = {
-  MAPY_WINDOW: ['Navigace Mapy.com', 'Vypínač a okno s plnohodnotnou aplikací Mapy.com nad plochou (jako v Meridianu)', 'NAVIGATION', 4, 12, 2, 4],
   MAP: ['Mapa', 'Mapa Mapy.com s polohou auta a naplánovanou trasou', 'NAVIGATION', 4, 4, 2, 2],
   DIRECTIONS: ['Navigační pokyny', 'Další manévr z Mapy.com, cíl a příjezd, rychlé cíle Domů a Práce', 'NAVIGATION', 2, 3, 2, 2],
   SPEED_LIMIT: ['Povolená rychlost', 'Omezení na silnici, kde jedeš (OpenStreetMap)', 'NAVIGATION', 1, 2, 1, 2],
@@ -150,32 +156,12 @@ const WT = {
   PHONE_DIAL: ['Rychlá volba', 'Pět kontaktů v zelených kolečkách se jménem a seznam kontaktů, volání jedním klepnutím', 'PHONE', 1, 7, 1, 1],
   DOCK: ['Dok aplikací', 'Oblíbené aplikace na jedno klepnutí', 'MEDIA', 4, 2, 1, 1]
 };
-const REMOVED_WIDGETS = new Set(['DIRECTIONS', 'MAP', 'SPEED_LIMIT', 'COMPASS', 'PERF', 'GFORCE', 'PHONE_DIAL', 'CAR_CHECK']);
-const RETIRED = ['CAR_COMPUTER', 'TRIP', ...REMOVED_WIDGETS];
-function availableCells(cells) { return cells.filter(c => !REMOVED_WIDGETS.has(c.type)); }
+const RETIRED = ['CAR_COMPUTER', 'TRIP'];
 const wt = {
   title: t => WT[t][0], desc: t => WT[t][1], cat: t => WT[t][2],
   w: t => Grid.col(WT[t][3]), h: t => Grid.row(WT[t][4]),
   minW: t => Math.max(1, Math.floor(WT[t][5] * COLS / 8)), minH: t => Math.max(1, Math.floor(WT[t][6] * S.rows / 16))
 };
-
-/* Lišty: jedno nastavení pro horní i spodní. Hodnoty: 'radio' (lišta výrobce), 'dash' (lišta Dash 407 přes ni), 'hidden' (skrytá).
-   Starší volby showBars / dashBar / bottomDock se převedou. */
-function barMode(which) {
-  const p = S.prefs, v = p[which === 'top' ? 'topBar' : 'bottomBar'];
-  if (v === 'radio' || v === 'dash' || v === 'hidden') return v;
-  if (p.showBars === false) return 'hidden';
-  return which === 'top' ? (p.dashBar === false ? 'radio' : 'dash') : (p.bottomDock === false ? 'radio' : 'dash');
-}
-const topShown = () => barMode('top') !== 'hidden';
-const bottomShown = () => barMode('bottom') !== 'hidden';
-/* Dřívější dok uvnitř spodní lišty je nahrazen novou spodní lištou (js/spodni-lista.js); dok jako widget na ploše zůstává. */
-function bottomDockActive() { return false; }
-function layoutCollision(c) { return !bottomDockActive() || c.type !== 'DOCK_BAR'; }
-function visibleGridCell(c, cells) {
-  if (c.type !== 'DOCK_BAR') return true;
-  return layoutCollision(c) && !cells.some(o => o.type !== 'DOCK_BAR' && overlaps(o, c));
-}
 
 const Layout = {
   page(slot) { return S.pages.find(p => p.slot === slot); },
@@ -185,11 +171,11 @@ const Layout = {
   findSpace(cells, w, h) {
     for (let y = 0; y <= S.rows - h; y++) for (let x = 0; x <= COLS - w; x++) {
       const probe = { x, y, w, h };
-      if (!cells.some(c => visibleGridCell(c, cells) && overlaps(c, probe))) return [x, y];
+      if (!cells.some(c => overlaps(c, probe))) return [x, y];
     }
     return null;
   },
-  fits(cells, c) { return c.x >= 0 && c.y >= 0 && c.w >= 1 && c.h >= 1 && c.x + c.w <= COLS && c.y + c.h <= S.rows && !cells.some(o => o.id !== c.id && visibleGridCell(o, cells) && overlaps(o, c)); },
+  fits(cells, c) { return c.x >= 0 && c.y >= 0 && c.w >= 1 && c.h >= 1 && c.x + c.w <= COLS && c.y + c.h <= S.rows && !cells.some(o => o.id !== c.id && overlaps(o, c)); },
   setRows(rows) {
     const old = S.rows;
     if (rows === old || rows < 8) return;
@@ -199,7 +185,7 @@ const Layout = {
   },
   /** Stav rádia (radio-state.json) převedený na aktuální počet řádků. */
   fromBaseline(b) {
-    return b.pages.map(p => Object.assign({}, p, { cells: availableCells(p.cells).map(c => scaleRows(Object.assign({ scale: 1 }, c), b.rows, S.rows)) }));
+    return b.pages.map(p => Object.assign({}, p, { cells: p.cells.map(c => scaleRows(Object.assign({ scale: 1 }, c), b.rows, S.rows)) }));
   }
 };
 
@@ -217,7 +203,7 @@ const U = { panel: null, editing: false, slot: 'CENTER', selected: null, showGri
 function save() {
   try {
     const o = {};
-    for (const k of ['pages', 'rows', 'appearance', 'quickDial', 'favorites', 'prefs', 'fuel', 'service', 'drives', 'trip', 'odometer', 'warningLabels', 'baseAt', 'seenVersion', 'dismissedRadio', 'sendDraft', 'seenProposal', 'widgetLayoutVersion', 'homeLayoutRelease']) o[k] = S[k];
+    for (const k of ['pages', 'rows', 'appearance', 'quickDial', 'favorites', 'prefs', 'fuel', 'service', 'drives', 'trip', 'odometer', 'warningLabels', 'baseAt', 'seenVersion', 'dismissedRadio', 'sendDraft', 'seenProposal']) o[k] = S[k];
     localStorage.setItem(STORE_KEY, JSON.stringify(o));
   } catch (e) { /* neuloženo */ }
 }
@@ -227,18 +213,18 @@ function load() {
     if (!raw) return false;
     const o = JSON.parse(raw);
     Object.assign(S, o);
-    if (Array.isArray(S.pages) && S.pages.some(p => p.cells.some(c => REMOVED_WIDGETS.has(c.type)))) {
-      S.pages = S.pages.map(p => ({ ...p, cells: availableCells(p.cells) }));
-      save();
-    }
     S.appearance = Object.assign({}, DEFAULT_APPEARANCE, o.appearance || {});
     S.prefs = Object.assign({ dataMode: 'snapshot', showBars: true, homeAddress: '', workAddress: '', musicApp: 'YouTube Music', navHeadingUp: true, autoFuel: true, testRoad: 'auto' }, o.prefs || {});
     return Array.isArray(S.pages) && S.pages.length > 0;
-  } catch (e) { return false; }
+  } catch (e) {
+    // Jako SafeFile.quarantine v rádiu (3.0.2): poškozený uložený stav se nepřepíše, odloží se stranou (tankování, servis, jízdy zůstanou k obnově).
+    try { const raw = localStorage.getItem(STORE_KEY); if (raw) localStorage.setItem(STORE_KEY + '_poskozeny', raw); } catch (e2) { }
+    return false;
+  }
 }
 function applyBaseline(b, keepPersonal) {
   S.rows = b.rows;
-  S.pages = Layout.fromBaseline(b);
+  S.pages = b.pages.map(p => Object.assign({}, p, { cells: p.cells.map(c => Object.assign({ scale: 1 }, c)) }));
   S.appearance = Object.assign({}, DEFAULT_APPEARANCE, b.appearance);
   if (!keepPersonal || !S.quickDial.length) S.quickDial = (b.quickDial || []).map(c => Object.assign({}, c));
   S.baseAt = b.capturedAt;
@@ -247,43 +233,13 @@ function applyBaseline(b, keepPersonal) {
 
 /* ---------------- Data z auta (CarState + ukázkový režim) ---------------- */
 let CAR = {};
-// Skutečný GPS fix je platný nejvýše 15 s. Demo nikdy nepřepisuje skutečný zdroj.
-const GPS_MAX_AGE_MS = 15000;
-const GPS = { fix: null, speed: null, sats: null, error: null, demo: false, real: null, realSpeed: null };
-function validGpsFix(f, now = Date.now()) {
-  return !!f && Number.isFinite(f.at) && f.at <= now && now - f.at <= GPS_MAX_AGE_MS &&
-    Number.isFinite(f.lat) && Math.abs(f.lat) <= 90 && Number.isFinite(f.lon) && Math.abs(f.lon) <= 180;
-}
-function invalidateRealGps(message) {
-  GPS.real = null; GPS.realSpeed = null; GPS.error = message;
-  if (!GPS.demo) { GPS.fix = null; GPS.speed = null; GPS.sats = null; }
-  if (S.prefs.dataMode !== 'demo') Trip.breakSegment();
-}
-function refreshRealGps(now = Date.now()) {
-  if (GPS.real && !validGpsFix(GPS.real, now)) invalidateRealGps('Poloha zastarala');
-  if (!GPS.demo) { GPS.fix = GPS.real; GPS.speed = GPS.realSpeed; GPS.sats = null; }
-}
-function canOdometerKm() {
-  const km = CAR.odometerKm;
-  return CAR.linked && Number.isSafeInteger(km) && km >= 0 ? km : null;
-}
-function odometerCalibrationKey() {
-  return S.prefs.dataMode === 'demo' ? 'demoOdoCalibration' : 'odoCalibration';
-}
-function driveOdometerKm() {
-  const raw = canOdometerKm(), ref = S.prefs[odometerCalibrationKey()];
-  if (raw == null) return ref?.km ?? S.odometer ?? null;
-  if (ref?.raw == null) return raw;
-  return Math.max(0, ref.km + raw - ref.raw);
-}
-
-let demoT = 0, demoAngle = 0, demoOdoMetres = 0;
+const GPS = { fix: null, speed: null, sats: null, error: null, demo: false };
+let demoT = 0, demoAngle = 0;
 const SNAPSHOT_CAR = { linked: true, instantL100: null, rangeKm: 380, trip1: { avgL100: 5.9, avgKmh: 41, distanceKm: 801 }, trip2: { avgL100: 5.9, avgKmh: 44, distanceKm: 2715 }, doors: {}, warnings: [], volts: 11.8, headlights: null, handbrake: null };
 
 function carTick() {
   const mode = S.prefs.dataMode;
   if (mode === 'demo') {
-    if (!GPS.demo) Trip.breakSegment();
     const t = demoT++;
     const speed = Math.max(0, Math.round(70 + 45 * Math.sin(t / 9)));
     const instant = Math.round((5.6 + 2.4 * Math.sin(t / 4)) * 10) / 10;
@@ -293,40 +249,26 @@ function carTick() {
     GPS.demo = true;
     GPS.fix = { lat, lon, speed, bearing, alt: 240, acc: 5, at: Date.now() };
     GPS.speed = speed; GPS.sats = 11;
-    // Simulovaný CAN údaj z ukázkové jízdy; snímek z rádia stav tachometru neobsahuje.
-    let odometerKm = S.prefs.demoOdometerKm ?? 245458;
-    demoOdoMetres += speed / 3.6;
-    if (demoOdoMetres >= 1000) {
-      demoOdoMetres -= 1000;
-      S.prefs.demoOdometerKm = ++odometerKm;
-      save();
-    }
-    CAR = { linked: true, odometerKm, instantL100: instant, rangeKm: 640 - t % 600, trip1: { avgL100: 6.1, avgKmh: 62, distanceKm: 348 + Math.floor(t / 20) }, trip2: { avgL100: 6.4, avgKmh: 54, distanceKm: 2715 + Math.floor(t / 20) }, doors: { tailgate: t % 40 >= 30 && t % 40 <= 34 }, volts: 14.1, headlights: true, handbrake: false, warnings: [] };
+    CAR = { linked: true, instantL100: instant, rangeKm: 640 - t % 600, trip1: { avgL100: 6.1, avgKmh: 62, distanceKm: 348 + Math.floor(t / 20) }, trip2: { avgL100: 6.4, avgKmh: 54, distanceKm: 2715 + Math.floor(t / 20) }, doors: { tailgate: t % 40 >= 30 && t % 40 <= 34 }, volts: 14.1, headlights: true, handbrake: false, warnings: [] };
   } else {
-    if (GPS.demo) { GPS.demo = false; Trip.breakSegment(); }
-    refreshRealGps();
+    if (GPS.demo) { GPS.demo = false; GPS.fix = GPS.real || null; GPS.speed = GPS.realSpeed == null ? null : GPS.realSpeed; }
     CAR = mode === 'snapshot' ? JSON.parse(JSON.stringify(SNAPSHOT_CAR)) : { linked: false, warnings: [] };
   }
-  if (mode !== 'demo') Trip.update();
-  else refreshRealGps(); // i během dema zahodit zastaralou skutečnou polohu
+  Trip.update();
 }
 
 function startGps() {
-  if (!navigator.geolocation) { invalidateRealGps('Bez GPS'); return; }
+  if (!navigator.geolocation) { GPS.error = 'Bez GPS'; return; }
   try {
     navigator.geolocation.watchPosition(p => {
       const c = p.coords;
-      const sp = Number.isFinite(c.speed) && c.speed >= 0 ? Math.round(c.speed * 3.6) : null;
-      const f = { lat: c.latitude, lon: c.longitude, speed: sp, bearing: Number.isFinite(c.heading) ? c.heading : null, alt: c.altitude, acc: c.accuracy, at: p.timestamp };
-      if (!validGpsFix(f)) { refreshRealGps(); return; }
-      if (GPS.real && f.at <= GPS.real.at) return;
-      GPS.real = f; GPS.realSpeed = sp; GPS.error = null;
-      if (S.prefs.dataMode !== 'demo' && !GPS.demo) {
-        refreshRealGps(); Trip.update();
-      }
-    }, e => invalidateRealGps(e.code === 1 ? 'Poloha není povolená' : 'Bez signálu GPS'),
-    { enableHighAccuracy: true, maximumAge: 1000, timeout: GPS_MAX_AGE_MS });
-  } catch (e) { invalidateRealGps('Bez GPS'); }
+      const sp = c.speed != null && c.speed >= 0 ? Math.round(c.speed * 3.6) : 0;
+      GPS.real = { lat: c.latitude, lon: c.longitude, speed: sp, bearing: c.heading != null && !isNaN(c.heading) ? c.heading : null, alt: c.altitude, acc: c.accuracy, at: p.timestamp };
+      GPS.realSpeed = sp;
+      if (!GPS.demo) { GPS.fix = GPS.real; GPS.speed = sp; }
+      GPS.error = null;
+    }, e => { GPS.error = e.code === 1 ? 'Poloha není povolená' : 'Bez signálu GPS'; }, { enableHighAccuracy: true, maximumAge: 1000 });
+  } catch (e) { GPS.error = 'Bez GPS'; }
 }
 
 /* ---------------- Jízda (Trip.kt): rozjezd ≥ 3 km/h, konec po stání > 5 min, kratší než 300 m se nezapisuje ---------------- */
@@ -334,47 +276,29 @@ const Trip = {
   PAUSE_MS: 5 * 60 * 1000, MIN_DRIVE_M: 300,
   fresh(now) { return { startedAt: now, distanceM: 0, movingMs: 0, topKmh: 0, lastMoveAt: 0, lastFix: null, active: false, day: new Date(now).toDateString(), dayMovingMs: 0, drives: 0, startPos: null }; },
   get s() { if (!S.trip) S.trip = this.fresh(Date.now()); return S.trip; },
-  // Přerušit segment bez vynulování už zaznamenané jízdy (demo, výpadek GPS).
-  breakSegment() {
-    if (S.trip && S.trip.lastFix) { S.trip.lastFix = null; save(); }
-  },
   update() {
-    if (S.prefs.dataMode === 'demo' || GPS.demo) return;
     const now = Date.now(), t = this.s;
     const today = new Date(now).toDateString();
-    // Po delší nečinnosti nejprve uzavřít starou jízdu, i když GPS právě obnovila signál.
-    if (t.active && t.lastMoveAt && now - t.lastMoveAt > this.PAUSE_MS) this.endDrive();
-    if (t.day !== today) { t.day = today; t.dayMovingMs = 0; t.drives = 0; save(); }
-    const f = GPS.real;
-    if (!validGpsFix(f, now)) { this.breakSegment(); return; }
-    // Starý formát lastFix neměl čas; nepřemosťujeme ho do nové evidence.
-    if (Number.isFinite(t.lastSampleAt) && f.at <= t.lastSampleAt) return;
-    const prev = t.lastFix;
-    t.lastSampleAt = f.at;
-    t.lastFix = { lat: f.lat, lon: f.lon, at: f.at, speed: f.speed };
-    const dt = prev && Number.isFinite(prev.at) ? f.at - prev.at : 0;
-    if (dt > 0 && dt <= GPS_MAX_AGE_MS && Number.isFinite(prev.speed) && Number.isFinite(f.speed) && f.speed >= 3) {
-      const d = haversine(prev.lat, prev.lon, f.lat, f.lon);
-      if (Number.isFinite(d) && d < 200) {
-        if (!t.active) {
-          Object.assign(t, { active: true, startedAt: prev.at, distanceM: 0, movingMs: 0, topKmh: 0, startPos: { lat: prev.lat, lon: prev.lon } });
-          t.drives++;
-        }
-        t.distanceM += d; t.movingMs += dt; t.dayMovingMs += dt;
-        t.topKmh = Math.max(t.topKmh, f.speed); t.lastMoveAt = f.at;
-        t.lastMovePos = { lat: f.lat, lon: f.lon };
+    if (t.day !== today) { t.day = today; t.dayMovingMs = 0; t.drives = 0; }
+    const f = GPS.fix, speed = GPS.speed || 0;
+    if (f && t.lastFix && speed >= 3) {
+      const d = haversine(t.lastFix.lat, t.lastFix.lon, f.lat, f.lon);
+      if (d < 200) {
+        if (!t.active) { Object.assign(t, { active: true, startedAt: now, distanceM: 0, movingMs: 0, topKmh: 0, startPos: { lat: f.lat, lon: f.lon } }); t.drives++; }
+        t.distanceM += d; t.movingMs += 1000; t.dayMovingMs += 1000; t.topKmh = Math.max(t.topKmh, speed); t.lastMoveAt = now;
       }
     }
-    save();
+    if (t.active && t.lastMoveAt && now - t.lastMoveAt > this.PAUSE_MS) this.endDrive();
+    if (f) t.lastFix = { lat: f.lat, lon: f.lon };
+    if (Math.random() < 0.1) save();
   },
   endDrive() {
-    if (S.prefs.dataMode === 'demo' || GPS.demo) return;
     const t = this.s;
     if (t.active && t.distanceM >= this.MIN_DRIVE_M) {
-      S.drives.unshift({ id: newId(), start: t.startedAt, end: t.lastMoveAt || Date.now(), distanceM: Math.round(t.distanceM), movingMs: t.movingMs, topKmh: t.topKmh, avgKmh: this.avg(t), from: t.startPos, to: t.lastMovePos || (t.lastFix ? { lat: t.lastFix.lat, lon: t.lastFix.lon } : null), note: '' });
+      S.drives.unshift({ id: newId(), start: t.startedAt, end: t.lastMoveAt || Date.now(), distanceM: Math.round(t.distanceM), movingMs: t.movingMs, topKmh: t.topKmh, avgKmh: this.avg(t), from: t.startPos, to: t.lastFix, note: '' });
       S.drives = S.drives.slice(0, 500);
     } else if (t.active && t.distanceM < this.MIN_DRIVE_M) t.drives = Math.max(0, t.drives - 1);
-    t.active = false; t.lastMoveAt = 0; t.lastFix = null; t.lastMovePos = null;
+    t.active = false; t.lastMoveAt = 0;
     save();
   },
   avg(t) { return t.movingMs > 0 ? t.distanceM / 1000 / (t.movingMs / 3600000) : 0; }
@@ -407,7 +331,7 @@ const Weather = { tempC: null, code: null, isDay: true, days: [], place: null, a
 async function refreshWeather(force) {
   if (Weather.loading || (!force && Date.now() - Weather.at < 15 * 60 * 1000)) return;
   Weather.loading = true;
-  const f = validGpsFix(GPS.real) ? GPS.real : null;
+  const f = GPS.real || null;
   const lat = f ? f.lat : HK_LAT, lon = f ? f.lon : HK_LON;
   Weather.approximate = !f;
   try {

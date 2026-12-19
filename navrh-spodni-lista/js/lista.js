@@ -1,0 +1,76 @@
+'use strict';
+/* Lišty Dash 407 (náhled): horní lišta se šesti tlačítky a spodní lišta s obrázkem tlačítek.
+   Obě leží přes lišty rádia na stejném místě. Pozadí lišt je výřez stejného pozadí jako plocha aplikace
+   (768 × 1024), takže mezi nimi není vidět přechod. Tlačítkům spodní lišty zatím není přiřazená funkce.
+   Obrázek assets/spodni_lista.png je stejný jako v aplikaci v rádiu. */
+(() => {
+  const SV = {
+    apps: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.6"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.6"/></svg>',
+    home: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 11l8-7 8 7v9H4z"/></svg>',
+    prev: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M6 5v14M19 5L9 12l10 7z"/></svg>',
+    next: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M18 5v14M5 5l10 7-10 7z"/></svg>',
+    back: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg>'
+  };
+  // Střed a velikost tlačítek spodní lišty v jednotkách 768 × 170 (jen pro zvýraznění stisku).
+  const KEYS = [
+    ['Hlasitost +', 80, 39, 62, 62, 'r'], ['Hlasitost −', 80, 116, 60, 60, 'r'],
+    ['A/C', 243, 28, 58, 40], ['Proud k nohám', 318.8, 28, 58, 40], ['Proud k obličeji a nohám', 394.6, 28, 58, 40], ['Proud k obličeji', 470.4, 28, 58, 40], ['Odmlžování čelního skla', 546.2, 28, 58, 40], ['Ventilátor', 622, 28, 58, 40],
+    ['Přehrávač', 190, 99, 77, 77], ['Navigace', 303, 99, 77, 77], ['Auto a servis', 416, 99, 77, 77], ['Rychlá volba', 529, 99, 77, 77], ['Kniha vozu', 642, 99, 77, 77]
+  ];
+  const slice = (el, top) => {
+    el.style.background = backgroundCss(LOOK.background, LOOK.light);
+    el.style.backgroundSize = SCREEN_W + 'px ' + SCREEN_H + 'px';
+    el.style.backgroundPosition = '0 ' + (-top) + 'px';
+  };
+  const anyDash = () => barMode('top') === 'dash' || barMode('bottom') === 'dash';
+
+  const _renderBars = renderBars;
+  renderBars = function () {
+    _renderBars();
+    const tb = document.getElementById('topbar'), bb = document.getElementById('bottombar');
+    if (topShown() && barMode('top') === 'dash') {
+      tb.className = 'v41bar';
+      slice(tb, 0);
+      tb.innerHTML = [['apps', SV.apps], ['home', SV.home], ['prev', SV.prev], ['next', SV.next], ['set', '<span class="mi">settings</span>'], ['back', SV.back]]
+        .map(([a, inner]) => `<div class="sb" data-act="tb:${a}"><div class="in">${inner}</div></div>`).join('');
+    } else { tb.className = ''; tb.style.background = ''; }
+    if (bottomShown() && barMode('bottom') === 'dash') {
+      bb.classList.add('dash-art');
+      slice(bb, SCREEN_H - BOTTOM_BAR);
+      if (bb.dataset.art !== '1') {
+        bb.dataset.art = '1';
+        bb.innerHTML = '<img class="art" src="assets/spodni_lista.png" width="768" height="170" alt="" draggable="false">' +
+          KEYS.map(([n, x, y, w, h, r]) => `<button class="bk${r ? ' round' : ''}" aria-label="${n}" title="${n}" style="left:${x - w / 2}px;top:${y - h / 2}px;width:${w}px;height:${h}px"></button>`).join('');
+      }
+      bb.querySelectorAll('button').forEach(b => { b.disabled = !!(U.editing || U.panel || U.dialog); });
+    } else if (bb.classList.contains('dash-art') || bb.dataset.art) {
+      bb.classList.remove('dash-art'); bb.dataset.art = ''; bb.dataset.ok = ''; bb.style.background = ''; bb.innerHTML = '';
+      _renderBars();
+    }
+  };
+
+  const _render = render;
+  render = function () {
+    _render.apply(this, arguments);
+    const area = document.getElementById('area'), bg = area && area.querySelector('.bg');
+    if (anyDash()) {
+      if (bg) slice(bg, area.offsetTop);
+      slice($radio(), 0);
+    } else $radio().style.background = '';
+  };
+
+  const _act = act;
+  act = function (name, el, e) {
+    const [a, b, c] = name.split(':');
+    if (a === 'barmode') { S.prefs[b === 'top' ? 'topBar' : 'bottomBar'] = c; save(); render(); refreshPanel(); return; }
+    if (a === 'tb') {
+      if (b === 'apps') { openPanel('APPS'); return; }
+      if (b === 'home') { home(); return; }
+      if (b === 'set') { toast('V rádiu se otevře Nastavení Androidu'); return; }
+      if (b === 'prev' || b === 'next') { toast(b === 'next' ? 'Další skladba' : 'Předchozí skladba'); return; }
+      if (b === 'back') { _act('back', el, e); return; }
+      return;
+    }
+    return _act(name, el, e);
+  };
+})();
