@@ -122,23 +122,53 @@ function pageHtml(slot, ab) {
   return h + `</div>`;
 }
 
-/** 6.0 (Kuba 19. 12.): Rychlá volba v pozadí není vidět tam, kde ji překrývá jiný widget; jinde zůstane průhledná.
- *  Ořízne se na nezakryté čtverce mřížky (stejně jako UncoveredShape v Home.kt). */
+/** 6.0 (Kuba 19. 12.): Rychlá volba v pozadí není vidět tam, kde ji překrývá jiný widget; jinde zůstane průhledná
+ *  a k zakrytému místu se plynule ztrácí. Maska z mřížky: nezakryté čtverce = 1, rozmazání, pak jen vnitřní polovina
+ *  přechodu (na hraně zakrytí 0). Stejný výpočet jako backFadeMask v Home.kt. */
+const FADE_K = 8, FADE_R = 12, FADE_PAD = 4; // px na čtverec mřížky masky, poloměr rozmazání (px masky), okraj ve čtvercích
+const _fadeCache = {};
+function backFadeMask(c, others) {
+  const W = (c.w + 2 * FADE_PAD) * FADE_K, H = (c.h + 2 * FADE_PAD) * FADE_K;
+  let a = new Float32Array(W * H), any = false;
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    const gx = c.x - FADE_PAD + Math.floor(x / FADE_K), gy = c.y - FADE_PAD + Math.floor(y / FADE_K);
+    const inside = gx >= c.x && gx < c.x + c.w && gy >= c.y && gy < c.y + c.h;
+    const cov = inside && others.some(o => gx >= o.x && gx < o.x + o.w && gy >= o.y && gy < o.y + o.h);
+    if (cov) any = true;
+    a[y * W + x] = cov ? 0 : 1;
+  }
+  if (!any) return null;
+  const box = (src, horiz) => {
+    const out = new Float32Array(W * H), n = horiz ? W : H, m = horiz ? H : W;
+    for (let j = 0; j < m; j++) {
+      let sum = 0; const at = i => src[horiz ? j * W + i : i * W + j];
+      for (let i = -FADE_R; i <= FADE_R; i++) sum += at(Math.min(n - 1, Math.max(0, i)));
+      for (let i = 0; i < n; i++) {
+        out[horiz ? j * W + i : i * W + j] = sum / (2 * FADE_R + 1);
+        sum += at(Math.min(n - 1, i + FADE_R + 1)) - at(Math.max(0, i - FADE_R));
+      }
+    }
+    return out;
+  };
+  for (let k = 0; k < 2; k++) a = box(box(a, true), false);
+  const cw = c.w * FADE_K, chh = c.h * FADE_K, cv = document.createElement('canvas');
+  cv.width = cw; cv.height = chh;
+  const ctx = cv.getContext('2d'), img = ctx.createImageData(cw, chh);
+  for (let y = 0; y < chh; y++) for (let x = 0; x < cw; x++) {
+    const v = a[(y + FADE_PAD * FADE_K) * W + x + FADE_PAD * FADE_K], o = (y * cw + x) * 4;
+    img.data[o] = img.data[o + 1] = img.data[o + 2] = 255;
+    img.data[o + 3] = Math.round(255 * Math.max(0, Math.min(1, (v - 0.5) * 2)));
+  }
+  ctx.putImageData(img, 0, 0);
+  return cv.toDataURL();
+}
 function backClip(c, cw, ch) {
   const page = Layout.page(U.slot); if (!page) return '';
   const others = page.cells.filter(o => o.id !== c.id && !isBack(o));
-  const cov = (x, y) => others.some(o => x >= o.x && x < o.x + o.w && y >= o.y && y < o.y + o.h);
-  let d = '', any = false;
-  for (let gx = 0; gx < c.w; gx++) {
-    let gy = 0;
-    while (gy < c.h) {
-      if (cov(c.x + gx, c.y + gy)) { any = true; gy++; continue; }
-      const s = gy; while (gy < c.h && !cov(c.x + gx, c.y + gy)) gy++;
-      d += `M${gx * cw} ${s * ch}H${(gx + 1) * cw}V${gy * ch}H${gx * cw}Z`;
-    }
-  }
-  if (!any) return '';
-  return d ? `clip-path:path('${d}');` : 'visibility:hidden;';
+  const key = JSON.stringify([c.x, c.y, c.w, c.h, others.map(o => [o.x, o.y, o.w, o.h])]);
+  if (!(key in _fadeCache)) _fadeCache[key] = backFadeMask(c, others);
+  const url = _fadeCache[key];
+  return url ? `-webkit-mask-image:url(${url});mask-image:url(${url});-webkit-mask-size:100% 100%;mask-size:100% 100%;` : '';
 }
 
 function cellHtml(c, cw, ch) {
