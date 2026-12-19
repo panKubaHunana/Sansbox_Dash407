@@ -133,33 +133,52 @@ const OBDW = (function () {
     const z = zoomOf(W, H), iw = W / z, ih = H / z;
     return `<div class="pc ${!pv && act ? 'clickable' : ''}" ${!pv && act ? `data-act="${act}"` : ''} style="${cardStyle()}"><div style="position:absolute;left:0;top:0;width:${iw}px;height:${ih}px;${z !== 1 ? `transform:scale(${z});transform-origin:0 0;` : ''}display:flex;flex-direction:column">${inner(iw, ih)}</div></div>`;
   }
-  function carCheck(c, W, H, pv) {
+  /* 3.0.4 (Kuba 19. 12.): Kontrola vozu a Chybové kódy se rozvrhnou podle skutečné velikosti widgetu –
+     písmo a řádky se počítají z výšky, při malé výšce je řádek jednořádkový a tlačítko je malé kulaté v záhlaví.
+     Stejně v home/WidgetsObd.kt. */
+  const rbtn = (ic, sz, act, pv) => `<div class="${pv ? '' : 'clickable'}" ${pv ? '' : `data-act="${act}"`} style="width:${sz}px;height:${sz}px;border-radius:50%;display:grid;place-items:center;background:#0e1828;box-shadow:inset 0 0 0 1.5px #2f5da8;flex:none">${icon(ic, sz * 0.58, '#cfe0ff')}</div>`;
+  function checkRows() {
     const o = live(), v = CAR.volts != null ? CAR.volts : o.volts, codes = DTC.codes || [];
     const cool = o.coolantC != null ? o.coolantC + ' °C' : '–';
-    const rows = [
-      !o.connected ? ['Motor', 'OBD odpojeno', 'none'] : codes.length ? ['Motor', `Chladivo ${cool} · kódy závad: ${codes.join(', ')}`, 'warn'] : (o.coolantC || 0) >= 108 ? ['Motor', `Přehřátí: ${cool}`, 'bad'] : ['Motor', `Chladivo ${cool} · ${DTC.codes == null ? 'kódy nenačteny' : 'bez závad'}`, 'ok'],
-      v == null ? ['Dobíjení', 'bez dat', 'none'] : v < 12.2 ? ['Dobíjení', `Napětí ${decimal(v)} V${o.rpm ? ` při ${o.rpm} ot/min` : ''} (běžně 13,5–14,6 V)`, 'warn'] : ['Dobíjení', `Napětí ${decimal(v)} V`, 'ok'],
+    return [
+      !o.connected ? ['Motor', 'OBD odpojeno', 'none'] : codes.length ? ['Motor', `Chladivo ${cool} · kódy: ${codes.join(', ')}`, 'warn'] : (o.coolantC || 0) >= 108 ? ['Motor', `Přehřátí: ${cool}`, 'bad'] : ['Motor', `Chladivo ${cool} · ${DTC.codes == null ? 'kódy nenačteny' : 'bez závad'}`, 'ok'],
+      v == null ? ['Dobíjení', 'bez dat', 'none'] : v < 12.2 ? ['Dobíjení', `${decimal(v)} V – slabé (běžně 13,5–14,6 V)`, 'warn'] : ['Dobíjení', `Napětí ${decimal(v)} V`, 'ok'],
       (() => { const d = CAR.linked ? CAR.doors : null; if (!d) return ['Dveře a víka', 'bez dat z auta', 'none']; const op = Object.keys(NAMES).filter(k => d[k]); return op.length ? ['Dveře a víka', 'Otevřeno: ' + op.map(k => NAMES[k]).join(', '), 'warn'] : ['Dveře a víka', 'Vše zavřeno', 'ok']; })(),
       !CAR.linked ? ['Výstrahy', 'bez dat z auta', 'none'] : (CAR.warnings || []).length ? ['Výstrahy', CAR.warnings.map(w => (S.warningLabels || {})[w] || 'výstraha ' + w).join(', '), 'bad'] : ['Výstrahy', 'Žádné', 'ok']
     ];
-    const bad = rows.filter(r => r[2] === 'warn' || r[2] === 'bad').length;
-    return zoomed(W, H, pv, null, () => `<div style="flex:1;display:flex;flex-direction:column;padding:18px 20px;min-height:0">` +
-      `<div style="display:flex;align-items:center;margin-bottom:8px"><span class="cap" style="flex:1">Kontrola vozu</span><span class="sub">${bad ? 'Upozornění: ' + bad : 'Vše v pořádku'}</span></div>` +
-      rows.map(r => `<div style="flex:1;min-height:0;display:flex;gap:14px;align-items:center;border-top:1px solid rgba(255,255,255,.07)"><span class="ld" style="background:${LC[r[2]]};box-shadow:0 0 8px ${LC[r[2]]}"></span><div style="min-width:0"><div style="font-size:20px;color:${PText}">${r[0]}</div><div class="sub" style="font-size:15px;color:${r[2] === 'ok' || r[2] === 'none' ? PSub : LC[r[2]]}">${esc(r[1])}</div></div></div>`).join('') +
-      `<div class="btn4 blue ${pv || DTC.busy ? '' : 'clickable'}" ${pv || DTC.busy ? '' : 'data-act="obd:read"'} style="height:54px;flex:none">${DTC.busy ? 'Kontroluji…' : 'Zkontrolovat znovu'}</div></div>`);
+  }
+  function carCheck(c, W, H, pv) {
+    const rows = checkRows(), bad = rows.filter(r => r[2] === 'warn' || r[2] === 'bad').length;
+    const pad = clamp(Math.min(W, H) * 0.06, 8, 20), capFs = clamp(H * 0.05, 11, 13), headH = clamp(H * 0.11, 26, 42);
+    const bigBtn = H >= 300, btnH = bigBtn ? clamp(H * 0.12, 40, 54) : 0;
+    const rh = (H - 2 * pad - headH - (bigBtn ? btnH + 8 : 0)) / 4, two = rh >= 46;
+    const tFs = two ? clamp(rh * 0.36, 14, 20) : clamp(rh * 0.5, 11, 17), dFs = two ? clamp(rh * 0.28, 12, 15) : tFs * 0.9, dot = clamp(rh * 0.22, 7, 12);
+    const busy = !!DTC.busy, can = !pv && !busy;
+    const list = rows.map(r => {
+      const dc = r[2] === 'ok' || r[2] === 'none' ? PSub : LC[r[2]];
+      const txt = two ? `<div style="min-width:0;flex:1"><div style="font-size:${tFs}px;line-height:1.2;color:${PText};white-space:nowrap">${r[0]}</div><div style="font-size:${dFs}px;line-height:1.25;color:${dc};white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(r[1])}</div></div>`
+        : `<div style="min-width:0;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:${tFs}px"><span style="color:${PText}">${r[0]}</span><span style="color:${dc}"> · ${esc(r[1])}</span></div>`;
+      return `<div style="height:${rh}px;display:flex;align-items:center;gap:${clamp(rh * 0.25, 8, 14)}px;border-top:1px solid rgba(255,255,255,.08)"><span class="ld" style="width:${dot}px;height:${dot}px;background:${LC[r[2]]};box-shadow:0 0 6px ${LC[r[2]]}"></span>${txt}</div>`;
+    }).join('');
+    return `<div class="pc" style="${cardStyle()}"><div style="position:absolute;inset:${pad}px;display:flex;flex-direction:column">` +
+      `<div style="height:${headH}px;display:flex;align-items:center;gap:8px"><span class="cap" style="font-size:${capFs}px;flex:1;overflow:hidden">Kontrola vozu</span><span class="sub" style="font-size:${capFs + 1}px;color:${bad ? PAmber : POk}">${busy ? 'Kontroluji…' : bad ? 'Upozornění: ' + bad : 'Vše v pořádku'}</span>${bigBtn ? '' : rbtn('refresh', headH * 0.95, 'obd:read', !can)}</div>` +
+      list + (bigBtn ? `<div class="btn4 blue ${can ? 'clickable' : ''}" ${can ? 'data-act="obd:read"' : ''} style="height:${btnH}px;margin-top:8px;font-size:${clamp(btnH * 0.34, 14, 17)}px">${busy ? 'Kontroluji…' : 'Zkontrolovat znovu'}</div>` : '') + `</div></div>`;
   }
   function dtcW(c, W, H, pv) {
-    const o = live(), codes = DTC.codes, n = codes ? codes.length : null;
-    return zoomed(W, H, pv, null, (iw, ih) => {
-      const tall = ih > 260;
-      const list = DTC.message ? `<div class="sub" style="font-size:15px">${esc(DTC.message)}</div>` : codes == null ? `<div class="sub" style="font-size:15px">${o.connected ? 'Klepni na Načíst' : 'Připoj OBD adaptér'}</div>` :
-        codes.slice(0, tall ? 3 : 2).map(k => `<div style="font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"><b style="color:${PAmber};font-weight:600">${k}</b>&nbsp; ${esc(dtcText(k))}</div>`).join('');
-      return `<div style="flex:1;display:flex;flex-direction:column;padding:16px 20px;min-height:0">` +
-        `<div style="display:flex;align-items:center;gap:10px"><span class="cap" style="flex:1">Chybové kódy</span>${DTC.at ? `<span class="sub">načteno ${hm(DTC.at)}</span>` : ''}<div class="${pv ? '' : 'clickable'}" ${pv ? '' : 'data-act="obd:search"'} style="width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:#0e1828;box-shadow:inset 0 0 0 1.5px #2f5da8;flex:none">${icon('search', 24, '#cfe0ff')}</div></div>` +
-        `<div style="display:flex;align-items:baseline;gap:10px"><b class="num" style="font-size:40px;font-weight:300;color:${n == null ? PSub : n === 0 ? POk : PAmber}">${n == null ? '–' : n}</b><span class="sub" style="font-size:18px">${DTC.busy === 'read' ? 'načítám…' : DTC.busy === 'clear' ? 'mažu…' : n == null ? 'nenačteno' : n === 1 ? 'kód' : n >= 2 && n <= 4 ? 'kódy' : 'kódů'}</span></div>` +
-        `<div style="flex:1;min-height:0;display:flex;flex-direction:column;gap:4px;overflow:hidden">${list}</div>` +
-        `<div style="display:flex;gap:12px;flex:none"><div class="btn4 blue ${pv || DTC.busy ? '' : 'clickable'}" ${pv || DTC.busy ? '' : 'data-act="obd:read"'} style="flex:1;height:48px">Načíst</div><div class="btn4 dark ${pv || DTC.busy ? '' : 'clickable'}" ${pv || DTC.busy ? '' : 'data-act="obd:clear"'} style="flex:1;height:48px">Vymazat</div></div></div>`;
-    });
+    const o = live(), codes = DTC.codes, n = codes ? codes.length : null, busy = !!DTC.busy, can = !pv && !busy;
+    const pad = clamp(Math.min(W, H) * 0.06, 8, 20), capFs = clamp(H * 0.05, 11, 13), headH = clamp(H * 0.13, 28, 42);
+    const btnH = clamp(H * 0.15, 30, 48), numFs = clamp(H * 0.14, 22, 40), lineFs = clamp(H * 0.055, 12, 16);
+    const listH = H - 2 * pad - headH - numFs * 1.15 - btnH - 8, lines = Math.max(0, Math.floor(listH / (lineFs * 1.45)));
+    const label = DTC.busy === 'read' ? 'načítám…' : DTC.busy === 'clear' ? 'mažu…' : n == null ? 'nenačteno' : n === 1 ? 'kód' : n >= 2 && n <= 4 ? 'kódy' : 'kódů';
+    const msg = DTC.message || (codes == null ? (o.connected ? 'Klepni na Načíst' : 'Připoj OBD adaptér') : n === 0 ? 'Bez závad' : null);
+    const list = lines < 1 ? '' : msg ? `<div style="font-size:${lineFs}px;color:${PSub};white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(msg)}</div>` :
+      codes.slice(0, lines).map(k => `<div style="font-size:${lineFs}px;line-height:1.45;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"><b style="color:${PAmber};font-weight:600">${k}</b>&nbsp; ${esc(dtcText(k))}</div>`).join('');
+    const b = (t, cls, act) => `<div class="btn4 ${cls} ${can ? 'clickable' : ''}" ${can ? `data-act="${act}"` : ''} style="flex:1;height:${btnH}px;font-size:${clamp(btnH * 0.36, 13, 17)}px">${t}</div>`;
+    return `<div class="pc" style="${cardStyle()}"><div style="position:absolute;inset:${pad}px;display:flex;flex-direction:column">` +
+      `<div style="height:${headH}px;display:flex;align-items:center;gap:8px"><span class="cap" style="font-size:${capFs}px;flex:1;overflow:hidden">Chybové kódy</span>${DTC.at && W >= 300 ? `<span class="sub" style="font-size:${capFs + 1}px">${hm(DTC.at)}</span>` : ''}${rbtn('search', headH * 0.95, 'obd:search', pv)}</div>` +
+      `<div style="display:flex;align-items:baseline;gap:10px;line-height:1.1"><b class="num" style="font-size:${numFs}px;font-weight:300;color:${n == null ? PSub : n === 0 ? POk : PAmber}">${n == null ? '–' : n}</b><span style="font-size:${numFs * 0.45}px;color:${PSub}">${label}</span></div>` +
+      `<div style="flex:1;min-height:0;overflow:hidden;display:flex;flex-direction:column;justify-content:center">${list}</div>` +
+      `<div style="display:flex;gap:${clamp(W * 0.03, 8, 12)}px;margin-top:8px">${b('Načíst', 'blue', 'obd:read')}${b('Vymazat', 'dark', 'obd:clear')}</div></div></div>`;
   }
   function monW(c, W, H, pv) {
     const o = live(), m = monitors(), codes = DTC.codes || [];
@@ -183,8 +202,8 @@ const OBDW = (function () {
   // ---------- registrace (Widgets.kt) ----------
   CATEGORIES.DIAG = 'Diagnostika';
   for (const k of Object.keys(TILE)) { WT['M_' + k] = [TILE[k][0], DESC[k], 'DIAG', 2, 3, 1, 2]; W_RENDER['M_' + k] = (c, W, H, pv) => tile(k, W, H, pv); }
-  WT.CAR_CHECK = ['Kontrola vozu', 'Motor, dobíjení, dveře a výstrahy na jednom místě; tlačítkem spustíš úplný test', 'DIAG', 2, 7, 2, 5];
-  WT.DTC = ['Chybové kódy', 'Načtení a vymazání chybových kódů motoru (OBD) s popisem z databáze', 'DIAG', 3, 4, 2, 3];
+  WT.CAR_CHECK = ['Kontrola vozu', 'Motor, dobíjení, dveře a výstrahy na jednom místě; tlačítkem spustíš úplný test', 'DIAG', 2, 4, 2, 3];
+  WT.DTC = ['Chybové kódy', 'Načtení a vymazání chybových kódů motoru (OBD) s popisem z databáze', 'DIAG', 2, 4, 2, 3];
   WT.MONITORS = ['Monitory', 'Připravenost testů emisí a kontrolka motoru (OBD)', 'DIAG', 3, 3, 2, 2];
   W_RENDER.CAR_CHECK = carCheck; W_RENDER.DTC = dtcW; W_RENDER.MONITORS = monW;
 
