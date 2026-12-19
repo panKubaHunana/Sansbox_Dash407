@@ -115,6 +115,9 @@ function pageHtml(slot, ab) {
   // Widgety v pozadí (Rychlá volba) se kreslí první, ostatní leží přes ně.
   for (const c of page.cells.filter(isBack)) h += cellHtml(c, cw, ch);
   for (const c of page.cells.filter(c => !isBack(c))) h += cellHtml(c, cw, ch);
+  // Zóna Rychlé volby nad vším (i nad widgety přes celou plochu): klepnutí ji na 3 s vyvolá navrch.
+  if (!U.editing) for (const c of page.cells.filter(isBack)) if (!((U.raised || {})[c.id] > Date.now()))
+    h += `<div class="clickable" data-act="raise:${c.id}" style="position:absolute;left:${c.x * cw}px;top:${c.y * ch}px;width:${c.w * cw}px;height:${c.h * ch}px;z-index:15"></div>`;
   return h + `</div>`;
 }
 
@@ -130,7 +133,6 @@ function cellHtml(c, cw, ch) {
   const back = isBack(c) && !U.editing, up = back && (U.raised || {})[c.id] > Date.now();
   const z = sel ? 1 : up ? 20 : 0, op = back && !up ? `opacity:${BACK_ALPHA};` : '';
   let h = `<div class="cell" data-cell="${c.id}" style="left:${c.x * cw}px;top:${c.y * ch}px;width:${c.w * cw}px;height:${c.h * ch}px;padding:${g}px;z-index:${z};${op}transition:opacity .25s"><div style="position:relative;width:${W}px;height:${H}px">${inner}`;
-  if (back && !up) h += `<div class="fill clickable" data-act="raise:${c.id}" style="position:absolute;inset:0;z-index:5"></div>`;
   if (U.editing) {
     h += `<div class="editov" data-edit="${c.id}" style="border-radius:${LOOK.corner}px;background:rgba(0,0,0,${sel ? .05 : .22});box-shadow:inset 0 0 0 ${sel ? 3 : 1}px ${sel ? LOOK.accent : 'rgba(255,255,255,.35)'}"></div>`;
     if (sel) h += `<div class="seltag" style="background:${rgba(LOOK.accentC, .85)}">${esc(wt.title(c.type))}</div><div class="handle" data-resize="${c.id}" style="background:${LOOK.accent}"><span class="mi" style="font-size:22px">open_in_full</span></div>`;
