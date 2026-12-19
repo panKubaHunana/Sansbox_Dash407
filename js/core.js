@@ -1,7 +1,7 @@
 'use strict';
 /* Sandbox Dash 407 – jádro: stav, vzhled, mřížka, rozložení ploch a data (kopie logiky z launcheru v rádiu). */
 
-const APP_VERSION = '3.0'; // vždy stejná jako verze Dash 407 v rádiu
+const APP_VERSION = '3.0.2'; // vždy stejná jako verze Dash 407 v rádiu
 const APP_BUILD = 1; // skryté číslo sestavení sandboxu – opravy jen v sandboxu, verze se nemění
 const SANDBOX_REPO = 'panKubaHunana/Sansbox_Dash407';
 const RADIO_REPO = 'panKubaHunana/Dashboard_Peugeot_407';
@@ -206,7 +206,11 @@ function load() {
     S.appearance = Object.assign({}, DEFAULT_APPEARANCE, o.appearance || {});
     S.prefs = Object.assign({ dataMode: 'snapshot', showBars: true, homeAddress: '', workAddress: '', musicApp: 'YouTube Music', navHeadingUp: true, autoFuel: true, testRoad: 'auto' }, o.prefs || {});
     return Array.isArray(S.pages) && S.pages.length > 0;
-  } catch (e) { return false; }
+  } catch (e) {
+    // Jako SafeFile.quarantine v rádiu (3.0.2): poškozený uložený stav se nepřepíše, odloží se stranou (tankování, servis, jízdy zůstanou k obnově).
+    try { const raw = localStorage.getItem(STORE_KEY); if (raw) localStorage.setItem(STORE_KEY + '_poskozeny', raw); } catch (e2) { }
+    return false;
+  }
 }
 function applyBaseline(b, keepPersonal) {
   S.rows = b.rows;
