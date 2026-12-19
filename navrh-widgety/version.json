@@ -23,7 +23,8 @@
     "Lišty Dash 407 jako ve 3.0.3 (spodní lišta přes lištu klimatizace, horní lišta, jedno ovládání lišt).",
     "Rychlá volba: klepnutí na její místo ji vyvolá navrch i pod widgety přes celou plochu (Hudba, Mapa, Jízda).",
     "Mapy: místo CARTO (nově chce API klíč) výchozí podklad Esri Silniční, bez klíče.",
-    "Lišty: tlačítka spodní lišty fungují – hlasitost +/−, YouTube Music, Mapy.com, Auto a signály, Claude a Tankování."
+    "Lišty: tlačítka spodní lišty fungují – hlasitost +/−, YouTube Music, Mapy.com, Auto a signály, Claude a Tankování.",
+    "Rychlá volba: pod jinými widgety není vidět, ve volných místech zůstává průhledná; klepnutí ji ukáže celou."
   ],
-  "build": 18
+  "build": 19
 }

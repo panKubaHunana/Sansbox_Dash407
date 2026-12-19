@@ -121,6 +121,25 @@ function pageHtml(slot, ab) {
   return h + `</div>`;
 }
 
+/** 6.0 (Kuba 19. 12.): Rychlá volba v pozadí není vidět tam, kde ji překrývá jiný widget; jinde zůstane průhledná.
+ *  Ořízne se na nezakryté čtverce mřížky (stejně jako UncoveredShape v Home.kt). */
+function backClip(c, cw, ch) {
+  const page = Layout.page(U.slot); if (!page) return '';
+  const others = page.cells.filter(o => o.id !== c.id && !isBack(o));
+  const cov = (x, y) => others.some(o => x >= o.x && x < o.x + o.w && y >= o.y && y < o.y + o.h);
+  let d = '', any = false;
+  for (let gx = 0; gx < c.w; gx++) {
+    let gy = 0;
+    while (gy < c.h) {
+      if (cov(c.x + gx, c.y + gy)) { any = true; gy++; continue; }
+      const s = gy; while (gy < c.h && !cov(c.x + gx, c.y + gy)) gy++;
+      d += `M${gx * cw} ${s * ch}H${(gx + 1) * cw}V${gy * ch}H${gx * cw}Z`;
+    }
+  }
+  if (!any) return '';
+  return d ? `clip-path:path('${d}');` : 'visibility:hidden;';
+}
+
 function cellHtml(c, cw, ch) {
   if (!WT[c.type]) return '';
   const g = LOOK.gap / 2;
@@ -131,7 +150,7 @@ function cellHtml(c, cw, ch) {
   const sel = U.editing && U.selected === c.id;
   // Rychlá volba v pozadí: průhledná pod ostatními; klepnutí ji na 3 s ukáže navrch (pak teprve vytáčí).
   const back = isBack(c) && !U.editing, up = back && (U.raised || {})[c.id] > Date.now();
-  const z = sel ? 1 : up ? 20 : 0, op = back && !up ? `opacity:${BACK_ALPHA};` : '';
+  const z = sel ? 1 : up ? 20 : 0, op = back && !up ? `opacity:${BACK_ALPHA};${backClip(c, cw, ch)}` : '';
   let h = `<div class="cell" data-cell="${c.id}" style="left:${c.x * cw}px;top:${c.y * ch}px;width:${c.w * cw}px;height:${c.h * ch}px;padding:${g}px;z-index:${z};${op}transition:opacity .25s"><div style="position:relative;width:${W}px;height:${H}px">${inner}`;
   if (U.editing) {
     h += `<div class="editov" data-edit="${c.id}" style="border-radius:${LOOK.corner}px;background:rgba(0,0,0,${sel ? .05 : .22});box-shadow:inset 0 0 0 ${sel ? 3 : 1}px ${sel ? LOOK.accent : 'rgba(255,255,255,.35)'}"></div>`;
