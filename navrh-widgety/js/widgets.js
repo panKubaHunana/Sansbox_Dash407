@@ -295,6 +295,23 @@ const W_RENDER = {
         `<div class="row" style="position:absolute;left:0;bottom:0;width:${cw}px;height:${botH}px">${col('Dojezd', CAR.rangeKm != null ? CAR.rangeKm : DASH, 'km')}${col('Průměr', t && t.avgL100 != null ? decimal(t.avgL100) : DASH, 'l/100')}${col('Rychlost', t && t.avgKmh != null ? t.avgKmh : DASH, 'km/h')}</div>`;
     });
   },
+  /* Kniha vozu (3.0.4): obsah plochy podle Kubova obrázku – tachometr, dnešní jízdy, poslední tankování, příští servis a tři tlačítka. */
+  CAR_BOOK(c, W, H) {
+    const b = bookData();
+    return card(W, H, { pad: 14, bg: metalBg() }, (cw, ch) => {
+      // Rozložení podle předlohy (obsah plochy ~ 740 × 640, šířka obsahu ~ 480); u = měřítko k ní.
+      const u = Math.max(0.3, Math.min(cw / 480, ch / 520));
+      const lab = (t, sz, col) => `<div class="nowrap" style="color:${col || '#AEB7C4'};font-size:${sz}px;letter-spacing:${sz * 0.12}px;text-transform:uppercase">${t}</div>`;
+      const row = (y, dot, l, v) => `<div class="row" style="position:absolute;left:${cw * 0.07}px;right:${cw * 0.07}px;top:${y}px;align-items:center">` +
+        `<div style="width:${12 * u}px;height:${12 * u}px;border-radius:50%;background:${dot};flex:none;margin-right:${16 * u}px"></div>` +
+        `<div style="flex:1;min-width:0">${lab(l, 13 * u, '#C9D1DC')}</div><div class="nowrap" style="color:#F2F5F9;font-size:${17 * u}px;font-weight:700">${esc(v)}</div></div>`;
+      const btn = (x, col, ic, act) => { const d = 92 * u; return `<div class="clickable" data-act="${act}" style="position:absolute;left:${x - d / 2}px;top:${ch - d - 6 * u}px;width:${d}px;height:${d}px;border-radius:50%;background:radial-gradient(circle at 50% 35%,#2A3340,#141A22);box-shadow:inset 0 0 0 ${2 * u}px ${col},0 4px 10px rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center">${icon(ic, 40 * u, col)}</div>`; };
+      return `<div style="position:absolute;left:0;top:0"><div class="nowrap" style="color:#F2F5F9;font-size:${34 * u}px;font-weight:800;line-height:1.1">KNIHA VOZU</div><div class="nowrap" style="color:#C9D1DC;font-size:${14 * u}px">Peugeot 407 SW · kniha jízd, tankování, servis</div></div>` +
+        `<div class="col" style="position:absolute;left:0;right:0;top:${ch * 0.17}px;align-items:center">${lab('Stav tachometru', 12 * u)}<div class="nowrap" style="margin-top:${12 * u}px"><span style="color:#F2F5F9;font-size:${30 * u}px;font-weight:700">${b.odo}</span><span style="color:#AEB7C4;font-size:${18 * u}px;margin-left:${8 * u}px">km</span></div></div>` +
+        row(ch * 0.37, '#4EA3F5', 'Dnes', b.today) + row(ch * 0.49, '#F5A623', 'Poslední tankování', b.fuel) + row(ch * 0.61, '#B48CF5', 'Příští servis', b.service) +
+        btn(cw / 2 - 130 * u, '#4EA3F5', 'menu_book', 'panel:LOGBOOK') + btn(cw / 2, '#F5A623', 'local_gas_station', 'panel:FUEL') + btn(cw / 2 + 130 * u, '#B48CF5', 'build', 'panel:SERVICE');
+    });
+  },
   /* ---------- Telefon ---------- */
   PHONE_DIAL(c, W, H) { return quickDial(W, H, false); },
   // 3.0.4: Rychlá volba kov – kovová tlačítka podle Kubovy předlohy (zadaný kontakt = zelené sklo, nezadaný = broušený kov).
@@ -398,6 +415,28 @@ function metalDial(sz, kind, ic, attrs) {
   const col = kind === 'green' ? '#FFFFFF' : ic === 'contacts' ? '#1E6FD9' : '#14C21F';
   return `<div class="clickable" ${attrs} style="position:relative;width:${sz}px;height:${sz}px;border-radius:${r}px;background:${frame};box-shadow:0 3px 8px rgba(0,0,0,.55)">` +
     `<div style="position:absolute;inset:${inset}px;border-radius:${ri}px;background:${inner};box-shadow:inset 0 1px 2px rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center">${icon(ic, sz * 0.5, col, kind === 'green' ? 'filter:drop-shadow(0 1px 1px rgba(0,0,0,.35))' : '')}</div></div>`;
+}
+
+/** Údaje pro Knihu vozu (stejně jako bookData v WidgetsNew.kt). */
+function jizdWord(n) { return n === 1 ? 'jízda' : n >= 2 && n <= 4 ? 'jízdy' : 'jízd'; }
+function bookData() {
+  const km = Service.currentKm();
+  const d0 = new Date(); d0.setHours(0, 0, 0, 0);
+  const today = S.drives.filter(d => d.start >= d0.getTime());
+  const dist = today.reduce((s, d) => s + d.distanceM, 0) / 1000;
+  const f = S.fuel.slice().sort((a, b) => b.date - a.date)[0];
+  const due = Service.mostUrgent();
+  let service = DASH;
+  if (due) {
+    const m = (due.line || '').split('<br>')[0];
+    service = due.label + (m ? ' · ' + m : '');
+  }
+  return {
+    odo: km != null ? km.toLocaleString('cs') : '—',
+    today: `${today.length} ${jizdWord(today.length)} · ${decimal(dist)} km`,
+    fuel: f ? `${new Date(f.date).getDate()}. ${new Date(f.date).getMonth() + 1}. · ${decimal(f.litres)} l` : DASH,
+    service
+  };
 }
 
 /** Iniciály: „Honza Novák“ → „HN“. Emoji (např. ❤️) zůstane jako znak. */
