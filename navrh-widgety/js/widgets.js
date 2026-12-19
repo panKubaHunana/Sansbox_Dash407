@@ -226,7 +226,7 @@ const W_RENDER = {
     // Barvy jako na předloze: zeleně v pořádku, červeně problém, šedě bez dat.
     const ok = CAR_OK, bad = CAR_BAD, none = P.Muted;
     const st = carStatus();
-    return card(W, H, { pad: 12, act: 'panel:CAR', noTitle: true }, (cw, ch) => {
+    return card(W, H, { pad: 12, noTitle: true }, (cw, ch) => {
       const f = clamp(Math.min(cw / 14, ch / 10.5, cw / 3 / 7.4), 8, 60);
       const block = f * 2.5;
       const item = (l, [v, col], w) => `<div class="col" style="width:${w}px;align-items:center;min-width:0"><div class="nowrap" style="color:#F2F5F9;font-size:${sp(f)};line-height:1.2">${l}</div><div class="nowrap" style="max-width:100%;color:${col};font-size:${sp(f * 0.9)};line-height:1.2">${esc(v)}</div></div>`;
@@ -241,7 +241,7 @@ const W_RENDER = {
   },
   CLOCK_WEATHER(c, W, H) {
     const now = new Date(), w = Weather;
-    return card(W, H, { pad: 12 }, (cw, ch) => {
+    return card(W, H, { pad: 12, act: 'cw:refresh' }, (cw, ch) => {
       const wide = cw >= ch * 1.45;
       const clockW = wide ? cw * 0.46 : cw, clockH = wide ? ch : ch * 0.42;
       const dateSp = clamp(Math.min(clockW / 13, clockH / 6), 11, 60);
@@ -279,7 +279,7 @@ const W_RENDER = {
     const trip = S.prefs.computerTrip === 2 ? 2 : 1;
     const t = trip === 2 ? CAR.trip2 : CAR.trip1;
     const odo = Service.currentKm();
-    return card(W, H, { pad: 12 }, (cw, ch) => {
+    return card(W, H, { pad: 12, act: 'odo:ask' }, (cw, ch) => {
       const lab = clamp(Math.min(cw / 22, ch / 18), 9, 40), val = lab * 2.1;
       const midH = lab * 1.3 + val * 0.95, botH = lab * 1.3 + val * 1.15;
       const bigH = Math.max(20, ch - midH - botH - lab);

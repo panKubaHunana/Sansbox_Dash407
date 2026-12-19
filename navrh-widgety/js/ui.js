@@ -112,7 +112,9 @@ function pageHtml(slot, ab) {
   if (!page.cells.length) {
     h += `<div class="col" style="position:absolute;inset:0;align-items:center;justify-content:center;padding:24px;pointer-events:none"><div style="color:${P.Text};font-size:${20 * LOOK.textScale}px;font-weight:500">Plocha „${esc(page.name)}“ je prázdná</div><div style="color:${P.Muted};font-size:${15 * LOOK.textScale}px">${U.editing ? 'Klepni na + a přidej widget' : 'V Menu klepni na Rozložení a přidej widgety'}</div></div>`;
   }
-  for (const c of page.cells) h += cellHtml(c, cw, ch);
+  // Widgety v pozadí (Rychlá volba) se kreslí první, ostatní leží přes ně.
+  for (const c of page.cells.filter(isBack)) h += cellHtml(c, cw, ch);
+  for (const c of page.cells.filter(c => !isBack(c))) h += cellHtml(c, cw, ch);
   return h + `</div>`;
 }
 
@@ -124,7 +126,11 @@ function cellHtml(c, cw, ch) {
   let inner = '';
   try { inner = W_RENDER[c.type](c, W, H, U.editing); } catch (e) { inner = `<div style="color:red;font-size:12px">${esc(e.message)}</div>`; console.error(e); }
   const sel = U.editing && U.selected === c.id;
-  let h = `<div class="cell" data-cell="${c.id}" style="left:${c.x * cw}px;top:${c.y * ch}px;width:${c.w * cw}px;height:${c.h * ch}px;padding:${g}px;z-index:${sel ? 1 : 0}"><div style="position:relative;width:${W}px;height:${H}px">${inner}`;
+  // Rychlá volba v pozadí: průhledná pod ostatními; klepnutí ji na 3 s ukáže navrch (pak teprve vytáčí).
+  const back = isBack(c) && !U.editing, up = back && (U.raised || {})[c.id] > Date.now();
+  const z = sel ? 1 : up ? 20 : 0, op = back && !up ? `opacity:${BACK_ALPHA};` : '';
+  let h = `<div class="cell" data-cell="${c.id}" style="left:${c.x * cw}px;top:${c.y * ch}px;width:${c.w * cw}px;height:${c.h * ch}px;padding:${g}px;z-index:${z};${op}transition:opacity .25s"><div style="position:relative;width:${W}px;height:${H}px">${inner}`;
+  if (back && !up) h += `<div class="fill clickable" data-act="raise:${c.id}" style="position:absolute;inset:0;z-index:5"></div>`;
   if (U.editing) {
     h += `<div class="editov" data-edit="${c.id}" style="border-radius:${LOOK.corner}px;background:rgba(0,0,0,${sel ? .05 : .22});box-shadow:inset 0 0 0 ${sel ? 3 : 1}px ${sel ? LOOK.accent : 'rgba(255,255,255,.35)'}"></div>`;
     if (sel) h += `<div class="seltag" style="background:${rgba(LOOK.accentC, .85)}">${esc(wt.title(c.type))}</div><div class="handle" data-resize="${c.id}" style="background:${LOOK.accent}"><span class="mi" style="font-size:22px">open_in_full</span></div>`;
@@ -327,8 +333,8 @@ function cellOf(id) { return Layout.page(U.slot).cells.find(c => c.id === id); }
 function addWidget(type) {
   const page = Layout.page(U.slot === 'MENU' ? 'CENTER' : U.slot);
   if (U.slot === 'MENU') U.slot = 'CENTER';
-  let w = wt.w(type), h = wt.h(type), spot = Layout.findSpace(page.cells, w, h);
-  while (!spot && (w > wt.minW(type) || h > wt.minH(type))) { if (h > wt.minH(type)) h--; else w--; spot = Layout.findSpace(page.cells, w, h); }
+  let w = wt.w(type), h = wt.h(type), spot = Layout.findSpace(page.cells, w, h, type);
+  while (!spot && (w > wt.minW(type) || h > wt.minH(type))) { if (h > wt.minH(type)) h--; else w--; spot = Layout.findSpace(page.cells, w, h, type); }
   if (!spot) { toast(`Na ploše „${page.name}“ není místo. Zmenši nebo smaž jiný widget.`); return; }
   const cell = { id: newId(), type, x: spot[0], y: spot[1], w, h, scale: 1 };
   U.undo.push([page.slot, page.cells]);

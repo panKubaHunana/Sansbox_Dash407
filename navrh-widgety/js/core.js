@@ -2,7 +2,7 @@
 /* Sandbox Dash 407 – jádro: stav, vzhled, mřížka, rozložení ploch a data (kopie logiky z launcheru v rádiu). */
 
 const APP_VERSION = '3.0.4'; // vždy stejná jako verze Dash 407 v rádiu
-const APP_BUILD = 5;
+const APP_BUILD = 6;
 /* Lišty: jedno nastavení pro horní i spodní. 'radio' = lišta výrobce, 'dash' = lišta Dash 407 přes ni, 'hidden' = skrytá.
    Dřívější volba showBars se převede. */
 function barMode(which) {
@@ -120,6 +120,8 @@ function fontCss(id) {
 
 /* ---------------- Mřížka a rozložení (Layout.kt) ---------------- */
 const COLS = 24;
+/** Rychlá volba v pozadí: průhlednost v klidu a jak dlouho zůstane navrchu po klepnutí. */
+const BACK_ALPHA = 0.3, RAISE_MS = 3000;
 const SLOTS = {
   CENTER: { dx: 0, dy: 0, where: 'uprostřed' }, UP: { dx: 0, dy: -1, where: 'nahoře' }, DOWN: { dx: 0, dy: 1, where: 'dole' },
   LEFT: { dx: -1, dy: 0, where: 'vlevo' }, RIGHT: { dx: 1, dy: 0, where: 'vpravo' }, MENU: { dx: 0, dy: 2, where: 'menu' }
@@ -132,6 +134,11 @@ const Grid = {
 function edge(v, from, to) { return Math.floor((v * to + Math.floor(from / 2)) / from); }
 function scaleRows(c, from, to) { const y = edge(c.y, from, to); return Object.assign({}, c, { y, h: Math.max(1, edge(c.y + c.h, from, to) - y) }); }
 function overlaps(a, b) { return a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h; }
+/** 3.0.4: widgety „v pozadí“ (Rychlá volba): leží pod ostatními, ostatní se přes ně smí položit. */
+const BACK_TYPES = new Set(['PHONE_DIAL', 'PHONE_DIAL_METAL']);
+const isBack = c => !!c && BACK_TYPES.has(c.type);
+/** Překážejí si dva widgety? Widget v pozadí nepřekáží nikomu a nikdo nepřekáží jemu. */
+function blocks(a, b) { return !isBack(a) && !isBack(b) && overlaps(a, b); }
 let idCounter = 0;
 function newId() { return 'w' + Date.now().toString(36) + (idCounter++); }
 
@@ -184,14 +191,16 @@ const Layout = {
   setCells(slot, cells) { S.pages = S.pages.map(p => p.slot === slot ? Object.assign({}, p, { cells }) : p); save(); },
   rename(slot, name) { S.pages = S.pages.map(p => p.slot === slot ? Object.assign({}, p, { name: name.trim() || p.name }) : p); save(); },
   setEnabled(slot, en) { S.pages = S.pages.map(p => p.slot === slot ? Object.assign({}, p, { enabled: en || slot === 'CENTER' }) : p); save(); },
-  findSpace(cells, w, h) {
-    for (let y = 0; y <= S.rows - h; y++) for (let x = 0; x <= COLS - w; x++) {
-      const probe = { x, y, w, h };
-      if (!cells.some(c => overlaps(c, probe))) return [x, y];
-    }
+  findSpace(cells, w, h, type) {
+    // Nejdřív úplně volné místo; widget v pozadí (i přes něj) smí kamkoli, kde nepřekryje jiný widget v pozadí.
+    for (const test of [overlaps, (a, b) => isBack({ type }) ? isBack(a) && overlaps(a, b) : blocks(a, b)])
+      for (let y = 0; y <= S.rows - h; y++) for (let x = 0; x <= COLS - w; x++) {
+        const probe = { x, y, w, h, type };
+        if (!cells.some(c => test(c, probe))) return [x, y];
+      }
     return null;
   },
-  fits(cells, c) { return c.x >= 0 && c.y >= 0 && c.w >= 1 && c.h >= 1 && c.x + c.w <= COLS && c.y + c.h <= S.rows && !cells.some(o => o.id !== c.id && overlaps(o, c)); },
+  fits(cells, c) { return c.x >= 0 && c.y >= 0 && c.w >= 1 && c.h >= 1 && c.x + c.w <= COLS && c.y + c.h <= S.rows && !cells.some(o => o.id !== c.id && blocks(o, c)); },
   setRows(rows) {
     const old = S.rows;
     if (rows === old || rows < 8) return;

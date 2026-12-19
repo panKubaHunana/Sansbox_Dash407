@@ -270,7 +270,7 @@ function act(name, el) {
     case 'copy': {
       const page = Layout.page(U.slot), sel = page.cells.find(x => x.id === U.selected);
       if (!sel) { toast('Nejdřív klepni na widget'); return; }
-      const spot = Layout.findSpace(page.cells, sel.w, sel.h);
+      const spot = Layout.findSpace(page.cells, sel.w, sel.h, sel.type);
       if (!spot) { toast('Na ploše není místo pro kopii'); return; }
       const cp = Object.assign({}, sel, { id: newId(), x: spot[0], y: spot[1] });
       U.undo.push([U.slot, page.cells]); Layout.setCells(U.slot, page.cells.concat([cp])); U.selected = cp.id; render(); return;
@@ -301,6 +301,20 @@ function act(name, el) {
     case 'intro': if (b === 'preview') { closePanel(); showIntro(true); } return;
     /* widgety */
     case 'comp': S.prefs.computerTrip = +b === 2 ? 2 : 1; save(); render(); return;
+    case 'raise': // Rychlá volba v pozadí: navrch na 3 sekundy
+      U.raised = U.raised || {}; U.raised[b] = Date.now() + RAISE_MS; render();
+      setTimeout(() => { if ((U.raised[b] || 0) <= Date.now()) { delete U.raised[b]; render(); } }, RAISE_MS + 30);
+      return;
+    case 'cw': // Hodiny a počasí: aktualizovat počasí
+      toast('Aktualizuji počasí…'); Weather.at = 0; refreshWeather(true).then(() => render()); return;
+    case 'odo':
+      if (b === 'ask') dialog('Stav tachometru', `<div style="margin-bottom:8px">Zadej aktuální stav tachometru podle přístrojové desky.</div><input class="tf" id="odoIn" type="number" inputmode="numeric" value="${Service.currentKm() || ''}" placeholder="km">`, [['Zrušit', 'dialog:dismiss'], ['Uložit', 'odo:save', true]]);
+      else if (b === 'save') {
+        const v = Math.round(+((document.getElementById('odoIn') || {}).value || 0));
+        if (!(v > 0 && v < 2000000)) { toast('Zadej stav tachometru v km'); return; }
+        S.odometer = v; save(); closeDialog(); toast('Tachometr uložen: ' + v.toLocaleString('cs') + ' km'); render();
+      }
+      return;
     case 'trip':
       if (b === 'confirm') dialog('Ukončit jízdu?', 'Jízda se zapíše do Knihy jízd. Při dalším rozjezdu začne nová jízda a ujeto, průměr, maximum a začátek se vynulují.', [['Zrušit', 'dlgclose'], ['Ukončit', 'trip:end']]);
       else if (b === 'end') { Trip.endDrive(); S.trip = Trip.fresh(Date.now()); save(); U.dialog = null; render(); refreshPanel(); }
