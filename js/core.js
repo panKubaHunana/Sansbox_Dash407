@@ -1,8 +1,17 @@
 'use strict';
 /* Sandbox Dash 407 – jádro: stav, vzhled, mřížka, rozložení ploch a data (kopie logiky z launcheru v rádiu). */
 
-const APP_VERSION = '3.0.2'; // vždy stejná jako verze Dash 407 v rádiu
-const APP_BUILD = 1; // skryté číslo sestavení sandboxu – opravy jen v sandboxu, verze se nemění
+const APP_VERSION = '6.0'; // vždy stejná jako verze Dash 407 v rádiu
+const APP_BUILD = 1;
+/* Lišty: jedno nastavení pro horní i spodní. 'radio' = lišta výrobce, 'dash' = lišta Dash 407 přes ni, 'hidden' = skrytá.
+   Dřívější volba showBars se převede. */
+function barMode(which) {
+  const v = S.prefs[which === 'top' ? 'topBar' : 'bottomBar'];
+  if (v === 'radio' || v === 'dash' || v === 'hidden') return v;
+  return S.prefs.showBars === false ? 'hidden' : 'radio';
+}
+const topShown = () => barMode('top') !== 'hidden';
+const bottomShown = () => barMode('bottom') !== 'hidden'; // skryté číslo sestavení sandboxu – opravy jen v sandboxu, verze se nemění
 const SANDBOX_REPO = 'panKubaHunana/Sansbox_Dash407';
 const RADIO_REPO = 'panKubaHunana/Dashboard_Peugeot_407';
 const SCREEN_W = 768, SCREEN_H = 1024, TOP_BAR = 174, BOTTOM_BAR = 170;
@@ -10,8 +19,10 @@ const DASH = '–';
 const HK_LAT = 50.2092, HK_LON = 15.8328;
 /** Náhled návrhu (složka navrh/) má vlastní uložený stav, aby nepřepsal stav rádia. */
 const IS_PROPOSAL = /\/navrh\//.test(location.pathname);
+const IS_BAR_PREVIEW = /\/navrh-spodni-lista(?:\/|$)/.test(location.pathname);
+const IS_WIDGET_PREVIEW = /\/navrh-widgety(?:\/|$)/.test(location.pathname);
 // Návrat na 3.0 (19. 12. 2026): vlastní klíč, aby 3.0 nečetla uložený stav novějších verzí (5.x) a ten zůstal netknutý.
-const STORE_KEY = IS_PROPOSAL ? 'sbx407_navrh_v1' : 'sbx407_v30_obnova';
+const STORE_KEY = IS_PROPOSAL ? 'sbx407_navrh_v1' : IS_WIDGET_PREVIEW ? 'sbx407_v30_widgety' : IS_BAR_PREVIEW ? 'sbx407_v30_spodni_lista' : 'sbx407_v30_obnova';
 
 /* ---------------- Formátování (česky) ---------------- */
 const pad2 = n => String(n).padStart(2, '0');
@@ -33,13 +44,12 @@ function rgba(c, alpha) { return `rgba(${c.r},${c.g},${c.b},${alpha == null ? c.
 function hex(h) { return { r: parseInt(h.slice(1, 3), 16), g: parseInt(h.slice(3, 5), 16), b: parseInt(h.slice(5, 7), 16), a: 1 }; }
 function lerpC(a, b, t) { return { r: Math.round(a.r + (b.r - a.r) * t), g: Math.round(a.g + (b.g - a.g) * t), b: Math.round(a.b + (b.b - a.b) * t), a: 1 }; }
 
-const DEFAULT_APPEARANCE = { accent: 0xFF4FC3F7, background: 0, cardAlpha: 0.72, corner: 22, gap: 8, border: true, textScale: 1, animations: true, titles: true, darkMap: true, mapStyle: 'carto_voyager', seconds: false, cardTint: false, theme: 'dark', font: 'default', intro: true, introStyle: 'photo', introSeconds: 4 };
+const DEFAULT_APPEARANCE = { accent: 0xFF4FC3F7, background: 7, cardAlpha: 0, corner: 22, gap: 8, border: false, textScale: 1, animations: true, titles: true, darkMap: true, mapStyle: 'esri_street', seconds: false, cardTint: false, theme: 'dark', font: 'default', intro: true, introStyle: 'photo', introSeconds: 4 };
 const ACCENTS = [0xFF4FC3F7, 0xFF3D8BFF, 0xFF7C4DFF, 0xFFE040FB, 0xFFFF4081, 0xFFFF5252, 0xFFFF9100, 0xFFFFD600, 0xFF69F0AE, 0xFF1DE9B6, 0xFF00E5FF, 0xFFECEFF1];
-const BACKGROUND_NAMES = ['Noc', 'Polární záře', 'Grafit', 'Černá', 'Půlnoční modrá', 'Západ slunce', 'Les'];
+const BACKGROUND_NAMES = ['Noc', 'Polární záře', 'Grafit', 'Černá', 'Půlnoční modrá', 'Západ slunce', 'Les', 'Broušený kov'];
 const FONTS = [['default', 'Výchozí (Roboto)'], ['condensed', 'Úzké'], ['light', 'Tenké'], ['medium', 'Střední'], ['serif', 'Patkové'], ['mono', 'Neproporcionální'], ['casual', 'Hravé']];
 const MAP_SOURCES = [
   ['basic', 'Základní', 'Mapy.com', true], ['outdoor', 'Turistická', 'Mapy.com', true], ['winter', 'Zimní', 'Mapy.com', true], ['aerial', 'Letecká', 'Mapy.com', true],
-  ['carto_voyager', 'Voyager', 'CARTO'], ['carto_dark', 'Tmavá', 'CARTO'], ['carto_light', 'Světlá', 'CARTO'],
   ['esri_street', 'Silniční', 'Esri'], ['esri_sat', 'Satelit', 'Esri'], ['osm', 'OpenStreetMap', 'Open source'], ['otm', 'OpenTopoMap', 'Open source'],
   ['g_roadmap', 'Google mapa', 'Google', true], ['g_satellite', 'Google satelit', 'Google', true], ['g_terrain', 'Google terén', 'Google', true]
 ];
@@ -64,13 +74,17 @@ function computeLook() {
     card: rgba(base, a.cardAlpha), cardHigh: rgba(high, Math.min(1, a.cardAlpha + 0.15)),
     border: a.border ? (light ? 'rgba(0,0,0,.10)' : 'rgba(255,255,255,.08)') : null,
     corner: a.corner, gap: a.gap, titles: a.titles, animations: a.animations, darkMap: a.darkMap, mapStyle: a.mapStyle, seconds: a.seconds,
-    background: a.background, textScale: a.textScale
+    background: a.background, textScale: a.textScale,
+    // 3.0.4: průhledné widgety – hodnoty a ikony leží přímo na pozadí aplikace (bez karet).
+    bare: a.cardAlpha <= 0.001
   };
   document.documentElement.style.setProperty('--accent', LOOK.accent);
 }
 const tA = a => `rgba(${P.TextRGB},${a})`;
 
 function backgroundCss(i, light) {
+  // 3.0.4: broušený kov přes celou obrazovku 768 × 1024 (stejný obrázek jako v rádiu res/drawable-nodpi/kov_pozadi.jpg).
+  if (i === 7) return "#2A3038 url('assets/kov_pozadi.jpg') 0 0 / 768px 1024px no-repeat";
   const acc = LOOK ? LOOK.accentC : argb(0xFF4FC3F7);
   const c = x => rgba(x, 1);
   if (light) switch (i) {
@@ -105,6 +119,10 @@ function fontCss(id) {
 
 /* ---------------- Mřížka a rozložení (Layout.kt) ---------------- */
 const COLS = 24;
+/** Rychlá volba v pozadí: průhlednost v klidu a jak dlouho zůstane navrchu po klepnutí. */
+const BACK_ALPHA = 0.3, RAISE_MS = 3000;
+/** Jak dlouho podržet prst na ploše pro vstup do úprav (3.0.4). */
+const EDIT_HOLD_MS = 2000;
 const SLOTS = {
   CENTER: { dx: 0, dy: 0, where: 'uprostřed' }, UP: { dx: 0, dy: -1, where: 'nahoře' }, DOWN: { dx: 0, dy: 1, where: 'dole' },
   LEFT: { dx: -1, dy: 0, where: 'vlevo' }, RIGHT: { dx: 1, dy: 0, where: 'vpravo' }, MENU: { dx: 0, dy: 2, where: 'menu' }
@@ -117,6 +135,11 @@ const Grid = {
 function edge(v, from, to) { return Math.floor((v * to + Math.floor(from / 2)) / from); }
 function scaleRows(c, from, to) { const y = edge(c.y, from, to); return Object.assign({}, c, { y, h: Math.max(1, edge(c.y + c.h, from, to) - y) }); }
 function overlaps(a, b) { return a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h; }
+/** 3.0.4: widgety „v pozadí“ (Rychlá volba): leží pod ostatními, ostatní se přes ně smí položit. */
+const BACK_TYPES = new Set(['PHONE_DIAL', 'PHONE_DIAL_METAL']);
+const isBack = c => !!c && BACK_TYPES.has(c.type);
+/** Překážejí si dva widgety? Widget v pozadí nepřekáží nikomu a nikdo nepřekáží jemu. */
+function blocks(a, b) { return !isBack(a) && !isBack(b) && overlaps(a, b); }
 let idCounter = 0;
 function newId() { return 'w' + Date.now().toString(36) + (idCounter++); }
 
@@ -127,26 +150,38 @@ const WT = {
   DIRECTIONS: ['Navigační pokyny', 'Další manévr z Mapy.com, cíl a příjezd, rychlé cíle Domů a Práce', 'NAVIGATION', 2, 3, 2, 2],
   SPEED_LIMIT: ['Povolená rychlost', 'Omezení na silnici, kde jedeš (OpenStreetMap)', 'NAVIGATION', 1, 2, 1, 2],
   COMPASS: ['Kompas', 'Směr jízdy, nadmořská výška a rychlost z GPS', 'NAVIGATION', 2, 3, 1, 2],
-  GPS: ['GPS', 'Satelity, přesnost, výška a stáří polohy', 'NAVIGATION', 2, 3, 2, 2],
-  SPEED: ['Navigace', 'Velká rychlost z GPS, spotřeba a dojezd z auta, příjezd do cíle a zbývající km', 'NAVIGATION', 2, 3, 1, 2],
   SPEED_GAUGE: ['Rychloměr a spotřeba', 'Obloukový rychloměr a pod ním okamžitá a průměrná spotřeba, ujeto a dojezd z auta', 'DRIVING', 2, 4, 2, 2],
-  TRIP: ['Jízda', 'Ujetá vzdálenost, čas, průměr, maximum, odhad paliva a ceny', 'DRIVING', 2, 3, 2, 2],
   GFORCE: ['Přetížení', 'Boční a podélné přetížení v g se špičkami', 'DRIVING', 2, 3, 2, 2],
   PERF: ['Časomíra', '0–50, 0–100 km/h a 400 m s pevným startem', 'DRIVING', 4, 3, 2, 2],
   TRIP_COMPUTER: ['Jízda', 'Ujeto, čas v pohybu, průměrná a nejvyšší rychlost, začátek, počet jízd a průměrná spotřeba; podržením vynuluješ', 'VEHICLE', 2, 6, 2, 4],
-  CAR_COMPUTER: ['Palubní počítač', 'Okamžitá spotřeba, dojezd a průměr z auta', 'VEHICLE', 2, 4, 2, 2],
-  DOORS: ['Stav vozu', 'Auto shora s dveřmi, výstrahy, světla, ruční brzda a napětí', 'VEHICLE', 2, 4, 2, 2],
-  VOLTAGE: ['Napětí', 'Napětí palubní sítě a spojení s autem', 'VEHICLE', 2, 2, 1, 2],
   CAR_APPS: ['Zvuk, volant, klima', 'Rychlé zkratky: DSP a ekvalizér, učení tlačítek na volantu, klimatizace, nastavení vozu', 'VEHICLE', 4, 2, 2, 1],
   SERVICE: ['Servis', 'Nejbližší termín z servisní knížky: olej, filtry, brzdy', 'VEHICLE', 2, 2, 2, 2],
   FUEL: ['Spotřeba z tankování', 'Dlouhodobý průměr a poslední nádrž', 'VEHICLE', 2, 2, 2, 2],
   CLOCK: ['Hodiny', 'Čas a datum', 'INFO', 4, 2, 1, 1],
-  WEATHER: ['Počasí', 'Aktuální teplota a předpověď na 5 dní v místě, kde jsi', 'INFO', 2, 3, 2, 2],
   MEDIA: ['Právě hraje', 'Skladba, obal alba a ovládání přehrávání', 'MEDIA', 2, 3, 2, 2],
   PHONE_DIAL: ['Rychlá volba', 'Pět kontaktů v zelených kolečkách se jménem a seznam kontaktů, volání jedním klepnutím', 'PHONE', 1, 7, 1, 1],
-  DOCK: ['Dok aplikací', 'Oblíbené aplikace na jedno klepnutí', 'MEDIA', 4, 2, 1, 1]
+  DOCK: ['Dok aplikací', 'Oblíbené aplikace na jedno klepnutí', 'MEDIA', 4, 2, 1, 1],
+  /* Nové widgety 3.0.4 (podle Kubových obrázků 19. 12. 2026). */
+  PEUGEOT_407SW: ['Peugeot 407SW', 'Auto shora, výstrahy, napětí, ruční brzda a světla – zeleně v pořádku, červeně problém', 'VEHICLE', 2, 5, 2, 3],
+  CLOCK_WEATHER: ['Hodiny a počasí', 'Velký čas a datum, teplota, stav počasí a předpověď na 5 dní', 'INFO', 4, 3, 2, 2],
+  PHONE_DIAL_METAL: ['Rychlá volba kov', 'Stejné kontakty jako Rychlá volba na lesklých kovových tlačítkách, prázdné místo „Nezadáno“', 'PHONE', 1, 7, 1, 1],
+  CAR_BOOK: ['Kniha vozu', 'Stav tachometru, dnešní jízdy, poslední tankování a příští servis; tlačítka Kniha jízd, Tankování a Servis – navržené přes celou plochu', 'VEHICLE', 4, 12, 2, 4],
+  NAV_QUICK: ['Domů a Práce', 'Rychlá navigace domů nebo do práce – nízký proužek přes celou šířku, např. pod okno Navigace', 'NAVIGATION', 4, 2, 2, 1],
+  COMPUTER: ['Počítač', 'Rychlost, tachometr a palubní počítač auta: Trip 1 / Trip 2, dojezd, průměrná spotřeba a rychlost', 'VEHICLE', 2, 4, 2, 3]
 };
-const RETIRED = ['CAR_COMPUTER', 'TRIP'];
+/* Odstraněné widgety (Kuba schválil 19. 12. 2026) a čím se na plochách nahradí. */
+const REPLACED = { DOORS: 'PEUGEOT_407SW', VOLTAGE: 'PEUGEOT_407SW', SPEED: 'SPEED_GAUGE', GPS: 'COMPASS', WEATHER: 'CLOCK_WEATHER', CAR_COMPUTER: 'COMPUTER', TRIP: 'TRIP_COMPUTER' };
+function migrateTypes(pages) {
+  return pages.map(p => {
+    // Napětí na ploše, kde už je Stav vozu, by dalo dvakrát Peugeot 407SW – dostane Počítač.
+    const hasCar = p.cells.some(c => c.type === 'DOORS' || c.type === 'PEUGEOT_407SW');
+    return Object.assign({}, p, { cells: p.cells.map(c => {
+      const to = c.type === 'VOLTAGE' && hasCar ? 'COMPUTER' : REPLACED[c.type];
+      return to ? Object.assign({}, c, { type: to }) : c;
+    }) });
+  });
+}
+const RETIRED = [];
 const wt = {
   title: t => WT[t][0], desc: t => WT[t][1], cat: t => WT[t][2],
   w: t => Grid.col(WT[t][3]), h: t => Grid.row(WT[t][4]),
@@ -158,14 +193,16 @@ const Layout = {
   setCells(slot, cells) { S.pages = S.pages.map(p => p.slot === slot ? Object.assign({}, p, { cells }) : p); save(); },
   rename(slot, name) { S.pages = S.pages.map(p => p.slot === slot ? Object.assign({}, p, { name: name.trim() || p.name }) : p); save(); },
   setEnabled(slot, en) { S.pages = S.pages.map(p => p.slot === slot ? Object.assign({}, p, { enabled: en || slot === 'CENTER' }) : p); save(); },
-  findSpace(cells, w, h) {
-    for (let y = 0; y <= S.rows - h; y++) for (let x = 0; x <= COLS - w; x++) {
-      const probe = { x, y, w, h };
-      if (!cells.some(c => overlaps(c, probe))) return [x, y];
-    }
+  findSpace(cells, w, h, type) {
+    // Nejdřív úplně volné místo; widget v pozadí (i přes něj) smí kamkoli, kde nepřekryje jiný widget v pozadí.
+    for (const test of [overlaps, (a, b) => isBack({ type }) ? isBack(a) && overlaps(a, b) : blocks(a, b)])
+      for (let y = 0; y <= S.rows - h; y++) for (let x = 0; x <= COLS - w; x++) {
+        const probe = { x, y, w, h, type };
+        if (!cells.some(c => test(c, probe))) return [x, y];
+      }
     return null;
   },
-  fits(cells, c) { return c.x >= 0 && c.y >= 0 && c.w >= 1 && c.h >= 1 && c.x + c.w <= COLS && c.y + c.h <= S.rows && !cells.some(o => o.id !== c.id && overlaps(o, c)); },
+  fits(cells, c) { return c.x >= 0 && c.y >= 0 && c.w >= 1 && c.h >= 1 && c.x + c.w <= COLS && c.y + c.h <= S.rows && !cells.some(o => o.id !== c.id && blocks(o, c)); },
   setRows(rows) {
     const old = S.rows;
     if (rows === old || rows < 8) return;
@@ -175,7 +212,7 @@ const Layout = {
   },
   /** Stav rádia (radio-state.json) převedený na aktuální počet řádků. */
   fromBaseline(b) {
-    return b.pages.map(p => Object.assign({}, p, { cells: p.cells.map(c => scaleRows(Object.assign({ scale: 1 }, c), b.rows, S.rows)) }));
+    return migrateTypes(b.pages.map(p => Object.assign({}, p, { cells: p.cells.map(c => scaleRows(Object.assign({ scale: 1 }, c), b.rows, S.rows)) })));
   }
 };
 
@@ -193,7 +230,7 @@ const U = { panel: null, editing: false, slot: 'CENTER', selected: null, showGri
 function save() {
   try {
     const o = {};
-    for (const k of ['pages', 'rows', 'appearance', 'quickDial', 'favorites', 'prefs', 'fuel', 'service', 'drives', 'trip', 'odometer', 'warningLabels', 'baseAt', 'seenVersion', 'dismissedRadio', 'sendDraft', 'seenProposal']) o[k] = S[k];
+    for (const k of ['pages', 'rows', 'appearance', 'quickDial', 'favorites', 'prefs', 'fuel', 'service', 'drives', 'trip', 'odometer', 'odoTrip', 'warningLabels', 'baseAt', 'seenVersion', 'dismissedRadio', 'sendDraft', 'seenProposal']) o[k] = S[k];
     localStorage.setItem(STORE_KEY, JSON.stringify(o));
   } catch (e) { /* neuloženo */ }
 }
@@ -205,6 +242,9 @@ function load() {
     Object.assign(S, o);
     S.appearance = Object.assign({}, DEFAULT_APPEARANCE, o.appearance || {});
     S.prefs = Object.assign({ dataMode: 'snapshot', showBars: true, homeAddress: '', workAddress: '', musicApp: 'YouTube Music', navHeadingUp: true, autoFuel: true, testRoad: 'auto' }, o.prefs || {});
+    if (Array.isArray(S.pages)) S.pages = migrateTypes(S.pages);
+    if (String(S.appearance.mapStyle || '').startsWith('carto')) S.appearance.mapStyle = 'esri_street'; // CARTO chce API klíč
+    if (!S.prefs.kov304) { S.prefs.kov304 = true; Object.assign(S.appearance, { background: 7, cardAlpha: 0, border: false }); }
     return Array.isArray(S.pages) && S.pages.length > 0;
   } catch (e) {
     // Jako SafeFile.quarantine v rádiu (3.0.2): poškozený uložený stav se nepřepíše, odloží se stranou (tankování, servis, jízdy zůstanou k obnově).
@@ -214,7 +254,7 @@ function load() {
 }
 function applyBaseline(b, keepPersonal) {
   S.rows = b.rows;
-  S.pages = b.pages.map(p => Object.assign({}, p, { cells: p.cells.map(c => Object.assign({ scale: 1 }, c)) }));
+  S.pages = migrateTypes(b.pages.map(p => Object.assign({}, p, { cells: p.cells.map(c => Object.assign({ scale: 1 }, c)) })));
   S.appearance = Object.assign({}, DEFAULT_APPEARANCE, b.appearance);
   if (!keepPersonal || !S.quickDial.length) S.quickDial = (b.quickDial || []).map(c => Object.assign({}, c));
   S.baseAt = b.capturedAt;

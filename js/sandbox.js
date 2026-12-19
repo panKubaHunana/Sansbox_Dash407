@@ -100,7 +100,7 @@ function renderSandboxBar() {
   const n = computeChanges().length;
   const modes = { snapshot: 'Snímek z rádia', demo: 'Ukázková jízda', off: 'Bez auta' };
   const pv = Prop.data ? Prop.data.version : '';
-  const key = [n, S.prefs.dataMode, S.prefs.showBars, Upd.available ? Upd.remote.version + Upd.remote.build : '', Upd.radioNewer, U.editing, pv, Prop.released, Upd.radioLatest].join('|');
+  const key = [n, S.prefs.dataMode, Upd.available ? Upd.remote.version + Upd.remote.build : '', Upd.radioNewer, U.editing, pv, Prop.released, Upd.radioLatest].join('|');
   if (bar.dataset.key === key) return;
   bar.dataset.key = key;
   let h = '';
@@ -113,8 +113,7 @@ function renderSandboxBar() {
     h += `<button class="sb${n ? ' hot' : ''}" data-sb="send"><span class="mi">send</span>Odeslat změny${n ? ` <span class="badge">${n}</span>` : ''}</button>` +
       `<button class="sb${Upd.available || Upd.radioNewer ? ' hot' : ''}" data-sb="update"><span class="mi">system_update</span>Aktualizace${Upd.available || Upd.radioNewer ? ' <span class="badge">!</span>' : ''}</button>`;
   }
-  h += `<button class="sb" data-sb="mode"><span class="mi">directions_car</span>${modes[S.prefs.dataMode]}</button>` +
-    `<button class="sb" data-sb="bars"><span class="mi">${S.prefs.showBars ? 'web_asset' : 'crop_free'}</span>Lišty ${S.prefs.showBars ? 'zapnuté' : 'skryté'}</button>`;
+  h += `<button class="sb" data-sb="mode"><span class="mi">directions_car</span>${modes[S.prefs.dataMode]}</button>`;
   if (!IS_PROPOSAL) h += `<button class="sb" data-sb="reset"><span class="mi">restart_alt</span>Stav rádia</button>`;
   h += `<div class="sbinfo">${IS_PROPOSAL ? 'Návrh ' + esc(pv || APP_VERSION) + ' · rádio ' + esc(Upd.radioLatest || '?') : 'Sandbox ' + APP_VERSION + ' · rádio ' + (S.baseline ? S.baseline.radioVersion : '?') + (Upd.radioLatest ? ' (GitHub ' + Upd.radioLatest + ')' : '')}</div>`;
   bar.innerHTML = h;
@@ -355,7 +354,6 @@ function onSandboxButton(id) {
   else if (id === 'send') openSend();
   else if (id === 'update') Upd.check(true);
   else if (id === 'mode') { const order = ['snapshot', 'demo', 'off']; S.prefs.dataMode = order[(order.indexOf(S.prefs.dataMode) + 1) % 3]; demoT = 0; save(); carTick(); render(); toast({ snapshot: 'Data: snímek z rádia 15. 11.', demo: 'Data: ukázková jízda', off: 'Data: bez auta' }[S.prefs.dataMode]); }
-  else if (id === 'bars') { S.prefs.showBars = !S.prefs.showBars; save(); render(); }
   else if (id === 'reset') dialog('Vrátit stav rádia?', 'Rozložení všech ploch a vzhled se vrátí přesně podle rádia. Neodeslané změny se ztratí.', [['Zrušit', 'dlgclose'], ['Vrátit', 'fullreset', true]]);
 }
 

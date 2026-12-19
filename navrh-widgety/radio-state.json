@@ -21,7 +21,7 @@
   "animations": true,
   "titles": true,
   "darkMap": true,
-  "mapStyle": "carto_voyager",
+  "mapStyle": "esri_street",
   "seconds": false,
   "cardTint": false,
   "theme": "dark",

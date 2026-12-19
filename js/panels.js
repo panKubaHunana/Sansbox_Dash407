@@ -52,7 +52,7 @@ function appearanceHtml() {
   h += sect('Mapa') + sw('Tmavá mapa', a.darkMap, 'ap:t:darkMap');
   let group = null;
   for (const m of MAP_SOURCES) {
-    if (m[2] !== group) { if (group) h += `</div>`; group = m[2]; h += `<div style="color:${P.Muted};font-size:13px;margin:8px 0 4px">${group}${m[3] ? ' · potřebuje API klíč (v sandboxu se kreslí CARTO)' : ' · bez klíče'}</div><div class="hscroll">`; }
+    if (m[2] !== group) { if (group) h += `</div>`; group = m[2]; h += `<div style="color:${P.Muted};font-size:13px;margin:8px 0 4px">${group}${m[3] ? ' · potřebuje API klíč (v sandboxu se kreslí Esri Silniční)' : ' · bez klíče'}</div><div class="hscroll">`; }
     h += pill(m[1], a.mapStyle === m[0], 'ap:map:' + m[0]);
   }
   h += `</div></div></div>`;
@@ -127,13 +127,18 @@ function settingsBody() {
   let h = sect('Ukázkový režim a data z auta') + `<div style="color:${P.Muted};font-size:15px;margin-bottom:8px">V rádiu chodí data z CAN boxu. Sandbox je nemá, proto volíš zdroj:</div><div class="hscroll">${pill('Snímek z rádia (15. 11.)', pr.dataMode === 'snapshot', 'mode:snapshot')}${pill('Ukázková jízda', pr.dataMode === 'demo', 'mode:demo')}${pill('Bez auta', pr.dataMode === 'off', 'mode:off')}</div>`;
   h += `<div style="color:${P.Muted};font-size:13px;margin-top:6px">Ukázková jízda = vymyšlená jízda kolem Hradce Králové (stejná jako Ukázkový režim v rádiu). Rychlost a poloha jinak jdou z GPS telefonu.</div>`;
   h += sect('Barva rychlosti – typ silnice') + `<div class="hscroll">${pill('Podle mapy (jako rádio)', pr.testRoad === 'auto', 'road:auto')}${pill('V obci', pr.testRoad === 'town', 'road:town')}${pill('Mimo obec', pr.testRoad === 'rural', 'road:rural')}${pill('Dálnice', pr.testRoad === 'motorway', 'road:motorway')}</div><div style="color:${P.Muted};font-size:13px;margin-top:6px">Rádio pozná typ silnice z OpenStreetMap. Tady ho můžeš zvolit ručně a v Ukázkové jízdě (25–115 km/h) vyzkoušet zelenou, oranžovou a červenou. Teď: ${SPEED_ZONES[roadZone()][0]}.</div>`;
-  h += sect('Navigace') + tf('Domů', 'homeAddress', pr.homeAddress) + tf('Práce', 'workAddress', pr.workAddress) + `<div style="color:${P.Muted};font-size:13px;margin-top:6px">Mapy.com a Google klíče se v sandboxu nezadávají – mapa používá CARTO bez klíče.</div>`;
+  h += sect('Navigace') + tf('Domů', 'homeAddress', pr.homeAddress) + tf('Práce', 'workAddress', pr.workAddress) + `<div style="color:${P.Muted};font-size:13px;margin-top:6px">Mapy.com a Google klíče se v sandboxu nezadávají – mapa používá Esri bez klíče.</div>`;
   h += sect('Hudba') + `<div class="srow"><div class="lab">Výchozí přehrávač</div><div style="color:${P.Muted}">${esc(pr.musicApp)}</div></div>`;
   h += sect('Tankování') + sw('Automatické tankování (okno „Tankoval jsi?“ u pumpy)', pr.autoFuel, 'pref:autoFuel');
-  h += sect('Lišty rádia') + sw('Horní a spodní lišta jednotky', pr.showBars, 'pref:showBars') + `<div style="color:${P.Muted};font-size:13px">Vypnuto = náhled, jak by vypadalo rádio se skrytými lištami (mřížka se přepočítá stejně jako v rádiu).</div>`;
-  h += sect('Rozložení') + `<div class="row" style="gap:8px;flex-wrap:wrap">${btn('Obnovit výchozí rozložení ploch', 'layout:reset')}</div>`;
+  const BAR_OPTS = [['radio', 'Rádio'], ['dash', 'Dash 407'], ['hidden', 'Skrytá']];
+  const barRow = (label, which) => `<div class="srow"><div class="lab">${label}</div></div><div class="hscroll" style="margin:-4px 0 8px">${BAR_OPTS.map(([v, n]) => pill(n, barMode(which) === v, `barmode:${which}:${v}`)).join('')}</div>`;
+  h += sect('Lišty') + barRow('Horní lišta', 'top') + barRow('Spodní lišta', 'bottom') + `<div style="color:${P.Muted};font-size:13px;line-height:1.4">Rádio = původní lišta výrobce. Dash 407 = naše lišta kreslená přesně přes ni (v rádiu je potřeba jednou povolit službu přístupnosti „Dash 407 – lišty“ a oprávnění přes adb; pojistka: podržením Domů na horní liště na 3 s se naše lišty vypnou). Skrytá = lišta zmizí a plocha se zvětší.</div>`;
+  h += sect('Rozložení') + `<div style="color:${P.Muted};font-size:13px;margin-bottom:8px">Úpravy plochy: podrž prst 2 sekundy kdekoli na ploše nebo na widgetu.</div><div class="row" style="gap:8px;flex-wrap:wrap">${btn('Obnovit výchozí rozložení ploch', 'layout:reset')}</div>`;
+  // Stejně jako SettingsScreen.kt v rádiu: zkratky na panely, které už nejsou v Menu.
+  h += sect('Zvuk, volant a klimatizace') + `<div style="color:${P.Muted};font-size:13px;margin-bottom:8px">Zkratky na původní aplikace rádia: DSP a ekvalizér, učení tlačítek na volantu, klimatizace a nastavení vozu.</div>${btn('Otevřít zkratky', 'panel:CARAPPS')}`;
+  h += sect('OBD adaptér') + `<div style="color:${P.Muted};font-size:13px;margin-bottom:8px">Bluetooth nebo Wi-Fi adaptér ELM327: otáčky, teplota motoru, tlak v sání a další data z řídicí jednotky.</div>${btn('Otevřít nastavení OBD', 'panel:OBD')}`;
   h += sect('Aktualizace') + `<div class="srow"><div class="lab">Sandbox</div><div style="color:${P.Muted}">${APP_VERSION} (odpovídá rádiu ${S.baseline ? S.baseline.radioVersion : '?'})</div></div><div class="srow"><div class="lab">Rádio na GitHubu</div><div style="color:${P.Muted}">${Upd.radioLatest || 'zatím nezjištěno'}</div></div><div class="row" style="gap:8px">${btn('Zkontrolovat teď', 'upd:check', true)}</div>`;
-  h += sect('O aplikaci') + `<div style="color:${P.Muted};font-size:14px;line-height:1.5">Sandbox Dash 407 – kopie launcheru z rádia Peugeot 407 SW (Hizpo, 768 × 1024). Změny tady se do rádia nedostanou samy: pošli je Claudovi tlačítkem „Odeslat změny“ pod obrazovkou.<br>Počasí: Open-Meteo, místa: © OpenStreetMap (Nominatim), mapy: © OpenStreetMap © CARTO.</div>`;
+  h += sect('O aplikaci') + `<div style="color:${P.Muted};font-size:14px;line-height:1.5">Sandbox Dash 407 – kopie launcheru z rádia Peugeot 407 SW (Hizpo, 768 × 1024). Změny tady se do rádia nedostanou samy: pošli je Claudovi tlačítkem „Odeslat změny“ pod obrazovkou.<br>Počasí: Open-Meteo, místa: © OpenStreetMap (Nominatim), mapy: Esri, © OpenStreetMap.</div>`;
   return h;
 }
 
@@ -268,7 +273,7 @@ function act(name, el) {
     case 'copy': {
       const page = Layout.page(U.slot), sel = page.cells.find(x => x.id === U.selected);
       if (!sel) { toast('Nejdřív klepni na widget'); return; }
-      const spot = Layout.findSpace(page.cells, sel.w, sel.h);
+      const spot = Layout.findSpace(page.cells, sel.w, sel.h, sel.type);
       if (!spot) { toast('Na ploše není místo pro kopii'); return; }
       const cp = Object.assign({}, sel, { id: newId(), x: spot[0], y: spot[1] });
       U.undo.push([U.slot, page.cells]); Layout.setCells(U.slot, page.cells.concat([cp])); U.selected = cp.id; render(); return;
@@ -298,6 +303,21 @@ function act(name, el) {
     }
     case 'intro': if (b === 'preview') { closePanel(); showIntro(true); } return;
     /* widgety */
+    case 'comp': S.prefs.computerTrip = +b === 2 ? 2 : 1; save(); render(); return;
+    case 'raise': // Rychlá volba v pozadí: navrch na 3 sekundy
+      U.raised = U.raised || {}; U.raised[b] = Date.now() + RAISE_MS; render();
+      setTimeout(() => { if ((U.raised[b] || 0) <= Date.now()) { delete U.raised[b]; render(); } }, RAISE_MS + 30);
+      return;
+    case 'cw': // Hodiny a počasí: aktualizovat počasí
+      toast('Aktualizuji počasí…'); Weather.at = 0; refreshWeather(true).then(() => render()); return;
+    case 'odo':
+      if (b === 'ask') dialog('Stav tachometru', `<div style="margin-bottom:8px">Zadej aktuální stav tachometru podle přístrojové desky.</div><input class="tf" id="odoIn" type="number" inputmode="numeric" value="${Service.currentKm() || ''}" placeholder="km">`, [['Zrušit', 'dialog:dismiss'], ['Uložit', 'odo:save', true]]);
+      else if (b === 'save') {
+        const v = Math.round(+((document.getElementById('odoIn') || {}).value || 0));
+        if (!(v > 0 && v < 2000000)) { toast('Zadej stav tachometru v km'); return; }
+        S.odometer = v; S.odoTrip = CAR.linked && CAR.trip2 ? CAR.trip2.distanceKm : null; save(); closeDialog(); toast('Tachometr uložen: ' + v.toLocaleString('cs') + ' km'); render();
+      }
+      return;
     case 'trip':
       if (b === 'confirm') dialog('Ukončit jízdu?', 'Jízda se zapíše do Knihy jízd. Při dalším rozjezdu začne nová jízda a ujeto, průměr, maximum a začátek se vynulují.', [['Zrušit', 'dlgclose'], ['Ukončit', 'trip:end']]);
       else if (b === 'end') { Trip.endDrive(); S.trip = Trip.fresh(Date.now()); save(); U.dialog = null; render(); refreshPanel(); }
@@ -313,7 +333,7 @@ function act(name, el) {
     case 'map': toast('Mapa sleduje auto – v rádiu klepnutí otevře Kam jedeme?'); return;
     case 'dial': {
       const k = S.quickDial[+b];
-      if (!k) { act('dialedit:' + b); return; }
+      if (!k || !k.number) { act('dialedit:' + b); return; }
       if (k.number) location.href = 'tel:' + k.number.replace(/\s/g, '');
       else toast(`${k.name}: číslo doplň podržením kolečka`);
       return;
@@ -327,6 +347,11 @@ function act(name, el) {
     case 'dialsave': { const n = (U.dlg.number || '').trim(); S.quickDial[+b] = { name: (U.dlg.name || '').trim() || n || 'Kontakt', number: n }; save(); closeDialog(); render(); return; }
     case 'dialdel': S.quickDial[+b] = null; save(); closeDialog(); render(); return;
     case 'contacts': toast('Kontakty – v rádiu se otevře aplikace telefonu'); return;
+    case 'navq': {
+      const addr = b === 'home' ? S.prefs.homeAddress : S.prefs.workAddress;
+      if (!addr) { toast('Zadej adresu „' + (b === 'home' ? 'Domů' : 'Práce') + '“ v Nastavení › Navigace'); openPanel('SETTINGS'); return; }
+      toast('Navigace: ' + addr); return act('route:' + b);
+    }
     case 'route':
       if (b === 'clear') Route.current = null;
       else { const q = b === 'home' ? S.prefs.homeAddress : S.prefs.workAddress; geocode(q).then(r => { if (r[0]) setRoute(r[0]); }); }

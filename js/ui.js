@@ -7,10 +7,10 @@ function scheduleRender() { if (!renderQueued) { renderQueued = true; requestAni
 
 const EDITBAR_H = 117; // lišta úprav je v rádiu pod plochou (Column), plocha se o ni zmenší
 function areaBox() {
-  const bars = S.prefs.showBars;
-  const h = bars ? SCREEN_H - TOP_BAR - BOTTOM_BAR : SCREEN_H;
+  const t = topShown() ? TOP_BAR : 0, b = bottomShown() ? BOTTOM_BAR : 0;
+  const h = SCREEN_H - t - b;
   const eb = U.editing && U.slot !== 'MENU' ? EDITBAR_H : 0;
-  return { top: bars ? TOP_BAR : 0, h, pageH: h - eb };
+  return { top: t, h, pageH: h - eb };
 }
 let lastPageH = null, rowsTimer = null;
 
@@ -21,9 +21,9 @@ function buildSkeleton() {
 /* ---------- Lišty jednotky (statická kopie toho, co kreslí rádio) ---------- */
 function renderBars() {
   const tb = document.getElementById('topbar'), bb = document.getElementById('bottombar');
-  const show = S.prefs.showBars;
-  tb.style.display = bb.style.display = show ? '' : 'none';
-  if (!show) return;
+  tb.style.display = topShown() ? '' : 'none';
+  bb.style.display = bottomShown() ? '' : 'none';
+  if (!topShown() && !bottomShown()) return;
   const now = new Date();
   const v = CAR.volts != null ? decimal(CAR.volts) : '12,7';
   tb.innerHTML = `<div class="status"><span class="mi">battery_charging_full</span><span>${v}V</span><span class="mi">volume_up</span><span style="margin-left:-10px">2</span><span>${timeText(now, false)}</span>` +
@@ -112,7 +112,12 @@ function pageHtml(slot, ab) {
   if (!page.cells.length) {
     h += `<div class="col" style="position:absolute;inset:0;align-items:center;justify-content:center;padding:24px;pointer-events:none"><div style="color:${P.Text};font-size:${20 * LOOK.textScale}px;font-weight:500">Plocha „${esc(page.name)}“ je prázdná</div><div style="color:${P.Muted};font-size:${15 * LOOK.textScale}px">${U.editing ? 'Klepni na + a přidej widget' : 'V Menu klepni na Rozložení a přidej widgety'}</div></div>`;
   }
-  for (const c of page.cells) h += cellHtml(c, cw, ch);
+  // Widgety v pozadí (Rychlá volba) se kreslí první, ostatní leží přes ně.
+  for (const c of page.cells.filter(isBack)) h += cellHtml(c, cw, ch);
+  for (const c of page.cells.filter(c => !isBack(c))) h += cellHtml(c, cw, ch);
+  // Zóna Rychlé volby nad vším (i nad widgety přes celou plochu): klepnutí ji na 3 s vyvolá navrch.
+  if (!U.editing) for (const c of page.cells.filter(isBack)) if (!((U.raised || {})[c.id] > Date.now()))
+    h += `<div class="clickable" data-act="raise:${c.id}" style="position:absolute;left:${c.x * cw}px;top:${c.y * ch}px;width:${c.w * cw}px;height:${c.h * ch}px;z-index:15"></div>`;
   return h + `</div>`;
 }
 
@@ -124,7 +129,10 @@ function cellHtml(c, cw, ch) {
   let inner = '';
   try { inner = W_RENDER[c.type](c, W, H, U.editing); } catch (e) { inner = `<div style="color:red;font-size:12px">${esc(e.message)}</div>`; console.error(e); }
   const sel = U.editing && U.selected === c.id;
-  let h = `<div class="cell" data-cell="${c.id}" style="left:${c.x * cw}px;top:${c.y * ch}px;width:${c.w * cw}px;height:${c.h * ch}px;padding:${g}px;z-index:${sel ? 1 : 0}"><div style="position:relative;width:${W}px;height:${H}px">${inner}`;
+  // Rychlá volba v pozadí: průhledná pod ostatními; klepnutí ji na 3 s ukáže navrch (pak teprve vytáčí).
+  const back = isBack(c) && !U.editing, up = back && (U.raised || {})[c.id] > Date.now();
+  const z = sel ? 1 : up ? 20 : 0, op = back && !up ? `opacity:${BACK_ALPHA};` : '';
+  let h = `<div class="cell" data-cell="${c.id}" style="left:${c.x * cw}px;top:${c.y * ch}px;width:${c.w * cw}px;height:${c.h * ch}px;padding:${g}px;z-index:${z};${op}transition:opacity .25s"><div style="position:relative;width:${W}px;height:${H}px">${inner}`;
   if (U.editing) {
     h += `<div class="editov" data-edit="${c.id}" style="border-radius:${LOOK.corner}px;background:rgba(0,0,0,${sel ? .05 : .22});box-shadow:inset 0 0 0 ${sel ? 3 : 1}px ${sel ? LOOK.accent : 'rgba(255,255,255,.35)'}"></div>`;
     if (sel) h += `<div class="seltag" style="background:${rgba(LOOK.accentC, .85)}">${esc(wt.title(c.type))}</div><div class="handle" data-resize="${c.id}" style="background:${LOOK.accent}"><span class="mi" style="font-size:22px">open_in_full</span></div>`;
@@ -141,7 +149,8 @@ function renderHint() {
 }
 
 /* ---------- Menu (MenuPage.kt) ---------- */
-const MENU_ITEMS = [['apps', 'Aplikace', 'APPS'], ['auto_awesome', 'Vzhled', 'APPEARANCE'], ['settings', 'Nastavení', 'SETTINGS'], ['search', 'Kam jedeme?', 'DESTINATION'], ['local_gas_station', 'Tankování', 'FUEL'], ['menu_book', 'Kniha jízd', 'LOGBOOK'], ['directions_car', 'Auto a signály', 'CAR'], ['build', 'Servisní knížka', 'SERVICE'], ['tune', 'Zvuk, volant, klima', 'CARAPPS'], ['bluetooth', 'OBD adaptér', 'OBD'], ['grid_view', 'Plochy', 'PAGES']];
+// 3.0.4: z Menu odebráno Kam jedeme?, Auto a signály, Zvuk/volant/klima, OBD adaptér a Plochy (dál dostupné jinde: widget Navigace, AUTO v záhlaví, Nastavení, křížek v úpravách).
+const MENU_ITEMS = [['apps', 'Aplikace', 'APPS'], ['auto_awesome', 'Vzhled', 'APPEARANCE'], ['settings', 'Nastavení', 'SETTINGS'], ['local_gas_station', 'Tankování', 'FUEL'], ['menu_book', 'Kniha jízd', 'LOGBOOK'], ['build', 'Servisní knížka', 'SERVICE']];
 function menuHtml(ab) {
   const r = Math.min(LOOK.corner, 28), now = new Date(), ts = LOOK.textScale;
   const f = v => (v * ts) + 'px';
@@ -244,6 +253,8 @@ function setupInput() {
   const r = $radio();
   r.addEventListener('pointerdown', e => {
     if (e.target.closest('input,textarea,select')) return;
+    // 3.0.4: v okně (dialogu) žádné gesto – na iPhonu po skrytí klávesnice „poskočí“ stránka a tlačítko Uložit by se bralo jako tah.
+    if (U.dialog && e.target.closest('.dlg,.dialog,[data-dialog]')) return;
     const sc = scaleNow();
     const ed = e.target.closest('[data-edit]'), rs = e.target.closest('[data-resize]');
     if (U.editing && !U.panel && (ed || rs)) {
@@ -259,6 +270,11 @@ function setupInput() {
     press = { x0: e.clientX, y0: e.clientY, sc, t: Date.now(), target: e.target, moved: false, swipe: !U.editing && !U.panel && !U.dialog && !!e.target.closest('#area') };
     const lt = e.target.closest('[data-long]');
     if (lt && !U.editing) press.long = setTimeout(() => { if (press && !press.moved) { press.fired = true; act(lt.dataset.long); } }, 600);
+    // 3.0.4: podržení prstu 2 s kdekoli na ploše (i na widgetu) = úpravy této plochy.
+    if (press.swipe && U.slot !== 'MENU') press.hold = setTimeout(() => {
+      // Okno, které otevřel dlouhý stisk widgetu (0,6 s) tímhle prstem, se při vstupu do úprav zavře.
+      if (press && !press.moved && !U.editing && !U.panel && (!U.dialog || press.fired)) { press.fired = true; clearTimeout(press.long); U.dialog = null; act('editpage:' + U.slot); }
+    }, EDIT_HOLD_MS);
   });
   window.addEventListener('pointermove', e => {
     if (drag) {
@@ -272,7 +288,7 @@ function setupInput() {
     }
     if (press) {
       const dx = (e.clientX - press.x0) / press.sc, dy = (e.clientY - press.y0) / press.sc;
-      if (Math.hypot(dx, dy) > 12) { press.moved = true; clearTimeout(press.long); }
+      if (Math.hypot(dx, dy) > 12) { press.moved = true; clearTimeout(press.long); clearTimeout(press.hold); }
       press.dx = dx; press.dy = dy;
     }
   });
@@ -296,7 +312,7 @@ function setupInput() {
     }
     if (press) {
       const p = press; press = null;
-      clearTimeout(p.long);
+      clearTimeout(p.long); clearTimeout(p.hold);
       if (p.fired) { suppressClick = true; setTimeout(() => suppressClick = false, 50); return; }
       if (p.moved) {
         suppressClick = true; setTimeout(() => suppressClick = false, 50);
@@ -317,6 +333,8 @@ function setupInput() {
     if (a.dataset.act === 'dialog:dismiss' && e.target !== a) return;
     act(a.dataset.act, a, e);
   });
+  // Klávesa Enter / „Hotovo“ na klávesnici iPhonu v okně tachometru = Uložit.
+  r.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'odoIn') { e.preventDefault(); act('odo:save'); } });
   r.addEventListener('input', e => onInput(e));
   r.addEventListener('change', e => onInput(e, true));
 }
@@ -327,8 +345,8 @@ function cellOf(id) { return Layout.page(U.slot).cells.find(c => c.id === id); }
 function addWidget(type) {
   const page = Layout.page(U.slot === 'MENU' ? 'CENTER' : U.slot);
   if (U.slot === 'MENU') U.slot = 'CENTER';
-  let w = wt.w(type), h = wt.h(type), spot = Layout.findSpace(page.cells, w, h);
-  while (!spot && (w > wt.minW(type) || h > wt.minH(type))) { if (h > wt.minH(type)) h--; else w--; spot = Layout.findSpace(page.cells, w, h); }
+  let w = wt.w(type), h = wt.h(type), spot = Layout.findSpace(page.cells, w, h, type);
+  while (!spot && (w > wt.minW(type) || h > wt.minH(type))) { if (h > wt.minH(type)) h--; else w--; spot = Layout.findSpace(page.cells, w, h, type); }
   if (!spot) { toast(`Na ploše „${page.name}“ není místo. Zmenši nebo smaž jiný widget.`); return; }
   const cell = { id: newId(), type, x: spot[0], y: spot[1], w, h, scale: 1 };
   U.undo.push([page.slot, page.cells]);

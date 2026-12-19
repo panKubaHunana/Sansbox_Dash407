@@ -1,15 +1,20 @@
 {
-  "version": "3.0.2",
-  "radioVersion": "3.0.2",
+  "version": "6.0",
+  "radioVersion": "6.0",
   "date": "2026-12-19",
   "notes": [
-    "Kniha jízd: opraven pád při otevření Teplotní mapy",
-    "Tankování a servisní knížka: data se ukládají bezpečně a výpadek proudu je už nesmaže",
-    "Kniha jízd: ukázkový režim už nezapisuje vymyšlené jízdy",
-    "Kniha jízd: nepřesné body GPS se nepřičítají do ujetých km",
-    "Kniha jízd: jízda nezačne při vypnutém rádiu a zhasnutí displeje ji při běžícím motoru (OBD) nerozdělí",
-    "OBD: po výpadku spojení se adaptér sám znovu připojí",
-    "Internet: názvy míst se při chybě serveru už nestahují dokola"
+    "Vzhled: nové pozadí Broušený kov přes celou obrazovku i lišty, widgety bez karet.",
+    "Lišty: horní lišta Dash 407 s barevnými ikonami a nová spodní lišta přes lištu klimatizace.",
+    "Lišty: tlačítka spodní lišty – hlasitost +/−, YouTube Music, Mapy.com, Auto a signály, Claude a Tankování.",
+    "Plochy: úpravy otevře podržení prstu 2 s kdekoli na ploše nebo na widgetu.",
+    "Menu: odebrány Kam jedeme?, Auto a signály, Zvuk/volant/klima, OBD adaptér a Plochy (zůstávají dostupné jinde).",
+    "Tachometr: čte se z OBD, pokud ho auto posílá; jinak se po zadání dopočítává podle Tripu 2 z CAN boxu.",
+    "Mapy: místo CARTO (nově chce API klíč) výchozí podklad Esri Silniční, bez klíče.",
+    "Rychlá volba: leží průhledně v pozadí, klepnutí na její místo ji na 3 s ukáže navrch i pod widgety přes celou plochu.",
+    "Widgety: nové Peugeot 407SW, Hodiny a počasí, Počítač, Rychlá volba kov, Kniha vozu a Domů a Práce.",
+    "Widgety: nové OBD widgety s živými hodnotami z adaptéru, Kontrola vozu, Chybové kódy a Monitory.",
+    "Widgety: obsah se zvětšuje s velikostí widgetu na ploše.",
+    "Widgety: odstraněny Stav vozu, Napětí, Navigace (rychlost), GPS, Počasí a Palubní počítač – na plochách je nahradí nové widgety."
   ],
   "build": 1
 }

@@ -9,14 +9,22 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 function icon(name, size, color, extra = '') { return `<span class="mi" style="font-size:${size}px;color:${color};${extra}">${name}</span>`; }
 
 /** Karta widgetu (WidgetCard). body(cw, ch) dostane rozměr obsahu. */
+/* Jednotné škálování (3.0.4): obsah karty roste s velikostí widgetu na ploše.
+   Do velikosti WIDGET_REF se kreslí jako dřív, větší widget celý obsah (nadpis, čísla, popisky, ikony)
+   zvětší koeficientem zoomOf() – stejně jako v rádiu (Home.kt, LocalWidgetZoom). Karta, rohy a okraj zůstávají. */
+const WIDGET_REF = { w: 280, h: 210 }; // stejné jako WIDGET_REF_W/H v ui/Common.kt
+function zoomOf(W, H) { return clamp(Math.min(W / WIDGET_REF.w, H / WIDGET_REF.h), 1, 3); }
 function card(W, H, o, body) {
   const pad = o.pad == null ? 14 : o.pad;
   const hasTitle = LOOK.titles && (o.title || o.action);
-  const cw = W - 2 * pad, ch = H - 2 * pad - (hasTitle ? 26 : 0);
+  const z = o.noZoom ? 1 : zoomOf(W, H);
+  const iw = (W - 2 * pad) / z, ih = (H - 2 * pad) / z;
+  const cw = iw, ch = ih - (hasTitle ? 26 : 0);
   const border = LOOK.border ? `box-shadow: inset 0 0 0 1px ${LOOK.border};` : '';
-  let h = `<div class="card${o.act ? ' clickable' : ''}" ${o.act ? `data-act="${o.act}"` : ''} ${o.long ? `data-long="${o.long}"` : ''} style="left:0;top:0;width:${W}px;height:${H}px;border-radius:${LOOK.corner}px;background:${o.bg || LOOK.card};${border}padding:${pad}px">`;
+  let h = `<div class="card${o.act ? ' clickable' : ''}" ${o.act ? `data-act="${o.act}"` : ''} ${o.long ? `data-long="${o.long}"` : ''} style="left:0;top:0;width:${W}px;height:${H}px;border-radius:${LOOK.corner}px;background:${LOOK.bare ? "transparent" : (o.bg || LOOK.card)};${border}padding:${pad}px">`;
+  h += `<div style="display:flex;flex-direction:column;width:${iw}px;height:${ih}px;flex:none;${z !== 1 ? `transform:scale(${z});transform-origin:0 0;` : ''}">`;
   if (hasTitle) h += `<div class="ctitle"><div class="t" style="color:${LOOK.accent};font-size:${sp(13)}">${o.title ? esc(o.title) : ''}</div>${o.action || ''}</div>`;
-  h += `<div class="cbody">${body(cw, ch)}</div></div>`;
+  h += `<div class="cbody">${body(cw, ch)}</div></div></div>`;
   return h;
 }
 /** FitText: velké číslo přes celou plochu. */
@@ -57,28 +65,6 @@ function arcPath(cx, cy, r, a0, sweep) {
 
 const W_RENDER = {
   /* ---------- Jízda ---------- */
-  SPEED(c, W, H) {
-    // Navigace (dřív Rychlost): v rozích spotřeba, dojezd, příjezd do cíle a zbývající km, uprostřed velká rychlost.
-    return card(W, H, { pad: 10 }, (cw, ch) => {
-      const showRows = ch > 150 && cw > 150;
-      const lab = clamp(Math.min(cw / 17, ch / 11.5, 18), 12, 18), val = lab * 1.4;
-      const rowH = showRows ? (lab + val) * FS * 1.2 : 0;
-      const rangeCol = (CAR.rangeKm == null ? 999 : CAR.rangeKm) < 80 ? P.Amber : LOOK.accent;
-      const nav = (typeof NAVSIM !== 'undefined' && NAVSIM.active) ? NAVSIM : null;
-      const arrival = nav ? new Date(Date.now() + nav.remainingS * 1000).toLocaleTimeString('cs', { hour: 'numeric', minute: '2-digit' }) : DASH;
-      const left = nav ? (nav.remainingM < 10000 ? decimal(nav.remainingM / 1000) : String(Math.round(nav.remainingM / 1000))) : DASH;
-      const rd = (l, v, col) => `<div class="col" style="flex:1;align-items:center;min-width:0"><div class="nowrap" style="color:${P.Text};font-size:${sp(lab)}">${esc(l)}</div><div class="nowrap" style="color:${col};font-size:${sp(val)}">${esc(v)}</div></div>`;
-      const row = (y, a, b2) => `<div class="row" style="position:absolute;${y};left:0;width:${cw}px">${a}${b2}</div>`;
-      if (!showRows) {
-        const lh = 12 * FS * 1.2;
-        return fit(GPS.speed == null ? DASH : String(GPS.speed), 0, 0, cw, ch - lh, { weight: 700, maxSp: 160, wpc: 0.62, color: speedColor(GPS.speed) }) +
-          `<div style="position:absolute;bottom:0;width:100%;text-align:center;color:${P.Muted};font-size:${sp(12)}">km/h</div>`;
-      }
-      return row('top:0', rd('okamž. spotřeba', CAR.instantL100 != null ? decimal(CAR.instantL100) + ' l' : DASH + ' l', LOOK.accent), rd('dojezd km', CAR.rangeKm != null ? String(CAR.rangeKm) : DASH, rangeCol)) +
-        fit(GPS.speed == null ? DASH : String(GPS.speed), 0, rowH, cw, ch - 2 * rowH, { weight: 700, maxSp: 160, wpc: 0.62, color: speedColor(GPS.speed) }) +
-        row('bottom:0', rd('příjezd do cíle', arrival, LOOK.accent), rd('zbývá km', left, LOOK.accent));
-    });
-  },
   SPEED_GAUGE(c, W, H) {
     return card(W, H, { pad: 12, act: 'panel:CAR' }, (cw, ch) => {
       const showCar = ch > 170 && cw > 160;
@@ -106,20 +92,6 @@ const W_RENDER = {
           `<div class="row" style="margin-top:4px">${gr('ujeto', t1 && t1.distanceKm != null ? t1.distanceKm + ' km' : DASH + ' km')}${gr('dojezd', CAR.rangeKm != null ? CAR.rangeKm + ' km' : DASH + ' km', (CAR.rangeKm == null ? 999 : CAR.rangeKm) < 80 ? P.Amber : P.Text)}</div></div>`;
       }
       return s;
-    });
-  },
-  TRIP(c, W, H, pv) {
-    const t = Trip.s, st = FuelLog.stats(S.fuel), km = t.distanceM / 1000;
-    const litres = st.averageL100 != null ? km * st.averageL100 / 100 : null;
-    const last = S.fuel[0], ppl = last && last.litres > 0 ? last.price / last.litres : null;
-    const cost = litres != null && ppl != null ? litres * ppl : null;
-    const action = `<div class="clickable" data-act="trip:end" style="color:${LOOK.accent};font-size:${sp(15)};font-weight:500;padding:0 4px">Vynulovat</div>`;
-    return card(W, H, { title: 'Jízda', action }, (cw, ch) => {
-      const main = (w, h) => `<div style="position:relative;width:${w}px;height:${h}px">${fit(formatKm(km * 1000), 0, 0, w - 36, h - spN(14) * 2.4, { weight: 700, maxSp: 56, align: 'flex-start' })}<div style="position:absolute;right:0;top:${h - spN(14) * 2.4 - 26}px;color:${P.Muted};font-size:${sp(15)}">KM</div>` +
-        `<div style="position:absolute;bottom:0;left:0;color:${P.Muted};font-size:${sp(14)};line-height:1.2">od ${hm(t.startedAt)}<br>${litres != null ? decimal(litres) + ' l' : '– l'}, ${cost != null ? decimal(cost, 0) + ' Kč' : '– Kč'}</div></div>`;
-      const stats = `<div class="col" style="gap:2px;flex:1">${statRow('Čas', formatDuration(Date.now() - t.startedAt))}${statRow('V pohybu', formatDuration(t.movingMs))}${statRow('Průměr', Math.round(Trip.avg(t)) + ' km/h')}${statRow('Maximum', Math.round(t.topKmh) + ' km/h')}</div>`;
-      if (cw > 260) return `<div class="row" style="width:${cw}px;height:${ch}px;gap:10px">${main(cw * 0.47, ch)}${stats}</div>`;
-      return `<div class="col" style="width:${cw}px;height:${ch}px">${main(cw, ch - spN(15) * 4.8)}${stats}</div>`;
     });
   },
   TRIP_COMPUTER(c, W, H) {
@@ -175,10 +147,6 @@ const W_RENDER = {
       return `<div class="row" style="width:${cw}px;height:${ch}px">${svg}<div class="col" style="flex:1;margin-left:10px;gap:2px"><div style="font-size:${sp(34)};font-weight:700;color:${P.Text}">${f ? card_ : DASH}</div><div style="color:${P.Muted};font-size:${sp(15)}">${f ? Math.round(b) + '°' : ''}</div>${statRow('Výška', f && f.alt != null ? Math.round(f.alt) + ' m' : DASH)}${statRow('Rychlost', GPS.speed != null ? GPS.speed + ' km/h' : DASH, speedColor(GPS.speed))}</div></div>`;
     });
   },
-  GPS(c, W, H) {
-    const f = GPS.fix;
-    return card(W, H, { title: 'GPS' }, () => `<div class="col" style="gap:2px">${statRow('Stav', f ? (GPS.demo ? 'Ukázka' : 'Poloha OK') : (GPS.error || 'Hledám…'))}${statRow('Satelity', GPS.sats != null ? String(GPS.sats) : DASH)}${statRow('Přesnost', f && f.acc != null ? '±' + Math.round(f.acc) + ' m' : DASH)}${statRow('Výška', f && f.alt != null ? Math.round(f.alt) + ' m' : DASH)}${statRow('Stáří', f ? Math.max(0, Math.round((Date.now() - f.at) / 1000)) + ' s' : DASH)}${statRow('Poloha', f ? decimal(f.lat, 4) + ', ' + decimal(f.lon, 4) : DASH)}</div>`);
-  },
   SPEED_LIMIT(c, W, H) {
     const lim = SpeedLimit.value;
     return card(W, H, { title: 'Limit', pad: 10 }, (cw, ch) => {
@@ -206,31 +174,6 @@ const W_RENDER = {
     return `<div class="card" data-act="map" style="left:0;top:0;width:${W}px;height:${H}px;border-radius:${LOOK.corner}px;background:${LOOK.darkMap ? '#1B2430' : '#E8E4DA'}">${MapRender.html(W, H, 16)}</div>`;
   },
   /* ---------- Vozidlo ---------- */
-  CAR_COMPUTER(c, W, H) {
-    return card(W, H, { title: 'Palubní počítač', act: 'panel:CAR' }, () => `<div class="col" style="height:100%;justify-content:space-evenly">${reading(CAR.instantL100 != null ? decimal(CAR.instantL100) : DASH, 'okamžitá l/100 km')}${reading(CAR.rangeKm != null ? String(CAR.rangeKm) : DASH, 'dojezd km', (CAR.rangeKm == null ? 999 : CAR.rangeKm) < 80 ? P.Amber : null)}${reading(CAR.trip1 ? decimal(CAR.trip1.avgL100) : DASH, 'průměr l/100 km (Trip 1)')}${CAR.linked ? '' : `<div style="color:${P.Muted};font-size:${sp(13)}">Bez dat z auta</div>`}</div>`);
-  },
-  DOORS(c, W, H) {
-    const good = P.Good, bad = P.Bad;
-    const warn = !CAR.linked ? ['Bez dat z auta', P.Muted] : !CAR.warnings.length ? ['Auto nehlásí žádnou výstrahu', good] : CAR.warnings.length === 1 ? [S.warningLabels[CAR.warnings[0]] || 'Výstraha kód 0x' + CAR.warnings[0].toString(16).toUpperCase().padStart(2, '0'), bad] : ['Výstrahy: ' + CAR.warnings.length, bad];
-    const lights = CAR.headlights === true ? ['Zapnuto', good] : CAR.headlights === false ? ['Vypnuto', P.Text] : [DASH, P.Muted];
-    const brake = CAR.handbrake === true ? ['Zataženo', bad] : CAR.handbrake === false ? ['Uvolněno', good] : [DASH, P.Muted];
-    const v = CAR.volts;
-    const volts = v == null ? [DASH + ' V', P.Muted] : v < 11.8 ? [decimal(v) + ' V', bad] : v < 12.2 ? [decimal(v) + ' V', P.Amber] : [decimal(v) + ' V', good];
-    const rows = [['VÝSTRAHY VOZU', warn], ['SVĚTLA', lights], ['RUČNÍ BRZDA', brake], ['NAPĚTÍ', volts]];
-    return card(W, H, { pad: 14, act: 'panel:CAR' }, (cw, ch) => {
-      const inner = cw - 12, picW = inner * 0.85 / 2, txtW = inner * 1.15 / 2;
-      const fs = clamp(Math.min(ch / 9.5, txtW / 13, 22), 12, 99);
-      return `<div class="row" style="width:${cw}px;height:${ch}px">` +
-        `<div style="width:${picW}px;height:${ch}px;display:flex;align-items:center;justify-content:center;flex:none">${carPicture(CAR.doors || {}, picW, ch - 8)}</div>` +
-        `<div class="col" style="width:${txtW}px;margin-left:12px;height:${ch}px;justify-content:space-evenly;flex:none">` +
-        rows.map(([l, [val, col]]) => `<div><div class="nowrap" style="color:${P.Label};font-size:${sp(fs)};font-weight:700">${l}</div><div style="color:${col};font-size:${sp(fs)};font-weight:700;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">${esc(val)}</div></div>`).join('') + `</div></div>`;
-    });
-  },
-  VOLTAGE(c, W, H) {
-    const v = CAR.volts;
-    return card(W, H, { title: 'Napětí', act: 'panel:CAR' }, (cw, ch) => fit(v != null ? decimal(v) + ' V' : '– V', 0, 0, cw, ch - spN(13) * 1.3, { weight: 700, maxSp: 64, color: v != null && v < 11.8 ? P.Bad : P.Text }) +
-      `<div class="nowrap" style="position:absolute;bottom:0;width:100%;text-align:center;color:${CAR.linked ? P.Good : P.Muted};font-size:${sp(13)}">${CAR.linked ? 'Auto připojeno' : 'Bez dat z auta'}</div>`);
-  },
   FUEL(c, W, H) {
     const st = FuelLog.stats(S.fuel);
     return card(W, H, { title: 'Spotřeba', act: 'panel:FUEL' }, () => `<div class="row" style="height:100%"><div style="flex:1">${reading(st.averageL100 != null ? decimal(st.averageL100) : DASH, 'průměr l/100')}</div><div style="flex:1">${reading(st.lastL100 != null ? decimal(st.lastL100) : DASH, 'poslední nádrž')}</div></div>` +
@@ -251,37 +194,15 @@ const W_RENDER = {
     const now = new Date();
     return card(W, H, { pad: 10 }, (cw, ch) => fit(timeText(now, LOOK.seconds), 0, 0, cw, ch - spN(17) * 1.3, { weight: 700, maxSp: 140 }) + `<div class="nowrap" style="position:absolute;bottom:0;width:100%;text-align:center;color:${P.Muted};font-size:${sp(17)}">${dateText(now)}</div>`);
   },
-  WEATHER(c, W, H) {
-    const w = Weather;
-    const place = w.place ? (w.approximate ? w.place + ' (bez GPS)' : w.place) : null;
-    return card(W, H, { pad: 14 }, (cw, ch) => {
-      let h = `<div class="row" style="justify-content:flex-end;height:30px">${place ? icon('location_on', 22, P.WeatherMuted) + `<div class="nowrap" style="color:${P.WeatherMuted};font-size:${sp(18)};margin:0 14px 0 4px">${esc(place)}</div>` : ''}<span class="mi clickable" data-act="weather:refresh" style="font-size:30px;color:${P.WeatherMuted}">refresh</span></div>`;
-      let fh = 0;
-      if (w.days.length) {
-        const count = cw < 230 ? 3 : cw < 330 ? 4 : 5;
-        fh = spN(17) * 2.6 + 34 + 8;
-        h += `<div class="row" style="margin-top:8px;justify-content:space-between">` + w.days.slice(0, count).map((d, i) => `<div class="col" style="flex:1;align-items:center;gap:4px"><div class="nowrap" style="color:${P.WeatherMuted};font-size:${sp(17)}">${i === 0 ? 'Dnes' : cap(DAYS_SHORT[d.date.getDay()])}</div>${icon(wIcon(d.code, true), 34, wTint(d.code, true))}<div class="nowrap" style="color:${P.Text};font-size:${sp(17)};font-weight:700">${d.maxC != null ? Math.round(d.maxC) + '°' : '–'} / ${d.minC != null ? Math.round(d.minC) + '°' : '–'}</div></div>`).join('') + `</div>`;
-      }
-      const rest = ch - 30 - (w.days.length ? fh : 0);
-      if (w.tempC == null && w.error) h += `<div style="position:absolute;bottom:0;height:${rest}px;display:flex;align-items:center;color:${P.Muted};font-size:${sp(16)}">${w.error}</div>`;
-      else {
-        const text = w.tempC != null ? Math.round(w.tempC) + ' °C' : '– °C';
-        const isz = Math.min(rest * 0.8, cw * 0.3, 150);
-        const px = Math.min(Math.max(16, Math.min(rest * 0.82, (cw - isz - 28) / (text.length * 0.58))), 130 * FS);
-        h += `<div class="row" style="position:absolute;bottom:0;left:0;width:${cw}px;height:${rest}px;justify-content:center">${icon(wIcon(w.code, w.isDay), isz, wTint(w.code, w.isDay))}<div style="margin-left:28px;color:${P.Text};font-size:${px}px;font-weight:700;white-space:nowrap">${text}</div></div>`;
-      }
-      return h;
-    });
-  },
   MEDIA(c, W, H) {
     const m = mediaState();
     // Tlačítka se musí vejít vedle sebe: velké + 2 × malé (0,86) + 2 mezery 8 px v šířce bez okrajů (2 × 22 px).
     const inner = W - 44;
     const big = clamp(Math.min((H - 24) * 0.36, 76, (inner - 16) / 2.72), 32, 76), small = big * 0.86;
     const titleSp = clamp(Math.min((H - 24) * 0.13, 32), 16, 32);
-    const bg = `linear-gradient(135deg,#3D8FC4,#7466A6,#B8735E,#1A1414)`;
+    const bg = LOOK.bare ? 'transparent' : `linear-gradient(135deg,#3D8FC4,#7466A6,#B8735E,#1A1414)`;
     return `<div class="card clickable" data-act="media:open" style="left:0;top:0;width:${W}px;height:${H}px;border-radius:${LOOK.corner}px;background:${bg}">` +
-      `<div class="fill" style="background:linear-gradient(rgba(0,0,0,.1), rgba(0,0,0,.45))"></div>` +
+      (LOOK.bare ? '' : `<div class="fill" style="background:linear-gradient(rgba(0,0,0,.1), rgba(0,0,0,.45))"></div>`) +
       `<div class="col" style="position:absolute;inset:0;padding:12px 22px;align-items:center">` +
       `<div style="flex:1.1"></div><div class="row" style="max-width:100%;text-shadow:0 2px 6px rgba(0,0,0,.8)">${icon('music_note', titleSp * 1.1, '#fff')}<div class="nowrap" style="color:#fff;font-size:${sp(titleSp)};font-weight:500">${esc(m.title)}</div></div>` +
       (m.artist ? `<div class="nowrap" style="max-width:100%;text-shadow:0 2px 6px rgba(0,0,0,.8);color:rgba(255,255,255,.85);font-size:${sp(titleSp * 0.65)}">${esc(m.artist)}</div>` : '') +
@@ -300,20 +221,124 @@ const W_RENDER = {
       return h;
     });
   },
+  /* ---------- Nové widgety 3.0.4 (Kubovy obrázky 19. 12. 2026) ---------- */
+  PEUGEOT_407SW(c, W, H) {
+    // Barvy jako na předloze: zeleně v pořádku, červeně problém, šedě bez dat.
+    const ok = CAR_OK, bad = CAR_BAD, none = P.Muted;
+    const st = carStatus();
+    return card(W, H, { pad: 12, noTitle: true }, (cw, ch) => {
+      const f = clamp(Math.min(cw / 14, ch / 10.5, cw / 3 / 7.4), 8, 60);
+      const block = f * 2.5;
+      const item = (l, [v, col], w) => `<div class="col" style="width:${w}px;align-items:center;min-width:0"><div class="nowrap" style="color:#F2F5F9;font-size:${sp(f)};line-height:1.2">${l}</div><div class="nowrap" style="max-width:100%;color:${col};font-size:${sp(f * 0.9)};line-height:1.2">${esc(v)}</div></div>`;
+      const carH = Math.max(10, ch - 2 * block - 2 * f * 0.4);
+      let cH = carH, cW = cH * CAR_RATIO;
+      if (cW > cw) { cW = cw; cH = cW / CAR_RATIO; }
+      return `<div class="col" style="width:${cw}px;height:${ch}px;align-items:center;justify-content:space-between">` +
+        item('VÝSTRAHY VOZIDLA', st.warn, cw) +
+        `<div style="position:relative;width:${cW}px;height:${cH}px;flex:none"><img src="assets/car_407sw.png" alt="" style="position:absolute;left:${(cW - cH) / 2}px;top:${(cH - cW) / 2}px;width:${cH}px;height:${cW}px;transform:rotate(90deg);filter:drop-shadow(0 6px 10px rgba(0,0,0,.55))"></div>` +
+        `<div class="row" style="width:${cw}px;justify-content:space-between">${item('NAPĚTÍ', st.volts, cw / 3)}${item('RUČNÍ BRZDA', st.brake, cw / 3)}${item('SVĚTLA', st.lights, cw / 3)}</div></div>`;
+    });
+  },
+  CLOCK_WEATHER(c, W, H) {
+    const now = new Date(), w = Weather;
+    return card(W, H, { pad: 12, act: 'cw:refresh' }, (cw, ch) => {
+      const wide = cw >= ch * 1.45;
+      const clockW = wide ? cw * 0.46 : cw, clockH = wide ? ch : ch * 0.42;
+      const dateSp = clamp(Math.min(clockW / 13, clockH / 6), 11, 60);
+      // Čas co největší, datum hned pod ním; blok čas + datum svisle uprostřed.
+      const tt = timeText(now, false);
+      const tPx = Math.max(12, Math.min((clockH - dateSp * 1.6) * 0.95, clockW / (tt.length * 0.56)));
+      let h = `<div class="col" style="position:absolute;left:0;top:0;width:${clockW}px;height:${clockH}px;align-items:center;justify-content:center">` +
+        `<div class="nowrap" style="color:#F2F5F9;font-size:${tPx}px;line-height:${tPx * 1.02}px;font-weight:700">${tt}</div>` +
+        `<div class="nowrap" style="color:#F2F5F9;font-size:${dateSp}px;line-height:${dateSp * 1.4}px;font-weight:500">${cap(dateText(now))}</div></div>`;
+      const rx = wide ? clockW + cw * 0.03 : 0, ry = wide ? 0 : clockH + ch * 0.03;
+      const rw = cw - rx, rh = ch - ry;
+      if (w.tempC == null) return h + `<div style="position:absolute;left:${rx}px;top:${ry}px;width:${rw}px;height:${rh}px;display:flex;align-items:center;justify-content:center;color:${P.Muted};font-size:${clamp(rw / 18, 12, 30)}px">${w.error || 'Načítám počasí…'}</div>`;
+      const days = w.days.slice(0, 5);
+      const count = Math.max(0, Math.min(days.length, Math.floor(rw / 50)));
+      const gap = rw * 0.025;
+      const topH = count ? rh * 0.46 : rh, foreH = rh - topH - gap;
+      const tile = (x, y, tw, th, inner) => `<div style="position:absolute;left:${x}px;top:${y}px;width:${tw}px;height:${th}px;border-radius:${Math.min(tw, th) * 0.12}px;background:rgba(255,255,255,.13);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.22),0 4px 12px rgba(0,0,0,.25)">${inner}</div>`;
+      const tSide = Math.min(topH, rw * 0.36);
+      const temp = Math.round(w.tempC) + '°';
+      h += tile(rx, ry, tSide, tSide, fit(temp, 0, 0, tSide, tSide, { weight: 300, maxSp: 999, heightPart: 0.7, wpc: 0.55, color: '#F2F5F9' }));
+      const icSz = Math.min(tSide * 0.6, (rw - tSide) * 0.35);
+      const condSp = clamp(Math.min(tSide / 5, (rw - tSide - icSz) / 7), 11, 60);
+      h += `<div class="row" style="position:absolute;left:${rx + tSide}px;top:${ry}px;width:${rw - tSide}px;height:${tSide}px;justify-content:space-evenly">${icon(wIcon(w.code, w.isDay), icSz, wTintSoft(w.code, w.isDay))}<div style="color:#F2F5F9;font-size:${condSp}px;font-weight:700;max-width:${rw - tSide - icSz - 8}px;line-height:1.1">${wText(w.code)}</div></div>`;
+      if (count) {
+        const tw = (rw - gap * (count - 1)) / count, th = foreH;
+        const fs = clamp(Math.min(tw / 3.6, th / 7), 9, 60);
+        days.slice(0, count).forEach((d, i) => {
+          h += tile(rx + i * (tw + gap), ry + topH + gap, tw, th, `<div class="col" style="height:100%;align-items:center;justify-content:space-evenly"><div class="nowrap" style="color:#C9D1DC;font-size:${fs}px;font-weight:500">${cap(DAYS_SHORT[d.date.getDay()])}</div>${icon(wIcon(d.code, true), fs * 1.9, wTintSoft(d.code, true))}<div class="nowrap"><span style="color:#F2F5F9;font-size:${fs * 1.15}px;font-weight:700">${d.maxC != null ? Math.round(d.maxC) + '°' : '–'}</span> <span style="color:#AEB7C4;font-size:${fs * 0.9}px">${d.minC != null ? Math.round(d.minC) + '°' : '–'}</span></div></div>`);
+        });
+      }
+      return h;
+    });
+  },
+  COMPUTER(c, W, H) {
+    const trip = S.prefs.computerTrip === 2 ? 2 : 1;
+    const t = trip === 2 ? CAR.trip2 : CAR.trip1;
+    const odo = Service.currentKm();
+    return card(W, H, { pad: 12, act: 'odo:ask' }, (cw, ch) => {
+      const lab = clamp(Math.min(cw / 22, ch / 18), 9, 40), val = lab * 2.1;
+      const midH = lab * 1.3 + val * 0.95, botH = lab * 1.3 + val * 1.15;
+      const bigH = Math.max(20, ch - midH - botH - lab);
+      const teal = '#2EC4C9', blue = '#8DB3E2';
+      const btn = n => {
+        const on = n === trip;
+        return `<div class="clickable" data-act="comp:${n}" style="padding:${lab * 0.35}px ${lab * 0.9}px;border-radius:${lab * 0.6}px;${on ? `box-shadow:inset 0 0 0 1.5px ${teal};` : ''}color:${on ? teal : blue};font-size:${lab * 1.05}px;font-weight:700;white-space:nowrap">Trip ${n}</div>`;
+      };
+      const col = (l, v, u) => `<div class="col" style="flex:1;align-items:center;min-width:0"><div class="nowrap" style="color:#C9D1DC;font-size:${lab}px">${l}</div><div class="nowrap" style="color:#F2F5F9"><span style="font-size:${val}px;font-weight:300">${v}</span><span style="font-size:${lab * 0.9}px;margin-left:3px">${u}</span></div></div>`;
+      const speed = GPS.speed;
+      return fit(speed == null ? DASH : String(speed), 0, 0, cw, bigH, { weight: 700, maxSp: 999, heightPart: 0.98, wpc: 0.6, color: speed == null ? P.Muted : speedColor(speed) }) +
+        `<div class="row" style="position:absolute;left:0;top:${bigH}px;width:${cw}px;height:${midH}px;justify-content:space-between;align-items:flex-end">${btn(1)}<div class="col" style="align-items:center"><div style="color:#F2F5F9;font-size:${lab}px;font-weight:500">Tachometr</div><div class="nowrap" style="color:#F2F5F9;font-size:${val * 0.95}px;font-weight:700;line-height:1">${odo != null ? odo.toLocaleString('cs') : DASH}</div></div>${btn(2)}</div>` +
+        `<div class="row" style="position:absolute;left:0;bottom:0;width:${cw}px;height:${botH}px">${col('Dojezd', CAR.rangeKm != null ? CAR.rangeKm : DASH, 'km')}${col('Průměr', t && t.avgL100 != null ? decimal(t.avgL100) : DASH, 'l/100')}${col('Rychlost', t && t.avgKmh != null ? t.avgKmh : DASH, 'km/h')}</div>`;
+    });
+  },
+  /* Kniha vozu (3.0.4): obsah plochy podle Kubova obrázku – tachometr, dnešní jízdy, poslední tankování, příští servis a tři tlačítka. */
+  CAR_BOOK(c, W, H) {
+    const b = bookData();
+    return card(W, H, { pad: 14 }, (cw, ch) => {
+      // Rozložení podle předlohy (obsah plochy ~ 740 × 640, šířka obsahu ~ 480); u = měřítko k ní.
+      const u = Math.max(0.3, Math.min(cw / 480, ch / 520));
+      const lab = (t, sz, col) => `<div class="nowrap" style="color:${col || '#AEB7C4'};font-size:${sz}px;letter-spacing:${sz * 0.12}px;text-transform:uppercase">${t}</div>`;
+      const row = (y, dot, l, v) => `<div class="row" style="position:absolute;left:${cw * 0.07}px;right:${cw * 0.07}px;top:${y}px;align-items:center">` +
+        `<div style="width:${12 * u}px;height:${12 * u}px;border-radius:50%;background:${dot};flex:none;margin-right:${16 * u}px"></div>` +
+        `<div style="flex:1;min-width:0">${lab(l, 13 * u, '#C9D1DC')}</div><div class="nowrap" style="color:#F2F5F9;font-size:${17 * u}px;font-weight:700">${esc(v)}</div></div>`;
+      const btn = (x, col, ic, act) => { const d = 92 * u; return `<div class="clickable" data-act="${act}" style="position:absolute;left:${x - d / 2}px;top:${ch - d - 6 * u}px;width:${d}px;height:${d}px;border-radius:50%;background:radial-gradient(circle at 50% 35%,#2A3340,#141A22);box-shadow:inset 0 0 0 ${2 * u}px ${col},0 4px 10px rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center">${icon(ic, 40 * u, col)}</div>`; };
+      return `<div style="position:absolute;left:0;top:0"><div class="nowrap" style="color:#F2F5F9;font-size:${34 * u}px;font-weight:800;line-height:1.1">KNIHA VOZU</div><div class="nowrap" style="color:#C9D1DC;font-size:${14 * u}px">Peugeot 407 SW · kniha jízd, tankování, servis</div></div>` +
+        `<div class="col" style="position:absolute;left:0;right:0;top:${ch * 0.17}px;align-items:center">${lab('Stav tachometru', 12 * u)}<div class="nowrap" style="margin-top:${12 * u}px"><span style="color:#F2F5F9;font-size:${30 * u}px;font-weight:700">${b.odo}</span><span style="color:#AEB7C4;font-size:${18 * u}px;margin-left:${8 * u}px">km</span></div></div>` +
+        row(ch * 0.37, '#4EA3F5', 'Dnes', b.today) + row(ch * 0.49, '#F5A623', 'Poslední tankování', b.fuel) + row(ch * 0.61, '#B48CF5', 'Příští servis', b.service) +
+        btn(cw / 2 - 130 * u, '#4EA3F5', 'menu_book', 'panel:LOGBOOK') + btn(cw / 2, '#F5A623', 'local_gas_station', 'panel:FUEL') + btn(cw / 2 + 130 * u, '#B48CF5', 'build', 'panel:SERVICE');
+    });
+  },
   /* ---------- Telefon ---------- */
-  PHONE_DIAL(c, W, H) {
+  PHONE_DIAL(c, W, H) { return quickDial(W, H, false); },
+  // 3.0.4: Rychlá volba kov – kovová tlačítka podle Kubovy předlohy (zadaný kontakt = zelené sklo, nezadaný = broušený kov).
+  PHONE_DIAL_METAL(c, W, H) { return quickDial(W, H, true); }
+};
+/** Rychlá volba (zelená kolečka) a Rychlá volba kov – stejné rozložení a funkce. */
+function quickDial(W, H, metal) {
     return card(W, H, { pad: 6 }, (cw, ch) => {
       const gap = 6, label = 40;
       const vertical = ch > cw * 1.8, horizontal = !vertical && cw > ch * 1.8;
-      const ic = Math.max(24, vertical ? Math.min(cw * 0.72, (ch - gap * 5) / 6 - label - 4, 84) : horizontal ? Math.min((cw - gap * 5) / 6 * 0.85, ch - label - 4, 84) : Math.min((cw - gap * 2) / 3 * 0.8, (ch - gap) / 2 - label - 4, 84));
+      const ic = Math.max(24, vertical ? Math.min(cw * (metal ? 0.86 : 0.72), (ch - gap * 5) / 6 - label - 4, 84) : horizontal ? Math.min((cw - gap * 5) / 6 * 0.85, ch - label - 4, 84) : Math.min((cw - gap * 2) / 3 * 0.8, (ch - gap) / 2 - label - 4, 84));
       const nameW = vertical ? cw : horizontal ? (cw - gap * 5) / 6 : (cw - gap * 2) / 3;
-      const name = (t, col) => `<div style="height:${label}px;width:${nameW}px;display:flex;align-items:flex-end;justify-content:center"><div style="color:${col};font-size:${sp(16)};line-height:${sp(19)};text-align:center;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:break-word">${esc(t)}</div></div>`;
+      const name = (t, col, wgt) => `<div style="height:${label}px;width:${nameW}px;display:flex;align-items:flex-end;justify-content:center"><div style="color:${col};font-weight:${wgt || 400};font-size:${sp(16)};line-height:${sp(19)};text-align:center;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:break-word">${esc(t)}</div></div>`;
       const item = i => {
         let h = `<div class="col" style="align-items:center;gap:4px">`;
         if (i < 5) {
-          const k = S.quickDial[i];
-          h += name(k ? k.name : 'Přidat', k ? P.Text : P.Muted);
-          h += `<div class="rbtn clickable" data-act="dial:${i}" data-long="dialedit:${i}" style="width:${ic}px;height:${ic}px;background:${k ? '#10E01A' : tA(0.08)}">${k ? `<span style="color:#fff;font-size:${ic * 0.38 * FS}px;font-weight:700">${esc(initials(k.name))}</span>` : icon('add', ic * 0.45, P.Muted)}</div>`;
+          // 3.0.4: nezadaný kontakt (bez čísla) = šedá ikona bez jména; jméno až po zadání (jako rádio).
+          const k0 = S.quickDial[i], k = k0 && k0.number ? k0 : null;
+          if (metal) {
+            h += name(k ? k.name : '', '#F2F5F9', 700);
+            h += metalDial(ic, k ? 'green' : 'metal', 'call', `data-act="dial:${i}" data-long="dialedit:${i}"`);
+          } else {
+            h += name(k ? k.name : '', P.Text);
+            h += `<div class="rbtn clickable" data-act="dial:${i}" data-long="dialedit:${i}" style="width:${ic}px;height:${ic}px;background:${k ? '#10E01A' : tA(0.08)}">${k ? `<span style="color:#fff;font-size:${ic * 0.38 * FS}px;font-weight:700">${esc(initials(k.name))}</span>` : icon('add', ic * 0.45, P.Muted)}</div>`;
+          }
+        } else if (metal) {
+          h += name('Kontakty', '#F2F5F9', 700) + metalDial(ic, 'metal', 'contacts', 'data-act="contacts"');
         } else {
           h += name('Kontakty', P.Text) + `<div class="rbtn clickable" data-act="contacts" style="width:${ic}px;height:${ic}px;background:#F1F3F6">${icon('contacts', ic * 0.5, '#1E88E5')}</div>`;
         }
@@ -325,8 +350,95 @@ const W_RENDER = {
       else h = `<div class="col" style="gap:${gap}px;align-items:center"><div class="row" style="gap:${gap}px">${[0, 1, 2].map(item).join('')}</div><div class="row" style="gap:${gap}px">${[3, 4, 5].map(item).join('')}</div></div>`;
       return `<div class="fill" style="display:flex;align-items:center;justify-content:center">${h}</div>`;
     });
+}
+
+/* ---------- Pomocné funkce nových widgetů 3.0.4 ---------- */
+/** Tmavý broušený kov jako na Kubových předlohách (vodorovné tahy). */
+function metalBg() {
+  return 'repeating-linear-gradient(0deg, rgba(255,255,255,.035) 0 1px, transparent 1px 3px),' +
+    'repeating-linear-gradient(0deg, rgba(0,0,0,.10) 0 2px, transparent 2px 7px),' +
+    'repeating-linear-gradient(0deg, rgba(255,255,255,.025) 0 1px, transparent 1px 11px),' +
+    'linear-gradient(170deg, #4A5563 0%, #2C343F 45%, #1F262F 75%, #2A323D 100%)';
+}
+const CAR_OK = '#2BD94A', CAR_BAD = '#FF2A2A';
+/** Poměr stran auta otočeného přední částí doprava (obrázek 439 × 973). */
+const CAR_RATIO = 973 / 439;
+const DOOR_NAMES = { frontLeft: 'dveře řidiče', frontRight: 'dveře spolujezdce', rearLeft: 'zadní levé dveře', rearRight: 'zadní pravé dveře', tailgate: 'kufr', bonnet: 'kapota' };
+/** Stav vozu pro Peugeot 407SW: [text, barva] pro výstrahy, napětí, ruční brzdu a světla. */
+function carStatus() {
+  const ok = CAR_OK, bad = CAR_BAD, none = P.Muted;
+  if (!CAR.linked) return { warn: ['BEZ DAT Z AUTA', none], volts: [DASH, none], brake: [DASH, none], lights: [DASH, none] };
+  const open = Object.keys(DOOR_NAMES).filter(k => CAR.doors && CAR.doors[k]).map(k => DOOR_NAMES[k]);
+  const ws = (CAR.warnings || []).map(code => S.warningLabels[code] || 'Výstraha kód 0x' + code.toString(16).toUpperCase().padStart(2, '0'));
+  if (open.length) ws.push('Otevřeno: ' + open.join(', '));
+  const warn = ws.length === 0 ? ['ŽÁDNÉ VÝSTRAHY', ok] : ws.length === 1 ? [ws[0].toUpperCase(), bad] : [('Výstrahy: ' + ws.length + ' – ' + ws[0]).toUpperCase(), bad];
+  const v = CAR.volts;
+  // Palubní síť: 12,0–15,0 V v pořádku; méně = slabá baterie, víc = přebíjení.
+  const volts = v == null ? [DASH, none] : [decimal(v) + 'V', v < 12.0 || v > 15.0 ? bad : ok];
+  const brake = CAR.handbrake === true ? ['ZATAŽENO', bad] : CAR.handbrake === false ? ['POVOLENO', ok] : [DASH, none];
+  // Světla musí v Česku svítit celoročně, proto vypnutá = problém.
+  const lights = CAR.headlights === true ? ['ZAPNUTO', ok] : CAR.headlights === false ? ['VYPNUTO', bad] : [DASH, none];
+  return { warn, volts, brake, lights };
+}
+/** Stav počasí slovy podle kódu WMO (Open-Meteo). */
+function wText(code) {
+  if (code == null) return '–';
+  if (code === 0) return 'Jasno';
+  if (code === 1) return 'Skoro jasno';
+  if (code === 2) return 'Polojasno';
+  if (code === 3) return 'Zataženo';
+  if (code === 45 || code === 48) return 'Mlha';
+  if (code >= 51 && code <= 57) return 'Mrholení';
+  if (code === 66 || code === 67) return 'Mrznoucí déšť';
+  if (code >= 61 && code <= 65) return code === 65 ? 'Silný déšť' : 'Déšť';
+  if (code >= 71 && code <= 77) return 'Sněžení';
+  if (code >= 80 && code <= 82) return 'Přeháňky';
+  if (code === 85 || code === 86) return 'Sněhové přeháňky';
+  if (code >= 95) return 'Bouřka';
+  return '–';
+}
+/** Tlumené barvy ikon počasí jako na předloze (šedomodrý mrak, modrý déšť). */
+function wTintSoft(code, day) {
+  if (code === 0 || code === 1) return day ? '#FFD60A' : '#B0BEC5';
+  if ([2, 3, 45, 48].includes(code) || code == null) return '#A9B6C8';
+  if ([95, 96, 99].includes(code)) return '#FFB300';
+  if ([71, 73, 75, 77, 85, 86].includes(code)) return '#E3ECF5';
+  return '#5DA8F0';
+}
+
+/** Kovové tlačítko rychlé volby (stejně jako MetalDialButton v WidgetsPhone.kt). kind: 'green' = zadaný kontakt, 'metal' = prázdné. */
+function metalDial(sz, kind, ic, attrs) {
+  const r = sz * 0.22, inset = sz * 0.085, ri = sz * 0.16;
+  const frame = 'linear-gradient(135deg,#FAFAFA 0%,#A3A3A3 30%,#EDEDED 52%,#6E6E6E 78%,#D8D8D8 100%)';
+  const inner = kind === 'green'
+    ? 'radial-gradient(ellipse 90% 55% at 50% 0%,rgba(255,255,255,.55),rgba(255,255,255,0) 70%),linear-gradient(#5BEF63 0%,#17BE22 45%,#08861A 100%)'
+    : 'conic-gradient(from 0deg,#EFEFEF,#9C9C9C 12%,#F4F4F4 25%,#8F8F8F 37%,#EDEDED 50%,#9A9A9A 62%,#F2F2F2 75%,#8C8C8C 87%,#EFEFEF)';
+  const col = kind === 'green' ? '#FFFFFF' : ic === 'contacts' ? '#1E6FD9' : '#5F656D';
+  return `<div class="clickable" ${attrs} style="position:relative;width:${sz}px;height:${sz}px;border-radius:${r}px;background:${frame};box-shadow:0 3px 8px rgba(0,0,0,.55)">` +
+    `<div style="position:absolute;inset:${inset}px;border-radius:${ri}px;background:${inner};box-shadow:inset 0 1px 2px rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center">${icon(ic, sz * 0.5, col, kind === 'green' ? 'filter:drop-shadow(0 1px 1px rgba(0,0,0,.35))' : '')}</div></div>`;
+}
+
+/** Údaje pro Knihu vozu (stejně jako bookData v WidgetsNew.kt). */
+function jizdWord(n) { return n === 1 ? 'jízda' : n >= 2 && n <= 4 ? 'jízdy' : 'jízd'; }
+function bookData() {
+  const km = Service.currentKm();
+  const d0 = new Date(); d0.setHours(0, 0, 0, 0);
+  const today = S.drives.filter(d => d.start >= d0.getTime());
+  const dist = today.reduce((s, d) => s + d.distanceM, 0) / 1000;
+  const f = S.fuel.slice().sort((a, b) => b.date - a.date)[0];
+  const due = Service.mostUrgent();
+  let service = DASH;
+  if (due) {
+    const m = (due.line || '').split('<br>')[0];
+    service = due.label + (m ? ' · ' + m : '');
   }
-};
+  return {
+    odo: km != null ? km.toLocaleString('cs') : '—',
+    today: `${today.length} ${jizdWord(today.length)} · ${decimal(dist)} km`,
+    fuel: f ? `${new Date(f.date).getDate()}. ${new Date(f.date).getMonth() + 1}. · ${decimal(f.litres)} l` : DASH,
+    service
+  };
+}
 
 /** Iniciály: „Honza Novák“ → „HN“. Emoji (např. ❤️) zůstane jako znak. */
 function initials(name) {
@@ -443,21 +555,17 @@ const MapRender = {
   url(id, z, x, y) {
     const s = 'abcd'[(x + y) % 4];
     switch (id) {
-      case 'carto_dark': return `https://${s}.basemaps.cartocdn.com/dark_all/${z}/${x}/${y}@2x.png`;
-      case 'carto_light': return `https://${s}.basemaps.cartocdn.com/light_all/${z}/${x}/${y}@2x.png`;
-      case 'esri_street': return `https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/${z}/${y}/${x}`;
       case 'esri_sat': return `https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/${z}/${y}/${x}`;
       case 'osm': return `https://tile.openstreetmap.org/${z}/${x}/${y}.png`;
       case 'otm': return `https://${'abc'[(x + y) % 3]}.tile.opentopomap.org/${z}/${x}/${y}.png`;
-      default: return `https://${s}.basemaps.cartocdn.com/rastertiles/voyager/${z}/${x}/${y}@2x.png`;
+      default: return `https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/${z}/${y}/${x}`; // esri_street (CARTO chce od 12/2026 API klíč)
     }
   },
   effective() {
     let id = LOOK.mapStyle;
     const src = MAP_SOURCES.find(m => m[0] === id);
-    if (!src || src[3]) id = 'carto_voyager'; // Mapy.com a Google potřebují klíč – v sandboxu CARTO
-    if (LOOK.darkMap && (id === 'carto_voyager' || id === 'carto_light')) return { id: 'carto_dark', filter: '' };
-    const dark = id === 'carto_dark' || id === 'esri_sat';
+    if (!src || src[3]) id = 'esri_street'; // Mapy.com a Google potřebují klíč – v sandboxu Esri Silniční
+    const dark = id === 'esri_sat';
     return { id, filter: LOOK.darkMap && !dark ? 'filter:invert(1) hue-rotate(180deg) brightness(.82);' : '' };
   },
   html(W, H, zoom) {
@@ -480,7 +588,7 @@ const MapRender = {
     }
     const b = f && f.bearing != null ? f.bearing : 0;
     h += `<div style="position:absolute;left:${W / 2 - 18}px;top:${ay - 18}px;width:36px;height:36px;transform:rotate(${b}deg)"><svg width="36" height="36"><circle cx="18" cy="18" r="16" fill="${LOOK.accent}" stroke="#fff" stroke-width="3"/><path d="M18 7 L25 25 L18 21 L11 25Z" fill="#06121C"/></svg></div>`;
-    h += `<div style="position:absolute;right:8px;bottom:6px;font-size:11px;color:${LOOK.darkMap ? '#cfd6df' : '#333'};opacity:.8">© OpenStreetMap © CARTO</div>`;
+    h += `<div style="position:absolute;right:8px;bottom:6px;font-size:11px;color:${LOOK.darkMap ? '#cfd6df' : '#333'};opacity:.8">${LOOK.mapStyle === 'esri_sat' ? 'Esri, Maxar, Earthstar Geographics' : LOOK.mapStyle === 'osm' ? '© přispěvatelé OpenStreetMap' : LOOK.mapStyle === 'otm' ? '© OpenStreetMap, SRTM | © OpenTopoMap' : 'Esri, HERE, Garmin, © OpenStreetMap'}</div>`;
     return h;
   }
 };
@@ -517,7 +625,11 @@ const SERVICE_KINDS = [['oil', 'Olej a olejový filtr', 15000, 365], ['air', 'Vz
 const Service = {
   currentKm() {
     const fuel = S.fuel.map(f => f.odometer || 0), sv = S.service.map(s => s.km || 0);
-    return Math.max(0, ...fuel, ...sv, S.odometer || 0) || null;
+    // 3.0.4: zadaný stav + přírůstek Tripu 2 z CAN boxu (stejné čidlo jako přístrojový štít), jako Odometer.kt.
+    let odo = S.odometer || 0;
+    const t = CAR.linked && CAR.trip2 ? CAR.trip2.distanceKm : null;
+    if (odo && t != null && S.odoTrip != null && t >= S.odoTrip) odo += t - S.odoTrip;
+    return Math.max(0, ...fuel, ...sv, odo) || null;
   },
   mostUrgent() {
     if (!S.service.length) return null;
@@ -537,4 +649,15 @@ const Service = {
     const line = [best.remKm != null ? (best.remKm >= 0 ? 'zbývá ' + best.remKm.toLocaleString('cs') + ' km' : 'o ' + (-best.remKm).toLocaleString('cs') + ' km přes') : null, best.remDays != null ? (best.remDays >= 0 ? 'za ' + best.remDays + ' dní' : 'o ' + (-best.remDays) + ' dní přes') : null].filter(Boolean).join('<br>');
     return { label: best.label, level, color, line };
   }
+};
+
+/* 3.0.4 (Kuba 19. 12.): Domů a Práce – nízký proužek s chromovými tlačítky (home/WidgetsNav.kt › NavQuickWidget). */
+W_RENDER.NAV_QUICK = (c, W, H, pv) => {
+  const ring = Math.max(30, Math.min(H * 0.8, 72, W * 0.16)), tFs = clamp(H * 0.24, 13, 22), sFs = clamp(H * 0.15, 10, 14);
+  const half = (ic, label, addr, tint, key) => `<div class="${pv ? '' : 'clickable'}" ${pv ? '' : `data-act="navq:${key}"`} style="flex:1;min-width:0;height:100%;display:flex;align-items:center;gap:${ring * 0.2}px;padding:0 8px;border-radius:${ring / 2}px">` +
+    `<div style="width:${ring}px;height:${ring}px;flex:none;border-radius:50%;padding:${ring * 0.07}px;box-sizing:border-box;background:conic-gradient(from 210deg,#f7f8fa,#8b929b 18%,#e6e9ed 32%,#5f656d 50%,#eef0f3 66%,#7c838c 82%,#f7f8fa);box-shadow:0 6px 10px rgba(0,0,0,.55)">` +
+    `<div style="width:100%;height:100%;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 50% 35%,#24282e,#0b0d10 62%,#030405)">${icon(ic, ring * 0.5, addr ? tint : '#5F656D', addr ? `text-shadow:0 0 8px ${tint}` : '')}</div></div>` +
+    `<div style="min-width:0;flex:1"><div style="font-size:${tFs}px;font-weight:600;color:#EEF2F6;white-space:nowrap">${label}</div>` +
+    (H >= 56 ? `<div style="font-size:${sFs}px;color:#8D99A7;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(addr || 'Klepni a nastav adresu')}</div>` : '') + `</div></div>`;
+  return `<div style="position:absolute;inset:0;display:flex;align-items:center">${half('home', 'Domů', S.prefs.homeAddress, '#F3D46B', 'home')}${half('work', 'Práce', S.prefs.workAddress, '#7FB2F0', 'work')}</div>`;
 };

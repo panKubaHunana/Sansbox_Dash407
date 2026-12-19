@@ -1,5 +1,5 @@
 {
- "radioVersion": "3.0.2",
+ "radioVersion": "6.0",
  "capturedAt": "2026-12-19T11:45:00+01:00",
  "source": "Fotky obrazovky rádia z 15. 11. 2026 (IMG_2805, IMG_2806); ostatní plochy podle výchozího rozložení 2.11, plocha Jízda je v rádiu prázdná.",
  "screen": {
@@ -12,16 +12,16 @@
  "rows": 21,
  "appearance": {
   "accent": 4283417591,
-  "background": 4,
-  "cardAlpha": 0.72,
+  "background": 7,
+  "cardAlpha": 0,
   "corner": 22,
   "gap": 8,
-  "border": true,
+  "border": false,
   "textScale": 1.0,
   "animations": true,
   "titles": true,
   "darkMap": true,
-  "mapStyle": "carto_voyager",
+  "mapStyle": "esri_street",
   "seconds": false,
   "cardTint": false,
   "theme": "dark",
