@@ -2,7 +2,7 @@
 /* Sandbox Dash 407 – jádro: stav, vzhled, mřížka, rozložení ploch a data (kopie logiky z launcheru v rádiu). */
 
 const APP_VERSION = '3.0.4'; // vždy stejná jako verze Dash 407 v rádiu
-const APP_BUILD = 16;
+const APP_BUILD = 17;
 /* Lišty: jedno nastavení pro horní i spodní. 'radio' = lišta výrobce, 'dash' = lišta Dash 407 přes ni, 'hidden' = skrytá.
    Dřívější volba showBars se převede. */
 function barMode(which) {
@@ -44,13 +44,12 @@ function rgba(c, alpha) { return `rgba(${c.r},${c.g},${c.b},${alpha == null ? c.
 function hex(h) { return { r: parseInt(h.slice(1, 3), 16), g: parseInt(h.slice(3, 5), 16), b: parseInt(h.slice(5, 7), 16), a: 1 }; }
 function lerpC(a, b, t) { return { r: Math.round(a.r + (b.r - a.r) * t), g: Math.round(a.g + (b.g - a.g) * t), b: Math.round(a.b + (b.b - a.b) * t), a: 1 }; }
 
-const DEFAULT_APPEARANCE = { accent: 0xFF4FC3F7, background: 7, cardAlpha: 0, corner: 22, gap: 8, border: false, textScale: 1, animations: true, titles: true, darkMap: true, mapStyle: 'carto_voyager', seconds: false, cardTint: false, theme: 'dark', font: 'default', intro: true, introStyle: 'photo', introSeconds: 4 };
+const DEFAULT_APPEARANCE = { accent: 0xFF4FC3F7, background: 7, cardAlpha: 0, corner: 22, gap: 8, border: false, textScale: 1, animations: true, titles: true, darkMap: true, mapStyle: 'esri_street', seconds: false, cardTint: false, theme: 'dark', font: 'default', intro: true, introStyle: 'photo', introSeconds: 4 };
 const ACCENTS = [0xFF4FC3F7, 0xFF3D8BFF, 0xFF7C4DFF, 0xFFE040FB, 0xFFFF4081, 0xFFFF5252, 0xFFFF9100, 0xFFFFD600, 0xFF69F0AE, 0xFF1DE9B6, 0xFF00E5FF, 0xFFECEFF1];
 const BACKGROUND_NAMES = ['Noc', 'Polární záře', 'Grafit', 'Černá', 'Půlnoční modrá', 'Západ slunce', 'Les', 'Broušený kov'];
 const FONTS = [['default', 'Výchozí (Roboto)'], ['condensed', 'Úzké'], ['light', 'Tenké'], ['medium', 'Střední'], ['serif', 'Patkové'], ['mono', 'Neproporcionální'], ['casual', 'Hravé']];
 const MAP_SOURCES = [
   ['basic', 'Základní', 'Mapy.com', true], ['outdoor', 'Turistická', 'Mapy.com', true], ['winter', 'Zimní', 'Mapy.com', true], ['aerial', 'Letecká', 'Mapy.com', true],
-  ['carto_voyager', 'Voyager', 'CARTO'], ['carto_dark', 'Tmavá', 'CARTO'], ['carto_light', 'Světlá', 'CARTO'],
   ['esri_street', 'Silniční', 'Esri'], ['esri_sat', 'Satelit', 'Esri'], ['osm', 'OpenStreetMap', 'Open source'], ['otm', 'OpenTopoMap', 'Open source'],
   ['g_roadmap', 'Google mapa', 'Google', true], ['g_satellite', 'Google satelit', 'Google', true], ['g_terrain', 'Google terén', 'Google', true]
 ];
@@ -244,6 +243,7 @@ function load() {
     S.appearance = Object.assign({}, DEFAULT_APPEARANCE, o.appearance || {});
     S.prefs = Object.assign({ dataMode: 'snapshot', showBars: true, homeAddress: '', workAddress: '', musicApp: 'YouTube Music', navHeadingUp: true, autoFuel: true, testRoad: 'auto' }, o.prefs || {});
     if (Array.isArray(S.pages)) S.pages = migrateTypes(S.pages);
+    if (String(S.appearance.mapStyle || '').startsWith('carto')) S.appearance.mapStyle = 'esri_street'; // CARTO chce API klíč
     if (!S.prefs.kov304) { S.prefs.kov304 = true; Object.assign(S.appearance, { background: 7, cardAlpha: 0, border: false }); }
     return Array.isArray(S.pages) && S.pages.length > 0;
   } catch (e) {

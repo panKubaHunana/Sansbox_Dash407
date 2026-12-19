@@ -555,21 +555,17 @@ const MapRender = {
   url(id, z, x, y) {
     const s = 'abcd'[(x + y) % 4];
     switch (id) {
-      case 'carto_dark': return `https://${s}.basemaps.cartocdn.com/dark_all/${z}/${x}/${y}@2x.png`;
-      case 'carto_light': return `https://${s}.basemaps.cartocdn.com/light_all/${z}/${x}/${y}@2x.png`;
-      case 'esri_street': return `https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/${z}/${y}/${x}`;
       case 'esri_sat': return `https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/${z}/${y}/${x}`;
       case 'osm': return `https://tile.openstreetmap.org/${z}/${x}/${y}.png`;
       case 'otm': return `https://${'abc'[(x + y) % 3]}.tile.opentopomap.org/${z}/${x}/${y}.png`;
-      default: return `https://${s}.basemaps.cartocdn.com/rastertiles/voyager/${z}/${x}/${y}@2x.png`;
+      default: return `https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/${z}/${y}/${x}`; // esri_street (CARTO chce od 12/2026 API klíč)
     }
   },
   effective() {
     let id = LOOK.mapStyle;
     const src = MAP_SOURCES.find(m => m[0] === id);
-    if (!src || src[3]) id = 'carto_voyager'; // Mapy.com a Google potřebují klíč – v sandboxu CARTO
-    if (LOOK.darkMap && (id === 'carto_voyager' || id === 'carto_light')) return { id: 'carto_dark', filter: '' };
-    const dark = id === 'carto_dark' || id === 'esri_sat';
+    if (!src || src[3]) id = 'esri_street'; // Mapy.com a Google potřebují klíč – v sandboxu Esri Silniční
+    const dark = id === 'esri_sat';
     return { id, filter: LOOK.darkMap && !dark ? 'filter:invert(1) hue-rotate(180deg) brightness(.82);' : '' };
   },
   html(W, H, zoom) {
@@ -592,7 +588,7 @@ const MapRender = {
     }
     const b = f && f.bearing != null ? f.bearing : 0;
     h += `<div style="position:absolute;left:${W / 2 - 18}px;top:${ay - 18}px;width:36px;height:36px;transform:rotate(${b}deg)"><svg width="36" height="36"><circle cx="18" cy="18" r="16" fill="${LOOK.accent}" stroke="#fff" stroke-width="3"/><path d="M18 7 L25 25 L18 21 L11 25Z" fill="#06121C"/></svg></div>`;
-    h += `<div style="position:absolute;right:8px;bottom:6px;font-size:11px;color:${LOOK.darkMap ? '#cfd6df' : '#333'};opacity:.8">© OpenStreetMap © CARTO</div>`;
+    h += `<div style="position:absolute;right:8px;bottom:6px;font-size:11px;color:${LOOK.darkMap ? '#cfd6df' : '#333'};opacity:.8">${LOOK.mapStyle === 'esri_sat' ? 'Esri, Maxar, Earthstar Geographics' : LOOK.mapStyle === 'osm' ? '© přispěvatelé OpenStreetMap' : LOOK.mapStyle === 'otm' ? '© OpenStreetMap, SRTM | © OpenTopoMap' : 'Esri, HERE, Garmin, © OpenStreetMap'}</div>`;
     return h;
   }
 };

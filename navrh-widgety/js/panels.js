@@ -52,7 +52,7 @@ function appearanceHtml() {
   h += sect('Mapa') + sw('Tmavá mapa', a.darkMap, 'ap:t:darkMap');
   let group = null;
   for (const m of MAP_SOURCES) {
-    if (m[2] !== group) { if (group) h += `</div>`; group = m[2]; h += `<div style="color:${P.Muted};font-size:13px;margin:8px 0 4px">${group}${m[3] ? ' · potřebuje API klíč (v sandboxu se kreslí CARTO)' : ' · bez klíče'}</div><div class="hscroll">`; }
+    if (m[2] !== group) { if (group) h += `</div>`; group = m[2]; h += `<div style="color:${P.Muted};font-size:13px;margin:8px 0 4px">${group}${m[3] ? ' · potřebuje API klíč (v sandboxu se kreslí Esri Silniční)' : ' · bez klíče'}</div><div class="hscroll">`; }
     h += pill(m[1], a.mapStyle === m[0], 'ap:map:' + m[0]);
   }
   h += `</div></div></div>`;
@@ -127,7 +127,7 @@ function settingsBody() {
   let h = sect('Ukázkový režim a data z auta') + `<div style="color:${P.Muted};font-size:15px;margin-bottom:8px">V rádiu chodí data z CAN boxu. Sandbox je nemá, proto volíš zdroj:</div><div class="hscroll">${pill('Snímek z rádia (15. 11.)', pr.dataMode === 'snapshot', 'mode:snapshot')}${pill('Ukázková jízda', pr.dataMode === 'demo', 'mode:demo')}${pill('Bez auta', pr.dataMode === 'off', 'mode:off')}</div>`;
   h += `<div style="color:${P.Muted};font-size:13px;margin-top:6px">Ukázková jízda = vymyšlená jízda kolem Hradce Králové (stejná jako Ukázkový režim v rádiu). Rychlost a poloha jinak jdou z GPS telefonu.</div>`;
   h += sect('Barva rychlosti – typ silnice') + `<div class="hscroll">${pill('Podle mapy (jako rádio)', pr.testRoad === 'auto', 'road:auto')}${pill('V obci', pr.testRoad === 'town', 'road:town')}${pill('Mimo obec', pr.testRoad === 'rural', 'road:rural')}${pill('Dálnice', pr.testRoad === 'motorway', 'road:motorway')}</div><div style="color:${P.Muted};font-size:13px;margin-top:6px">Rádio pozná typ silnice z OpenStreetMap. Tady ho můžeš zvolit ručně a v Ukázkové jízdě (25–115 km/h) vyzkoušet zelenou, oranžovou a červenou. Teď: ${SPEED_ZONES[roadZone()][0]}.</div>`;
-  h += sect('Navigace') + tf('Domů', 'homeAddress', pr.homeAddress) + tf('Práce', 'workAddress', pr.workAddress) + `<div style="color:${P.Muted};font-size:13px;margin-top:6px">Mapy.com a Google klíče se v sandboxu nezadávají – mapa používá CARTO bez klíče.</div>`;
+  h += sect('Navigace') + tf('Domů', 'homeAddress', pr.homeAddress) + tf('Práce', 'workAddress', pr.workAddress) + `<div style="color:${P.Muted};font-size:13px;margin-top:6px">Mapy.com a Google klíče se v sandboxu nezadávají – mapa používá Esri bez klíče.</div>`;
   h += sect('Hudba') + `<div class="srow"><div class="lab">Výchozí přehrávač</div><div style="color:${P.Muted}">${esc(pr.musicApp)}</div></div>`;
   h += sect('Tankování') + sw('Automatické tankování (okno „Tankoval jsi?“ u pumpy)', pr.autoFuel, 'pref:autoFuel');
   const BAR_OPTS = [['radio', 'Rádio'], ['dash', 'Dash 407'], ['hidden', 'Skrytá']];
@@ -138,7 +138,7 @@ function settingsBody() {
   h += sect('Zvuk, volant a klimatizace') + `<div style="color:${P.Muted};font-size:13px;margin-bottom:8px">Zkratky na původní aplikace rádia: DSP a ekvalizér, učení tlačítek na volantu, klimatizace a nastavení vozu.</div>${btn('Otevřít zkratky', 'panel:CARAPPS')}`;
   h += sect('OBD adaptér') + `<div style="color:${P.Muted};font-size:13px;margin-bottom:8px">Bluetooth nebo Wi-Fi adaptér ELM327: otáčky, teplota motoru, tlak v sání a další data z řídicí jednotky.</div>${btn('Otevřít nastavení OBD', 'panel:OBD')}`;
   h += sect('Aktualizace') + `<div class="srow"><div class="lab">Sandbox</div><div style="color:${P.Muted}">${APP_VERSION} (odpovídá rádiu ${S.baseline ? S.baseline.radioVersion : '?'})</div></div><div class="srow"><div class="lab">Rádio na GitHubu</div><div style="color:${P.Muted}">${Upd.radioLatest || 'zatím nezjištěno'}</div></div><div class="row" style="gap:8px">${btn('Zkontrolovat teď', 'upd:check', true)}</div>`;
-  h += sect('O aplikaci') + `<div style="color:${P.Muted};font-size:14px;line-height:1.5">Sandbox Dash 407 – kopie launcheru z rádia Peugeot 407 SW (Hizpo, 768 × 1024). Změny tady se do rádia nedostanou samy: pošli je Claudovi tlačítkem „Odeslat změny“ pod obrazovkou.<br>Počasí: Open-Meteo, místa: © OpenStreetMap (Nominatim), mapy: © OpenStreetMap © CARTO.</div>`;
+  h += sect('O aplikaci') + `<div style="color:${P.Muted};font-size:14px;line-height:1.5">Sandbox Dash 407 – kopie launcheru z rádia Peugeot 407 SW (Hizpo, 768 × 1024). Změny tady se do rádia nedostanou samy: pošli je Claudovi tlačítkem „Odeslat změny“ pod obrazovkou.<br>Počasí: Open-Meteo, místa: © OpenStreetMap (Nominatim), mapy: Esri, © OpenStreetMap.</div>`;
   return h;
 }
 
