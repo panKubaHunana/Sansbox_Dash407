@@ -347,6 +347,11 @@ function act(name, el) {
     case 'dialsave': { const n = (U.dlg.number || '').trim(); S.quickDial[+b] = { name: (U.dlg.name || '').trim() || n || 'Kontakt', number: n }; save(); closeDialog(); render(); return; }
     case 'dialdel': S.quickDial[+b] = null; save(); closeDialog(); render(); return;
     case 'contacts': toast('Kontakty – v rádiu se otevře aplikace telefonu'); return;
+    case 'navq': {
+      const addr = b === 'home' ? S.prefs.homeAddress : S.prefs.workAddress;
+      if (!addr) { toast('Zadej adresu „' + (b === 'home' ? 'Domů' : 'Práce') + '“ v Nastavení › Navigace'); openPanel('SETTINGS'); return; }
+      toast('Navigace: ' + addr); return act('route:' + b);
+    }
     case 'route':
       if (b === 'clear') Route.current = null;
       else { const q = b === 'home' ? S.prefs.homeAddress : S.prefs.workAddress; geocode(q).then(r => { if (r[0]) setRoute(r[0]); }); }

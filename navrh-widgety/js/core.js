@@ -2,7 +2,7 @@
 /* Sandbox Dash 407 – jádro: stav, vzhled, mřížka, rozložení ploch a data (kopie logiky z launcheru v rádiu). */
 
 const APP_VERSION = '3.0.4'; // vždy stejná jako verze Dash 407 v rádiu
-const APP_BUILD = 14;
+const APP_BUILD = 15;
 /* Lišty: jedno nastavení pro horní i spodní. 'radio' = lišta výrobce, 'dash' = lišta Dash 407 přes ni, 'hidden' = skrytá.
    Dřívější volba showBars se převede. */
 function barMode(which) {
@@ -167,6 +167,7 @@ const WT = {
   CLOCK_WEATHER: ['Hodiny a počasí', 'Velký čas a datum, teplota, stav počasí a předpověď na 5 dní', 'INFO', 4, 3, 2, 2],
   PHONE_DIAL_METAL: ['Rychlá volba kov', 'Stejné kontakty jako Rychlá volba na lesklých kovových tlačítkách, prázdné místo „Nezadáno“', 'PHONE', 1, 7, 1, 1],
   CAR_BOOK: ['Kniha vozu', 'Stav tachometru, dnešní jízdy, poslední tankování a příští servis; tlačítka Kniha jízd, Tankování a Servis – navržené přes celou plochu', 'VEHICLE', 4, 12, 2, 4],
+  NAV_QUICK: ['Domů a Práce', 'Rychlá navigace domů nebo do práce – nízký proužek přes celou šířku, např. pod okno Navigace', 'NAVIGATION', 4, 2, 2, 1],
   COMPUTER: ['Počítač', 'Rychlost, tachometr a palubní počítač auta: Trip 1 / Trip 2, dojezd, průměrná spotřeba a rychlost', 'VEHICLE', 2, 4, 2, 3]
 };
 /* Odstraněné widgety (Kuba schválil 19. 12. 2026) a čím se na plochách nahradí. */

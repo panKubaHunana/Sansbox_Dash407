@@ -654,3 +654,14 @@ const Service = {
     return { label: best.label, level, color, line };
   }
 };
+
+/* 3.0.4 (Kuba 19. 12.): Domů a Práce – nízký proužek s chromovými tlačítky (home/WidgetsNav.kt › NavQuickWidget). */
+W_RENDER.NAV_QUICK = (c, W, H, pv) => {
+  const ring = Math.max(30, Math.min(H * 0.8, 72, W * 0.16)), tFs = clamp(H * 0.24, 13, 22), sFs = clamp(H * 0.15, 10, 14);
+  const half = (ic, label, addr, tint, key) => `<div class="${pv ? '' : 'clickable'}" ${pv ? '' : `data-act="navq:${key}"`} style="flex:1;min-width:0;height:100%;display:flex;align-items:center;gap:${ring * 0.2}px;padding:0 8px;border-radius:${ring / 2}px">` +
+    `<div style="width:${ring}px;height:${ring}px;flex:none;border-radius:50%;padding:${ring * 0.07}px;box-sizing:border-box;background:conic-gradient(from 210deg,#f7f8fa,#8b929b 18%,#e6e9ed 32%,#5f656d 50%,#eef0f3 66%,#7c838c 82%,#f7f8fa);box-shadow:0 6px 10px rgba(0,0,0,.55)">` +
+    `<div style="width:100%;height:100%;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 50% 35%,#24282e,#0b0d10 62%,#030405)">${icon(ic, ring * 0.5, addr ? tint : '#5F656D', addr ? `text-shadow:0 0 8px ${tint}` : '')}</div></div>` +
+    `<div style="min-width:0;flex:1"><div style="font-size:${tFs}px;font-weight:600;color:#EEF2F6;white-space:nowrap">${label}</div>` +
+    (H >= 56 ? `<div style="font-size:${sFs}px;color:#8D99A7;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(addr || 'Klepni a nastav adresu')}</div>` : '') + `</div></div>`;
+  return `<div style="position:absolute;inset:0;display:flex;align-items:center">${half('home', 'Domů', S.prefs.homeAddress, '#F3D46B', 'home')}${half('work', 'Práce', S.prefs.workAddress, '#7FB2F0', 'work')}</div>`;
+};
