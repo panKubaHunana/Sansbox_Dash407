@@ -1,0 +1,11 @@
+{
+  "version": "5.1",
+  "radioVersion": "5.0",
+  "date": "2026-12-19",
+  "notes": [
+    "Lišty: spodní lišta Dash 407 leží přes lištu klimatizace, tlačítka zatím nemají funkci.",
+    "Nastavení: jedno společné ovládání horní a spodní lišty (Rádio / Dash 407 / Skrytá).",
+    "Okna: plovoucí okna (freeform) jsou v rádiu vypnutá, aplikace se otevírají na celou obrazovku."
+  ],
+  "build": 1
+}
