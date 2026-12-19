@@ -1,0 +1,11 @@
+{
+  "version": "3.0.3",
+  "radioVersion": "3.0.2",
+  "date": "2026-12-19",
+  "notes": [
+    "Spodní lišta Dash 407 leží přes lištu klimatizace, tlačítka zatím nemají funkci.",
+    "Horní lišta Dash 407 se šesti tlačítky.",
+    "Nastavení: jedno společné ovládání horní a spodní lišty (Rádio / Dash 407 / Skrytá)."
+  ],
+  "build": 1
+}
