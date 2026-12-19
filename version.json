@@ -3,6 +3,7 @@
   "radioVersion": "6.0",
   "date": "2026-12-19",
   "notes": [
+    "Sandbox: nové výchozí rozložení ploch a vzhled podle Kubova nastavení (Rychlá volba kov na všech plochách, OBD na ploše Auto, Kniha vozu na ploše Jízda, satelitní mapa).",
     "Vzhled: nové pozadí Broušený kov přes celou obrazovku i lišty, widgety bez karet.",
     "Lišty: horní lišta Dash 407 s barevnými ikonami a nová spodní lišta přes lištu klimatizace.",
     "Lišty: tlačítka spodní lišty – hlasitost +/−, YouTube Music, Mapy.com, Auto a signály, Claude a Tankování.",
@@ -16,5 +17,5 @@
     "Widgety: obsah se zvětšuje s velikostí widgetu na ploše.",
     "Widgety: odstraněny Stav vozu, Napětí, Navigace (rychlost), GPS, Počasí a Palubní počítač – na plochách je nahradí nové widgety."
   ],
-  "build": 1
+  "build": 2
 }
