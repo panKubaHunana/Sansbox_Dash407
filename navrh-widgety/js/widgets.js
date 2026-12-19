@@ -629,7 +629,11 @@ const SERVICE_KINDS = [['oil', 'Olej a olejový filtr', 15000, 365], ['air', 'Vz
 const Service = {
   currentKm() {
     const fuel = S.fuel.map(f => f.odometer || 0), sv = S.service.map(s => s.km || 0);
-    return Math.max(0, ...fuel, ...sv, S.odometer || 0) || null;
+    // 3.0.4: zadaný stav + přírůstek Tripu 2 z CAN boxu (stejné čidlo jako přístrojový štít), jako Odometer.kt.
+    let odo = S.odometer || 0;
+    const t = CAR.linked && CAR.trip2 ? CAR.trip2.distanceKm : null;
+    if (odo && t != null && S.odoTrip != null && t >= S.odoTrip) odo += t - S.odoTrip;
+    return Math.max(0, ...fuel, ...sv, odo) || null;
   },
   mostUrgent() {
     if (!S.service.length) return null;

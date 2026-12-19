@@ -315,7 +315,7 @@ function act(name, el) {
       else if (b === 'save') {
         const v = Math.round(+((document.getElementById('odoIn') || {}).value || 0));
         if (!(v > 0 && v < 2000000)) { toast('Zadej stav tachometru v km'); return; }
-        S.odometer = v; save(); closeDialog(); toast('Tachometr uložen: ' + v.toLocaleString('cs') + ' km'); render();
+        S.odometer = v; S.odoTrip = CAR.linked && CAR.trip2 ? CAR.trip2.distanceKm : null; save(); closeDialog(); toast('Tachometr uložen: ' + v.toLocaleString('cs') + ' km'); render();
       }
       return;
     case 'trip':

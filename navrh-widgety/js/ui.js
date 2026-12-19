@@ -251,6 +251,8 @@ function setupInput() {
   const r = $radio();
   r.addEventListener('pointerdown', e => {
     if (e.target.closest('input,textarea,select')) return;
+    // 3.0.4: v okně (dialogu) žádné gesto – na iPhonu po skrytí klávesnice „poskočí“ stránka a tlačítko Uložit by se bralo jako tah.
+    if (U.dialog && e.target.closest('.dlg,.dialog,[data-dialog]')) return;
     const sc = scaleNow();
     const ed = e.target.closest('[data-edit]'), rs = e.target.closest('[data-resize]');
     if (U.editing && !U.panel && (ed || rs)) {
@@ -329,6 +331,8 @@ function setupInput() {
     if (a.dataset.act === 'dialog:dismiss' && e.target !== a) return;
     act(a.dataset.act, a, e);
   });
+  // Klávesa Enter / „Hotovo“ na klávesnici iPhonu v okně tachometru = Uložit.
+  r.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'odoIn') { e.preventDefault(); act('odo:save'); } });
   r.addEventListener('input', e => onInput(e));
   r.addEventListener('change', e => onInput(e, true));
 }
