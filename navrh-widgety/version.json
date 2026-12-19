@@ -24,8 +24,8 @@
     "Rychlá volba: klepnutí na její místo ji vyvolá navrch i pod widgety přes celou plochu (Hudba, Mapa, Jízda).",
     "Mapy: místo CARTO (nově chce API klíč) výchozí podklad Esri Silniční, bez klíče.",
     "Lišty: tlačítka spodní lišty fungují – hlasitost +/−, YouTube Music, Mapy.com, Auto a signály, Claude a Tankování.",
-    "Rychlá volba: pod jinými widgety není vidět a k nim se plynule ztrácí, ve volných místech zůstává průhledná; klepnutí ji ukáže celou.",
+    "Rychlá volba: od prvního widgetu, který ji překrývá, se plynule ztrácí a níž už není vidět; nad ním zůstává průhledná, klepnutí ji ukáže celou.",
     "Widgety: Počítač je průhledný a smí ležet přes jiné widgety (kreslí se nad nimi)."
   ],
-  "build": 21
+  "build": 22
 }
