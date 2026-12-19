@@ -153,8 +153,8 @@ table.tb th { font-size: 13px; font-weight: 500; }
 #topbar.v41bar .sb:active{transform:scale(.94)}
 #topbar.v41bar .sb .in{width:100%;height:100%;border-radius:50%;display:grid;place-items:center;
  background:radial-gradient(circle at 50% 28%,#30353c,#0a0b0d 70%);box-shadow:inset 0 2px 4px rgba(255,255,255,.14),inset 0 -3px 6px rgba(0,0,0,.8)}
-#topbar.v41bar .sb svg{width:34px;height:34px;color:var(--ic,#fff);filter:drop-shadow(0 1px 2px rgba(0,0,0,.8))}
-#topbar.v41bar .sb .mi{font-size:36px;color:var(--ic,#fff);filter:drop-shadow(0 1px 2px rgba(0,0,0,.8))}
+#topbar.v41bar .sb svg{width:42px;height:42px;color:var(--ic,#fff);filter:drop-shadow(0 1px 2px rgba(0,0,0,.8))}
+#topbar.v41bar .sb .mi{font-size:45px;color:var(--ic,#fff);filter:drop-shadow(0 1px 2px rgba(0,0,0,.8))}
 #bottombar.dash-art { color: transparent; }
 #bottombar.dash-art .art { position: absolute; left: 0; top: 0; width: 768px; height: 170px; pointer-events: none; user-select: none; -webkit-user-drag: none; }
 #bottombar.dash-art .bk { position: absolute; padding: 0; border: 0; border-radius: 16px; background: transparent; appearance: none; -webkit-tap-highlight-color: transparent; cursor: default; }
