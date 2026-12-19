@@ -21,7 +21,7 @@ function card(W, H, o, body) {
   const iw = (W - 2 * pad) / z, ih = (H - 2 * pad) / z;
   const cw = iw, ch = ih - (hasTitle ? 26 : 0);
   const border = LOOK.border ? `box-shadow: inset 0 0 0 1px ${LOOK.border};` : '';
-  let h = `<div class="card${o.act ? ' clickable' : ''}" ${o.act ? `data-act="${o.act}"` : ''} ${o.long ? `data-long="${o.long}"` : ''} style="left:0;top:0;width:${W}px;height:${H}px;border-radius:${LOOK.corner}px;background:${o.bg || LOOK.card};${border}padding:${pad}px">`;
+  let h = `<div class="card${o.act ? ' clickable' : ''}" ${o.act ? `data-act="${o.act}"` : ''} ${o.long ? `data-long="${o.long}"` : ''} style="left:0;top:0;width:${W}px;height:${H}px;border-radius:${LOOK.corner}px;background:${LOOK.bare ? "transparent" : (o.bg || LOOK.card)};${border}padding:${pad}px">`;
   h += `<div style="display:flex;flex-direction:column;width:${iw}px;height:${ih}px;flex:none;${z !== 1 ? `transform:scale(${z});transform-origin:0 0;` : ''}">`;
   if (hasTitle) h += `<div class="ctitle"><div class="t" style="color:${LOOK.accent};font-size:${sp(13)}">${o.title ? esc(o.title) : ''}</div>${o.action || ''}</div>`;
   h += `<div class="cbody">${body(cw, ch)}</div></div></div>`;
@@ -200,9 +200,9 @@ const W_RENDER = {
     const inner = W - 44;
     const big = clamp(Math.min((H - 24) * 0.36, 76, (inner - 16) / 2.72), 32, 76), small = big * 0.86;
     const titleSp = clamp(Math.min((H - 24) * 0.13, 32), 16, 32);
-    const bg = `linear-gradient(135deg,#3D8FC4,#7466A6,#B8735E,#1A1414)`;
+    const bg = LOOK.bare ? 'transparent' : `linear-gradient(135deg,#3D8FC4,#7466A6,#B8735E,#1A1414)`;
     return `<div class="card clickable" data-act="media:open" style="left:0;top:0;width:${W}px;height:${H}px;border-radius:${LOOK.corner}px;background:${bg}">` +
-      `<div class="fill" style="background:linear-gradient(rgba(0,0,0,.1), rgba(0,0,0,.45))"></div>` +
+      (LOOK.bare ? '' : `<div class="fill" style="background:linear-gradient(rgba(0,0,0,.1), rgba(0,0,0,.45))"></div>`) +
       `<div class="col" style="position:absolute;inset:0;padding:12px 22px;align-items:center">` +
       `<div style="flex:1.1"></div><div class="row" style="max-width:100%;text-shadow:0 2px 6px rgba(0,0,0,.8)">${icon('music_note', titleSp * 1.1, '#fff')}<div class="nowrap" style="color:#fff;font-size:${sp(titleSp)};font-weight:500">${esc(m.title)}</div></div>` +
       (m.artist ? `<div class="nowrap" style="max-width:100%;text-shadow:0 2px 6px rgba(0,0,0,.8);color:rgba(255,255,255,.85);font-size:${sp(titleSp * 0.65)}">${esc(m.artist)}</div>` : '') +
@@ -226,7 +226,7 @@ const W_RENDER = {
     // Barvy jako na předloze: zeleně v pořádku, červeně problém, šedě bez dat.
     const ok = CAR_OK, bad = CAR_BAD, none = P.Muted;
     const st = carStatus();
-    return card(W, H, { pad: 12, act: 'panel:CAR', bg: metalBg(), noTitle: true }, (cw, ch) => {
+    return card(W, H, { pad: 12, act: 'panel:CAR', noTitle: true }, (cw, ch) => {
       const f = clamp(Math.min(cw / 14, ch / 10.5, cw / 3 / 7.4), 8, 60);
       const block = f * 2.5;
       const item = (l, [v, col], w) => `<div class="col" style="width:${w}px;align-items:center;min-width:0"><div class="nowrap" style="color:#F2F5F9;font-size:${sp(f)};line-height:1.2">${l}</div><div class="nowrap" style="max-width:100%;color:${col};font-size:${sp(f * 0.9)};line-height:1.2">${esc(v)}</div></div>`;
@@ -241,7 +241,7 @@ const W_RENDER = {
   },
   CLOCK_WEATHER(c, W, H) {
     const now = new Date(), w = Weather;
-    return card(W, H, { pad: 12, bg: metalBg() }, (cw, ch) => {
+    return card(W, H, { pad: 12 }, (cw, ch) => {
       const wide = cw >= ch * 1.45;
       const clockW = wide ? cw * 0.46 : cw, clockH = wide ? ch : ch * 0.42;
       const dateSp = clamp(Math.min(clockW / 13, clockH / 6), 11, 60);
@@ -279,7 +279,7 @@ const W_RENDER = {
     const trip = S.prefs.computerTrip === 2 ? 2 : 1;
     const t = trip === 2 ? CAR.trip2 : CAR.trip1;
     const odo = Service.currentKm();
-    return card(W, H, { pad: 12, bg: metalBg() }, (cw, ch) => {
+    return card(W, H, { pad: 12 }, (cw, ch) => {
       const lab = clamp(Math.min(cw / 22, ch / 18), 9, 40), val = lab * 2.1;
       const midH = lab * 1.3 + val * 0.95, botH = lab * 1.3 + val * 1.15;
       const bigH = Math.max(20, ch - midH - botH - lab);
@@ -298,7 +298,7 @@ const W_RENDER = {
   /* Kniha vozu (3.0.4): obsah plochy podle Kubova obrázku – tachometr, dnešní jízdy, poslední tankování, příští servis a tři tlačítka. */
   CAR_BOOK(c, W, H) {
     const b = bookData();
-    return card(W, H, { pad: 14, bg: metalBg() }, (cw, ch) => {
+    return card(W, H, { pad: 14 }, (cw, ch) => {
       // Rozložení podle předlohy (obsah plochy ~ 740 × 640, šířka obsahu ~ 480); u = měřítko k ní.
       const u = Math.max(0.3, Math.min(cw / 480, ch / 520));
       const lab = (t, sz, col) => `<div class="nowrap" style="color:${col || '#AEB7C4'};font-size:${sz}px;letter-spacing:${sz * 0.12}px;text-transform:uppercase">${t}</div>`;
@@ -319,7 +319,7 @@ const W_RENDER = {
 };
 /** Rychlá volba (zelená kolečka) a Rychlá volba kov – stejné rozložení a funkce. */
 function quickDial(W, H, metal) {
-    return card(W, H, metal ? { pad: 6, bg: metalBg() } : { pad: 6 }, (cw, ch) => {
+    return card(W, H, { pad: 6 }, (cw, ch) => {
       const gap = 6, label = 40;
       const vertical = ch > cw * 1.8, horizontal = !vertical && cw > ch * 1.8;
       const ic = Math.max(24, vertical ? Math.min(cw * (metal ? 0.86 : 0.72), (ch - gap * 5) / 6 - label - 4, 84) : horizontal ? Math.min((cw - gap * 5) / 6 * 0.85, ch - label - 4, 84) : Math.min((cw - gap * 2) / 3 * 0.8, (ch - gap) / 2 - label - 4, 84));

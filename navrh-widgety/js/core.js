@@ -2,7 +2,7 @@
 /* Sandbox Dash 407 – jádro: stav, vzhled, mřížka, rozložení ploch a data (kopie logiky z launcheru v rádiu). */
 
 const APP_VERSION = '3.0.4'; // vždy stejná jako verze Dash 407 v rádiu
-const APP_BUILD = 3;
+const APP_BUILD = 4;
 /* Lišty: jedno nastavení pro horní i spodní. 'radio' = lišta výrobce, 'dash' = lišta Dash 407 přes ni, 'hidden' = skrytá.
    Dřívější volba showBars se převede. */
 function barMode(which) {
@@ -44,9 +44,9 @@ function rgba(c, alpha) { return `rgba(${c.r},${c.g},${c.b},${alpha == null ? c.
 function hex(h) { return { r: parseInt(h.slice(1, 3), 16), g: parseInt(h.slice(3, 5), 16), b: parseInt(h.slice(5, 7), 16), a: 1 }; }
 function lerpC(a, b, t) { return { r: Math.round(a.r + (b.r - a.r) * t), g: Math.round(a.g + (b.g - a.g) * t), b: Math.round(a.b + (b.b - a.b) * t), a: 1 }; }
 
-const DEFAULT_APPEARANCE = { accent: 0xFF4FC3F7, background: 0, cardAlpha: 0.72, corner: 22, gap: 8, border: true, textScale: 1, animations: true, titles: true, darkMap: true, mapStyle: 'carto_voyager', seconds: false, cardTint: false, theme: 'dark', font: 'default', intro: true, introStyle: 'photo', introSeconds: 4 };
+const DEFAULT_APPEARANCE = { accent: 0xFF4FC3F7, background: 7, cardAlpha: 0, corner: 22, gap: 8, border: false, textScale: 1, animations: true, titles: true, darkMap: true, mapStyle: 'carto_voyager', seconds: false, cardTint: false, theme: 'dark', font: 'default', intro: true, introStyle: 'photo', introSeconds: 4 };
 const ACCENTS = [0xFF4FC3F7, 0xFF3D8BFF, 0xFF7C4DFF, 0xFFE040FB, 0xFFFF4081, 0xFFFF5252, 0xFFFF9100, 0xFFFFD600, 0xFF69F0AE, 0xFF1DE9B6, 0xFF00E5FF, 0xFFECEFF1];
-const BACKGROUND_NAMES = ['Noc', 'Polární záře', 'Grafit', 'Černá', 'Půlnoční modrá', 'Západ slunce', 'Les'];
+const BACKGROUND_NAMES = ['Noc', 'Polární záře', 'Grafit', 'Černá', 'Půlnoční modrá', 'Západ slunce', 'Les', 'Broušený kov'];
 const FONTS = [['default', 'Výchozí (Roboto)'], ['condensed', 'Úzké'], ['light', 'Tenké'], ['medium', 'Střední'], ['serif', 'Patkové'], ['mono', 'Neproporcionální'], ['casual', 'Hravé']];
 const MAP_SOURCES = [
   ['basic', 'Základní', 'Mapy.com', true], ['outdoor', 'Turistická', 'Mapy.com', true], ['winter', 'Zimní', 'Mapy.com', true], ['aerial', 'Letecká', 'Mapy.com', true],
@@ -75,13 +75,17 @@ function computeLook() {
     card: rgba(base, a.cardAlpha), cardHigh: rgba(high, Math.min(1, a.cardAlpha + 0.15)),
     border: a.border ? (light ? 'rgba(0,0,0,.10)' : 'rgba(255,255,255,.08)') : null,
     corner: a.corner, gap: a.gap, titles: a.titles, animations: a.animations, darkMap: a.darkMap, mapStyle: a.mapStyle, seconds: a.seconds,
-    background: a.background, textScale: a.textScale
+    background: a.background, textScale: a.textScale,
+    // 3.0.4: průhledné widgety – hodnoty a ikony leží přímo na pozadí aplikace (bez karet).
+    bare: a.cardAlpha <= 0.001
   };
   document.documentElement.style.setProperty('--accent', LOOK.accent);
 }
 const tA = a => `rgba(${P.TextRGB},${a})`;
 
 function backgroundCss(i, light) {
+  // 3.0.4: broušený kov přes celou obrazovku 768 × 1024 (stejný obrázek jako v rádiu res/drawable-nodpi/kov_pozadi.jpg).
+  if (i === 7) return "#2A3038 url('assets/kov_pozadi.jpg') 0 0 / 768px 1024px no-repeat";
   const acc = LOOK ? LOOK.accentC : argb(0xFF4FC3F7);
   const c = x => rgba(x, 1);
   if (light) switch (i) {
@@ -228,6 +232,7 @@ function load() {
     S.appearance = Object.assign({}, DEFAULT_APPEARANCE, o.appearance || {});
     S.prefs = Object.assign({ dataMode: 'snapshot', showBars: true, homeAddress: '', workAddress: '', musicApp: 'YouTube Music', navHeadingUp: true, autoFuel: true, testRoad: 'auto' }, o.prefs || {});
     if (Array.isArray(S.pages)) S.pages = migrateTypes(S.pages);
+    if (!S.prefs.kov304) { S.prefs.kov304 = true; Object.assign(S.appearance, { background: 7, cardAlpha: 0, border: false }); }
     return Array.isArray(S.pages) && S.pages.length > 0;
   } catch (e) {
     // Jako SafeFile.quarantine v rádiu (3.0.2): poškozený uložený stav se nepřepíše, odloží se stranou (tankování, servis, jízdy zůstanou k obnově).
