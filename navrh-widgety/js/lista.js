@@ -5,7 +5,7 @@
    Obrázek assets/spodni_lista.png je stejný jako v aplikaci v rádiu. */
 (() => {
   const SV = {
-    apps: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.6"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.6"/></svg>',
+    apps: '<svg viewBox="0 0 24 24" fill="none" stroke-width="2"><rect x="4" y="4" width="6.5" height="6.5" rx="1.6" stroke="#7ED68F"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.6" stroke="#7FB2F0"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.6" stroke="#F07A74"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.6" stroke="#F3D46B"/></svg>',
     home: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 11l8-7 8 7v9H4z"/></svg>',
     prev: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M6 5v14M19 5L9 12l10 7z"/></svg>',
     next: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M18 5v14M5 5l10 7-10 7z"/></svg>',
@@ -31,8 +31,9 @@
     if (topShown() && barMode('top') === 'dash') {
       tb.className = 'v41bar';
       slice(tb, 0);
-      tb.innerHTML = [['apps', SV.apps], ['home', SV.home], ['prev', SV.prev], ['next', SV.next], ['set', '<span class="mi">settings</span>'], ['back', SV.back]]
-        .map(([a, inner]) => `<div class="sb" data-act="tb:${a}"><div class="in">${inner}</div></div>`).join('');
+      // 3.0.4: barevné ikony (stejné barvy jako TopBar.kt v rádiu).
+      tb.innerHTML = [['apps', SV.apps, '#FFFFFF'], ['home', SV.home, '#F3D46B'], ['prev', SV.prev, '#7FB2F0'], ['next', SV.next, '#7FB2F0'], ['set', '<span class="mi">settings</span>', '#D2693C'], ['back', SV.back, '#F0504A']]
+        .map(([a, inner, col]) => `<div class="sb" data-act="tb:${a}" style="--ic:${col}"><div class="in">${inner}</div></div>`).join('');
     } else { tb.className = ''; tb.style.background = ''; }
     if (bottomShown() && barMode('bottom') === 'dash') {
       bb.classList.add('dash-art');
