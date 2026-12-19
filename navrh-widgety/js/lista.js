@@ -1,7 +1,8 @@
 'use strict';
 /* Lišty Dash 407 (náhled): horní lišta se šesti tlačítky a spodní lišta s obrázkem tlačítek.
    Obě leží přes lišty rádia na stejném místě. Pozadí lišt je výřez stejného pozadí jako plocha aplikace
-   (768 × 1024), takže mezi nimi není vidět přechod. Tlačítkům spodní lišty zatím není přiřazená funkce.
+   (768 × 1024), takže mezi nimi není vidět přechod. 3.0.4: hlasitost a pět velkých tlačítek mají funkci
+   (YouTube Music, Mapy.com, Auto a signály, Claude, Tankování); klimatizace je zatím jen obrázek.
    Obrázek assets/spodni_lista.png je stejný jako v aplikaci v rádiu. */
 (() => {
   const SV = {
@@ -41,9 +42,9 @@
       if (bb.dataset.art !== '1') {
         bb.dataset.art = '1';
         bb.innerHTML = '<img class="art" src="assets/spodni_lista.png" width="768" height="170" alt="" draggable="false">' +
-          KEYS.map(([n, x, y, w, h, r]) => `<button class="bk${r ? ' round' : ''}" aria-label="${n}" title="${n}" style="left:${x - w / 2}px;top:${y - h / 2}px;width:${w}px;height:${h}px"></button>`).join('');
+          KEYS.map(([n, x, y, w, h, r], i) => `<button class="bk${r ? ' round' : ''}" data-act="bb:${i}" aria-label="${n}" title="${n}" style="left:${x - w / 2}px;top:${y - h / 2}px;width:${w}px;height:${h}px"></button>`).join('');
       }
-      bb.querySelectorAll('button').forEach(b => { b.disabled = !!(U.editing || U.panel || U.dialog); });
+      bb.querySelectorAll('button').forEach(b => { b.disabled = !!(U.editing || U.dialog); });
     } else if (bb.classList.contains('dash-art') || bb.dataset.art) {
       bb.classList.remove('dash-art'); bb.dataset.art = ''; bb.dataset.ok = ''; bb.style.background = ''; bb.innerHTML = '';
       _renderBars();
@@ -64,6 +65,16 @@
   act = function (name, el, e) {
     const [a, b, c] = name.split(':');
     if (a === 'barmode') { S.prefs[b === 'top' ? 'topBar' : 'bottomBar'] = c; save(); render(); refreshPanel(); return; }
+    if (a === 'bb') { // spodní lišta (BottomBar.kt action)
+      const i = +b;
+      if (i === 0 || i === 1) { S.volume = Math.max(0, Math.min(30, (S.volume == null ? 12 : S.volume) + (i === 0 ? 1 : -1))); toast('Hlasitost ' + S.volume + ' (v rádiu hlasitost hudby)'); return; }
+      if (i === 8) { toast('YouTube Music – v rádiu se otevře aplikace'); return; }
+      if (i === 9) { toast('Mapy.com – v rádiu se otevře aplikace'); return; }
+      if (i === 10) { U.dialog = null; openPanel('CAR'); return; }
+      if (i === 11) { toast('Claude – v rádiu se otevře aplikace Claude (jinak claude.ai)'); return; }
+      if (i === 12) { U.dialog = null; openPanel('FUEL'); return; }
+      toast(KEYS[i][0] + ' – zatím bez funkce'); return;
+    }
     if (a === 'tb') {
       if (b === 'apps') { openPanel('APPS'); return; }
       if (b === 'home') { home(); return; }
