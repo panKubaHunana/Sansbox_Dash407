@@ -1,0 +1,10 @@
+{
+  "version": "5.3",
+  "radioVersion": "5.0",
+  "date": "2026-12-19",
+  "notes": [
+    "Spodní lišta Dash 407 překrývá původní lištu rádia, tlačítka zatím nemají funkci.",
+    "Nastavení: jedno společné ovládání horní a spodní lišty (Rádio / Dash 407 / Skrytá)."
+  ],
+  "build": 1
+}
