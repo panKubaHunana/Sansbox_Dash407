@@ -320,6 +320,12 @@ function setupInput() {
       return;
     }
     press = { x0: e.clientX, y0: e.clientY, sc, t: Date.now(), target: e.target, moved: false, swipe: !U.editing && !U.panel && !U.dialog && !!e.target.closest('#area') };
+    // 6.0.3: panel (Nastavení…) jde zavřít tahem – do strany kdekoli, dolů po hlavičce vždy,
+    // v seznamu jen když je nahoře; tah dolů vrací z Menu rovnou o plochu výš (jako v rádiu UiBus.closeDown).
+    if (U.panel && U.panel !== 'DESTINATION' && !U.dialog) {
+      const pb = document.querySelector('#panelHost .pbody, .panel .pbody');
+      press.panelSwipe = { head: !!e.target.closest('.phead'), top: !pb || pb.scrollTop <= 0, scroll: pb ? pb.scrollTop : 0 };
+    }
     const lt = e.target.closest('[data-long]');
     if (lt && !U.editing) press.long = setTimeout(() => { if (press && !press.moved) { press.fired = true; act(lt.dataset.long); } }, 600);
     // 3.0.4: podržení prstu 2 s kdekoli na ploše (i na widgetu) = úpravy této plochy.
@@ -340,7 +346,8 @@ function setupInput() {
     }
     if (press) {
       const dx = (e.clientX - press.x0) / press.sc, dy = (e.clientY - press.y0) / press.sc;
-      if (Math.hypot(dx, dy) > 12) { press.moved = true; clearTimeout(press.long); clearTimeout(press.hold); }
+      // 6.0.3: tolerance 30 px jako v rádiu (prst v jedoucím autě se trochu pohne).
+      if (Math.hypot(dx, dy) > (press.panelSwipe ? 12 : 30)) { press.moved = true; clearTimeout(press.long); clearTimeout(press.hold); }
       press.dx = dx; press.dy = dy;
     }
   });
@@ -366,6 +373,16 @@ function setupInput() {
       const p = press; press = null;
       clearTimeout(p.long); clearTimeout(p.hold);
       if (p.fired) { suppressClick = true; setTimeout(() => suppressClick = false, 50); return; }
+      if (p.moved && p.panelSwipe && U.panel) {
+        const ps = p.panelSwipe, lim = 90, ax = Math.abs(p.dx), ay = Math.abs(p.dy);
+        const pb = document.querySelector('.panel .pbody');
+        const stillTop = !pb || pb.scrollTop <= 0;
+        if (ax > ay && ax > lim) { suppressClick = true; setTimeout(() => suppressClick = false, 50); closePanel(); return; }
+        if (ay > ax && p.dy > lim && (ps.head || (ps.top && stillTop))) {
+          suppressClick = true; setTimeout(() => suppressClick = false, 50);
+          closePanel(); if (U.slot === 'MENU') go(0, -1); return;
+        }
+      }
       if (p.moved) {
         suppressClick = true; setTimeout(() => suppressClick = false, 50);
         if (p.swipe && !p.target.closest('.hscroll,.pbody')) {

@@ -1,12 +1,14 @@
 {
-  "version": "6.0.1",
-  "radioVersion": "6.0.1",
-  "date": "2026-12-19",
+  "version": "6.0.2",
+  "radioVersion": "6.0.2",
+  "date": "2026-12-20",
   "notes": [
-    "Plochy: nové rozložení všech pěti ploch podle Sandboxu (Rychlá volba kov všude, OBD na ploše Auto, Kniha vozu na ploše Jízda).",
-    "Vzhled: ostré rohy, bez animací a nadpisů widgetů, satelitní mapa, úvod 3 s.",
-    "Rychlá volba: od prvního widgetu, který ji překrývá, se plynule ztrácí a níž už není vidět; nad ním zůstává průhledná, klepnutí ji ukáže celou.",
-    "Widgety: Počítač je průhledný a smí ležet přes jiné widgety."
+    "Návrh 6.0.3 (v rádiu zatím 6.0.2):",
+    "Lišty: pod spodní lištou Dash 407 je kovové pozadí jako ve zbytku aplikace.",
+    "Navigace: Mapy.com se otevírají vždy přes celou obrazovku, plovoucí okna a rozdělená obrazovka zrušeny.",
+    "Plochy: podržení prstu 2 s spolehlivě otevře úpravy plochy, i na widgetu.",
+    "Nastavení: tahem dolů se vrátíš na plochu nad Menu (Kniha jízd), tahem do strany do Menu.",
+    "Spodní lišta: diagnostika tlačítek hlasitosti v Nastavení › Lišty."
   ],
-  "build": 1
+  "build": 2
 }
