@@ -1,9 +1,10 @@
 {
-  "version": "6.0.3",
-  "radioVersion": "6.0.3",
-  "date": "2026-12-24",
+  "version": "6.0.4",
+  "radioVersion": "6.0.4",
+  "date": "2026-12-25",
   "notes": [
-    "Návrh 6.0.4: okno probíhajícího hovoru – jméno, délka, Zavěsit a Přijmout. Vyzkoušíš v Nastavení › Okno hovoru."
+    "Telefon: okno probíhajícího hovoru, vyzkoušíš v Nastavení › Okno hovoru",
+    "Rádio: typ silnice z offline mapy, hlasitost, signalizace klimatizace a volba spouštěče (v Sandboxu nejsou vidět)"
   ],
-  "build": 2
+  "build": 1
 }
