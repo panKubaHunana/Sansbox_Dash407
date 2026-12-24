@@ -1,13 +1,9 @@
 {
   "version": "6.0.3",
   "radioVersion": "6.0.3",
-  "date": "2026-12-20",
+  "date": "2026-12-24",
   "notes": [
-    "Lišty: pod spodní lištou Dash 407 je kovové pozadí jako ve zbytku aplikace.",
-    "Navigace: Mapy.com se otevírají vždy přes celou obrazovku, plovoucí okna a rozdělená obrazovka zrušeny.",
-    "Plochy: podržení prstu 2 s spolehlivě otevře úpravy plochy, i na widgetu.",
-    "Nastavení: tahem dolů se vrátíš na plochu nad Menu (Kniha jízd), tahem do strany do Menu.",
-    "Spodní lišta: diagnostika tlačítek hlasitosti v Nastavení › Lišty."
+    "Návrh 6.0.4: okno probíhajícího hovoru – jméno, délka, Zavěsit a Přijmout. Vyzkoušíš v Nastavení › Okno hovoru."
   ],
-  "build": 1
+  "build": 2
 }

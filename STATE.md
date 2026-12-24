@@ -66,3 +66,9 @@
 - Předchozí stav (kořen 5.0 build 16 + `navrh/` 5.2) je celý ve větvi `zaloha-sandbox-5.0` (`fcf7d6e`). Složky `navrh/` (5.2), `meridian/`, `designy/`, `test-spodni-lista/` a dokumentace zůstaly beze změny.
 - Rádio ani repozitář Dashboard_Peugeot_407 se neměnily. Pozor: `promote.yml` přesune `navrh/` 5.2 do kořene, jakmile v rádiu vyjde tag v5.2 nebo vyšší.
 - Návrat na 5.0: `git checkout zaloha-sandbox-5.0 -- .` v kořeni main, commit a push (nebo obnovit main na `fcf7d6e`).
+
+## 24. 12. 2026 – Sandbox 6.0.3 sestavení 2: ukázka okna hovoru (návrh 6.0.4)
+
+- Nový `js/hovor.js` a styl `#callbar`: okno hovoru pod horní lištou (jméno, délka, Zavěsit, Přijmout, křížek). Jen ukázka, nic neovládá; Rychlá volba dál otevírá `tel:`.
+- Vyzkoušení: Nastavení › Okno hovoru (návrh 6.0.4). Playwright: vytáčení, běh délky, zavěšení, přijetí, křížek a změna plochy prošly.
+- Rádio: větev `navrh-6.0.4` v Dashboard_Peugeot_407, NEVYDÁNO, čeká na Kubovo schválení. Číslo verze Sandboxu zůstává 6.0.3 jako v rádiu.

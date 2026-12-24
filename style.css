@@ -160,3 +160,21 @@ table.tb th { font-size: 13px; font-weight: 500; }
 #bottombar.dash-art .bk { position: absolute; padding: 0; border: 0; border-radius: 16px; background: transparent; appearance: none; -webkit-tap-highlight-color: transparent; cursor: default; }
 #bottombar.dash-art .bk.round { border-radius: 50%; }
 #bottombar.dash-art .bk:active { background: rgba(255,255,255,.14); }
+
+/* 6.0.4 (návrh): okno probíhajícího hovoru, rozměry jako CallBarView.kt (výška 124) */
+#callbar{position:absolute;left:10px;right:10px;margin-top:4px;height:110px;z-index:90;display:flex;align-items:center;gap:16px;padding:0 14px;border-radius:26px;border:2px solid #8B929B;background:linear-gradient(#2C3138,#101215);box-shadow:0 4px 16px rgba(0,0,0,.8);color:#fff}
+#callbar .who,#callbar .ans,#callbar .end{flex:none;border:0;padding:4px;border-radius:50%;background:conic-gradient(#F7F8FA,#8B929B,#E6E9ED,#5F656D,#EEF0F3,#7C838C,#F7F8FA)}
+#callbar .who{width:72px;height:72px;color:#7FB2F0}
+#callbar .who.ring{color:#2FB455}
+#callbar .ans,#callbar .end{width:82px;height:82px;color:#fff;cursor:pointer}
+#callbar i{width:100%;height:100%;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:36px;font-weight:500;background:radial-gradient(circle at 50% 20%,#30353C,#0E1012)}
+#callbar .ans i{background:radial-gradient(circle at 50% 20%,#2FB455,#0C6B28)}
+#callbar .end i{background:radial-gradient(circle at 50% 20%,#F0504A,#9C1212)}
+#callbar .mi{font-size:42px}
+#callbar .txt{flex:1;min-width:0}
+#callbar .txt b,#callbar .st{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#callbar .txt b{font-size:32px;font-weight:500;line-height:40px}
+#callbar .st{font-size:24px;line-height:32px;color:#D0D5DB}
+#callbar .x{flex:none;width:48px;height:64px;border:0;background:none;color:#BEC1C6;cursor:pointer}
+#callbar .x .mi{font-size:32px}
+#callbar button:active{transform:scale(.94)}
