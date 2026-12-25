@@ -1,9 +1,9 @@
 {
-  "version": "6.0.10",
-  "radioVersion": "6.0.10",
+  "version": "6.0.11",
+  "radioVersion": "6.0.11",
   "date": "2026-12-25",
   "notes": [
-    "Telefon: tlačítko Zavěsit ukončí hovor, i když není otevřený telefon rádia (jen v rádiu)"
+    "Displej: když zhasne, vrátí ho 5 rychlých klepnutí nebo podržení horní lišty na 5 s (jen v rádiu)"
   ],
   "build": 1
 }
