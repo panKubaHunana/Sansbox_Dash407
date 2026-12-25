@@ -2,7 +2,7 @@
 /* Lišty Dash 407 (náhled): horní lišta se šesti tlačítky a spodní lišta s obrázkem tlačítek.
    Obě leží přes lišty rádia na stejném místě. Pozadí lišt je výřez stejného pozadí jako plocha aplikace
    (768 × 1024), takže mezi nimi není vidět přechod. 3.0.4: hlasitost a pět velkých tlačítek mají funkci
-   (YouTube Music, Mapy.com, Auto a signály, Claude, Tankování); klimatizace je zatím jen obrázek.
+   (YouTube Music, Mapy.com, Auto a signály, Claude, Tankování); klimatizace jen ukazuje stav.
    Obrázek assets/spodni_lista.png je stejný jako v aplikaci v rádiu. */
 (() => {
   const SV = {
@@ -14,9 +14,9 @@
   };
   // Střed a velikost tlačítek spodní lišty v jednotkách 768 × 170 (jen pro zvýraznění stisku).
   const KEYS = [
-    ['Hlasitost +', 80, 39, 66, 66, 'r'], ['Hlasitost −', 80, 118, 66, 66, 'r'],
-    ['A/C', 243, 28, 58, 40], ['Proud k nohám', 318.8, 28, 58, 40], ['Proud k obličeji a nohám', 394.6, 28, 58, 40], ['Proud k obličeji', 470.4, 28, 58, 40], ['Odmlžování čelního skla', 546.2, 28, 58, 40], ['Ventilátor', 622, 28, 58, 40],
-    ['YouTube Music', 190, 101, 88, 88, 'r'], ['Navigace', 303, 101, 88, 88, 'r'], ['Stav vozu', 416, 101, 88, 88, 'r'], ['Claude', 529, 101, 88, 88, 'r'], ['Kniha jízd', 642, 101, 88, 88, 'r']
+    ['Hlasitost +', 688, 39, 66, 66, 'r'], ['Hlasitost −', 688, 118, 66, 66, 'r'],
+    ['A/C', 157, 28, 58, 40], ['Proud k nohám', 232.8, 28, 58, 40], ['Proud k obličeji a nohám', 308.6, 28, 58, 40], ['Proud k obličeji', 384.4, 28, 58, 40], ['Odmlžování čelního skla', 460.2, 28, 58, 40], ['Ventilátor', 536, 28, 58, 40],
+    ['YouTube Music', 126, 101, 88, 88, 'r'], ['Navigace', 239, 101, 88, 88, 'r'], ['Stav vozu', 352, 101, 88, 88, 'r'], ['Claude', 465, 101, 88, 88, 'r'], ['Kniha jízd', 578, 101, 88, 88, 'r']
   ];
   const slice = (el, top) => {
     el.style.background = backgroundCss(LOOK.background, LOOK.light);
@@ -45,7 +45,7 @@
           KEYS.map(([n, x, y, w, h, r], i) => `<button class="bk${r ? ' round' : ''}" data-act="bb:${i}" aria-label="${n}" title="${n}" style="left:${x - w / 2}px;top:${y - h / 2}px;width:${w}px;height:${h}px"></button>`).join('') +
           // 6.0.5: signalizace klimatizace a teploty jako v BottomBar.kt, ukázkové hodnoty.
           [[2, ''], [4, ''], [7, '4']].map(([i, t]) => { const [, x, y, w, h] = KEYS[i]; return `<div class="on" style="left:${x - w / 2}px;top:${y - h / 2}px;width:${w}px;height:${h}px">${t ? `<b>${t}</b>` : ''}</div>`; }).join('') +
-          '<div class="tc" style="left:130px">24°</div><div class="tc" style="left:660px">21°</div>';
+          '<div class="tc" style="left:44px">24°</div><div class="tc" style="left:574px">21°</div>';
       }
       bb.querySelectorAll('button').forEach(b => { b.disabled = !!(U.editing || U.dialog); });
     } else if (bb.classList.contains('dash-art') || bb.dataset.art) {
