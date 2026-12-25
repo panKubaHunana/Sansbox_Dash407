@@ -1,9 +1,9 @@
 {
-  "version": "6.0.7",
-  "radioVersion": "6.0.7",
+  "version": "6.0.8",
+  "radioVersion": "6.0.8",
   "date": "2026-12-25",
   "notes": [
-    "GPS: když poloha v rádiu za jízdy přestane chodit, Dash si ji sám obnoví"
+    "Volant: spolehlivější zavření obrazovky výrobce po stisku TRIP (jen v rádiu)"
   ],
   "build": 1
 }
