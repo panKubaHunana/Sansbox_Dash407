@@ -1,9 +1,9 @@
 {
-  "version": "6.0.9",
-  "radioVersion": "6.0.9",
+  "version": "6.0.10",
+  "radioVersion": "6.0.10",
   "date": "2026-12-25",
   "notes": [
-    "Horní lišta: tahem prstu dolů se otevře panel jasu obrazovky"
+    "Telefon: tlačítko Zavěsit ukončí hovor, i když není otevřený telefon rádia (jen v rádiu)"
   ],
   "build": 1
 }

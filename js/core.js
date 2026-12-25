@@ -1,7 +1,7 @@
 'use strict';
 /* Sandbox Dash 407 – jádro: stav, vzhled, mřížka, rozložení ploch a data (kopie logiky z launcheru v rádiu). */
 
-const APP_VERSION = '6.0.9'; // vždy stejná jako verze Dash 407 v rádiu
+const APP_VERSION = '6.0.10'; // vždy stejná jako verze Dash 407 v rádiu
 const APP_BUILD = 1;
 /* Lišty: jedno nastavení pro horní i spodní. 'radio' = lišta výrobce, 'dash' = lišta Dash 407 přes ni, 'hidden' = skrytá.
    Dřívější volba showBars se převede. */
