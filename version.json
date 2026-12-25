@@ -3,7 +3,8 @@
   "radioVersion": "6.0.8",
   "date": "2026-12-25",
   "notes": [
+    "Návrh 6.0.9 – Horní lišta: tahem prstu dolů se otevře panel jasu obrazovky",
     "Volant: spolehlivější zavření obrazovky výrobce po stisku TRIP (jen v rádiu)"
   ],
-  "build": 1
+  "build": 2
 }
