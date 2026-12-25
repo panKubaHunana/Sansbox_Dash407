@@ -43,7 +43,7 @@
         bb.dataset.art = '1';
         bb.innerHTML = '<img class="art" src="assets/spodni_lista.png" width="768" height="170" alt="" draggable="false">' +
           KEYS.map(([n, x, y, w, h, r], i) => `<button class="bk${r ? ' round' : ''}" data-act="bb:${i}" aria-label="${n}" title="${n}" style="left:${x - w / 2}px;top:${y - h / 2}px;width:${w}px;height:${h}px"></button>`).join('') +
-          // 6.0.5 (návrh): signalizace klimatizace a teploty jako v BottomBar.kt, ukázkové hodnoty.
+          // 6.0.5: signalizace klimatizace a teploty jako v BottomBar.kt, ukázkové hodnoty.
           [[2, ''], [4, ''], [7, '4']].map(([i, t]) => { const [, x, y, w, h] = KEYS[i]; return `<div class="on" style="left:${x - w / 2}px;top:${y - h / 2}px;width:${w}px;height:${h}px">${t ? `<b>${t}</b>` : ''}</div>`; }).join('') +
           '<div class="tc" style="left:130px">24°</div><div class="tc" style="left:660px">21°</div>';
       }

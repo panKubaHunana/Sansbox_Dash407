@@ -1,9 +1,10 @@
 {
-  "version": "6.0.4",
-  "radioVersion": "6.0.4",
+  "version": "6.0.5",
+  "radioVersion": "6.0.5",
   "date": "2026-12-25",
   "notes": [
-    "Návrh 6.0.5: spodní lišta ukazuje zapnutou klimatizaci a nastavenou teplotu (ukázkové hodnoty)"
+    "Spodní lišta: zapnutá klimatizace a nastavená teplota (v Sandboxu ukázkové hodnoty)",
+    "Rychloměr: v rádiu u stojícího auta ukazuje 0"
   ],
-  "build": 2
+  "build": 1
 }
