@@ -1,10 +1,9 @@
 {
-  "version": "6.0.6",
-  "radioVersion": "6.0.6",
+  "version": "6.0.7",
+  "radioVersion": "6.0.7",
   "date": "2026-12-25",
   "notes": [
-    "Spodní lišta: hlasitost je nově na pravé straně",
-    "Volant: tlačítko TRIP už v rádiu nepřepne do aplikace výrobce"
+    "GPS: když poloha v rádiu za jízdy přestane chodit, Dash si ji sám obnoví"
   ],
   "build": 1
 }
