@@ -3,8 +3,7 @@
   "radioVersion": "6.0.4",
   "date": "2026-12-25",
   "notes": [
-    "Telefon: okno probíhajícího hovoru, vyzkoušíš v Nastavení › Okno hovoru",
-    "Rádio: typ silnice z offline mapy, hlasitost, signalizace klimatizace a volba spouštěče (v Sandboxu nejsou vidět)"
+    "Návrh 6.0.5: spodní lišta ukazuje zapnutou klimatizaci a nastavenou teplotu (ukázkové hodnoty)"
   ],
-  "build": 1
+  "build": 2
 }

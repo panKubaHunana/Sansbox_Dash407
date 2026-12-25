@@ -159,6 +159,9 @@ table.tb th { font-size: 13px; font-weight: 500; }
 #bottombar.dash-art .art { position: absolute; left: 0; top: 0; width: 768px; height: 170px; pointer-events: none; user-select: none; -webkit-user-drag: none; }
 #bottombar.dash-art .bk { position: absolute; padding: 0; border: 0; border-radius: 16px; background: transparent; appearance: none; -webkit-tap-highlight-color: transparent; cursor: default; }
 #bottombar.dash-art .bk.round { border-radius: 50%; }
+#bottombar.dash-art .on { position: absolute; box-sizing: border-box; border: 3px solid #3DE06A; border-radius: 8px; background: rgba(61,224,106,.2); pointer-events: none; }
+#bottombar.dash-art .on b { position: absolute; right: -9px; top: -8px; min-width: 17px; height: 17px; border-radius: 9px; background: #3DE06A; color: #000; font-size: 12px; line-height: 17px; text-align: center; }
+#bottombar.dash-art .tc { position: absolute; top: 10px; width: 80px; line-height: 36px; text-align: center; color: #fff; font-size: 24px; font-weight: 700; pointer-events: none; }
 #bottombar.dash-art .bk:active { background: rgba(255,255,255,.14); }
 
 /* 6.0.4 (návrh): okno probíhajícího hovoru, rozměry jako CallBarView.kt (výška 124) */
