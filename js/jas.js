@@ -1,5 +1,5 @@
 'use strict';
-/* 6.0.9 (návrh): panel jasu – tah prstem dolů z horní lišty Dash 407, stejné rozměry a chování jako BrightnessView.kt v rádiu.
+/* 6.0.9: panel jasu – tah prstem dolů z horní lišty Dash 407, stejné rozměry a chování jako BrightnessView.kt v rádiu.
    Sandbox jas telefonu měnit neumí, proto jen ztmaví náhled rádia. */
 (() => {
   const PULL = 36, IDLE = 6000;
