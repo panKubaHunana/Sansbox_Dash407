@@ -1,9 +1,9 @@
 {
-  "version": "6.0.11",
-  "radioVersion": "6.0.11",
-  "date": "2026-12-25",
+  "version": "6.0.12",
+  "radioVersion": "6.0.12",
+  "date": "2026-12-26",
   "notes": [
-    "Displej: když zhasne, vrátí ho 5 rychlých klepnutí nebo podržení horní lišty na 5 s (jen v rádiu)"
+    "Rychloměr, OBD, Kniha jízd a Telefon: opravy z auditu (jen v rádiu)"
   ],
   "build": 1
 }
