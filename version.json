@@ -1,10 +1,9 @@
 {
-  "version": "6.6",
-  "radioVersion": "6.6",
+  "version": "6.6.1",
+  "radioVersion": "6.6.1",
   "date": "2026-12-26",
   "notes": [
-    "Klimatizace: velká tlačítka spodní lišty mění teplotu, směr vzduchu a ventilátor",
-    "Lišty: původní zkratky aplikací vrátí volba v Nastavení › Lišty"
+    "Lišty: na spodní liště jsou zpět zkratky aplikací, ovládání klimatizace je odebrané (auto na příkazy nereaguje)"
   ],
   "build": 1
 }
