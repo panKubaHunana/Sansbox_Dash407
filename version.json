@@ -1,9 +1,9 @@
 {
-  "version": "6.5",
-  "radioVersion": "6.5",
+  "version": "6.5.1",
+  "radioVersion": "6.5.1",
   "date": "2026-12-26",
   "notes": [
-    "Rychloměr, OBD, Kniha jízd a Telefon: opravy z auditu (jen v rádiu)"
+    "Telefon: Rychlá volba volá přes mobil spárovaný s rádiem, ne ze SIM v rádiu (jen v rádiu)"
   ],
   "build": 1
 }
