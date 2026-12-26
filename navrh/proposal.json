@@ -1,0 +1,9 @@
+{
+  "version": "6.6.1",
+  "branch": "navrh-6.6.1",
+  "title": "Zpět zkratky aplikací na spodní liště",
+  "created": "2026-12-26T19:21:10+00:00",
+  "notes": [
+    "Lišty: na spodní liště jsou zpět zkratky aplikací, ovládání klimatizace je odebrané (auto na příkazy nereaguje)"
+  ]
+}

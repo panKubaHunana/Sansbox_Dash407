@@ -1,0 +1,9 @@
+{
+  "version": "6.6.1",
+  "radioVersion": "6.6.1",
+  "date": "2026-12-26",
+  "notes": [
+    "Lišty: na spodní liště jsou zpět zkratky aplikací, ovládání klimatizace je odebrané (auto na příkazy nereaguje)"
+  ],
+  "build": 1
+}
