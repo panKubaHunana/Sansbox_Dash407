@@ -1,10 +1,11 @@
 {
-  "version": "5.2",
-  "radioVersion": "5.2",
-  "date": "2026-12-17",
+  "version": "6.6",
+  "radioVersion": "6.6",
+  "date": "2026-12-26",
   "notes": [
-    "Telefon: během hovoru se Dash nevytahuje před telefon rádia (možná příčina černé obrazovky).",
-    "Neověřeno v rádiu: příčina černé obrazovky není potvrzená, PWA hovor nesimuluje."
+    "Klimatizace: velká tlačítka spodní lišty mění teplotu, směr vzduchu a ventilátor",
+    "Lišty: původní zkratky aplikací vrátí volba v Nastavení › Lišty",
+    "Neověřeno v autě: jestli CAN box příkazy klimatizaci předá"
   ],
   "build": 1
 }

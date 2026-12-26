@@ -1,10 +1,11 @@
 {
-  "version": "5.2",
-  "branch": "navrh-5.2",
-  "title": "Telefon – automatický start nepřekrývá hovor",
-  "created": "2026-12-17T22:22:51+00:00",
+  "version": "6.6",
+  "branch": "navrh-6.6",
+  "title": "Ovládání klimatizace na spodní liště",
+  "created": "2026-12-26T14:54:38+00:00",
   "notes": [
-    "Telefon: během hovoru se Dash nevytahuje před telefon rádia (možná příčina černé obrazovky).",
-    "Neověřeno v rádiu: příčina černé obrazovky není potvrzená, PWA hovor nesimuluje."
+    "Klimatizace: velká tlačítka spodní lišty mění teplotu, směr vzduchu a ventilátor",
+    "Lišty: původní zkratky aplikací vrátí volba v Nastavení › Lišty",
+    "Neověřeno v autě: jestli CAN box příkazy klimatizaci předá"
   ]
 }
