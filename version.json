@@ -1,9 +1,10 @@
 {
-  "version": "6.5.1",
-  "radioVersion": "6.5.1",
+  "version": "6.6",
+  "radioVersion": "6.6",
   "date": "2026-12-26",
   "notes": [
-    "Telefon: Rychlá volba volá přes mobil spárovaný s rádiem, ne ze SIM v rádiu (jen v rádiu)"
+    "Klimatizace: velká tlačítka spodní lišty mění teplotu, směr vzduchu a ventilátor",
+    "Lišty: původní zkratky aplikací vrátí volba v Nastavení › Lišty"
   ],
   "build": 1
 }
