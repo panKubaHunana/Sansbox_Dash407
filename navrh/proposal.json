@@ -1,0 +1,12 @@
+{
+  "version": "6.8",
+  "branch": "navrh-6.8",
+  "title": "Nová spodní lišta a Trip 1 / Trip 2",
+  "created": "2026-12-29T15:55:51+00:00",
+  "notes": [
+    "Lišty: spodní lišta má nový vzhled, místo zkratek aplikací ukazuje hodiny a počasí a hlasitost je po obou stranách",
+    "Lišty: čtyři směry proudění vzduchu, vyhřívání oken P a Z, jedna ikona pro vnější a vnitřní okruh",
+    "Lišty: teplota je do 20° modrá, od 21° červená",
+    "Počítač: Trip 1 ukazuje aktuální spotřebu, dojezd a průměr, Trip 2 průměr, vzdálenost a průměrnou rychlost"
+  ]
+}

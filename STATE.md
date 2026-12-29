@@ -72,3 +72,8 @@
 - Nový `js/hovor.js` a styl `#callbar`: okno hovoru pod horní lištou (jméno, délka, Zavěsit, Přijmout, křížek). Jen ukázka, nic neovládá; Rychlá volba dál otevírá `tel:`.
 - Vyzkoušení: Nastavení › Okno hovoru (návrh 6.0.4). Playwright: vytáčení, běh délky, zavěšení, přijetí, křížek a změna plochy prošly.
 - Rádio: větev `navrh-6.0.4` v Dashboard_Peugeot_407, NEVYDÁNO, čeká na Kubovo schválení. Číslo verze Sandboxu zůstává 6.0.3 jako v rádiu.
+
+## 29. 12. 2026 – návrh 6.8 (čeká na schválení)
+
+- Složka `navrh/`: nová spodní lišta a hodnoty Trip 1 / Trip 2, rádio ve větvi `navrh-6.8`. Kořen zůstává 6.7.
+- Obrázky lišty vyrábí `tools/spodni-lista.js`. Po schválení doplnit do `FILES` v `sw.js`: `assets/spodni_lista_ikony.png` a čtyři `assets/carlito-*.woff2` (do té doby by na nich instalace mezipaměti spadla).
