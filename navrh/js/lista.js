@@ -17,7 +17,7 @@
   const ICONS_X = [144, 202, 297, 355, 413, 471, 537, 595, 653];
   const KEYS = [
     ['Hlasitost +', 44, 43, 88, 84], ['Hlasitost −', 44, 127, 88, 84], ['Hlasitost +', 724, 43, 88, 84], ['Hlasitost −', 724, 127, 88, 84],
-    ...['A/C', 'Ventilátor', 'Vzduch na okno', 'Vzduch na hlavu a tělo', 'Vzduch na nohy', 'Vzduch na okno, hlavu, tělo i nohy', 'Vyhřívání předního okna', 'Vyhřívání zadního okna', 'Cirkulace vzduchu'].map((n, i) => [n, ICONS_X[i], 32, 52, 38]),
+    ...['A/C', 'Ventilátor', 'Vzduch na okno', 'Vzduch na hlavu a tělo', 'Vzduch na nohy', 'Vzduch – kombinace směrů', 'Vyhřívání předního okna', 'Vyhřívání zadního okna', 'Cirkulace vzduchu'].map((n, i) => [n, ICONS_X[i], 32, 52, 38]),
     ['Teplota vlevo', 173, 90, 100, 44], ['Teplota vpravo', 595, 90, 100, 44]
   ];
   // Ukázkový stav klimatizace (v rádiu ho posílá auto). Klepnutím si ho v náhledu měníš. t: 0 = LO, 31 = HI.
@@ -25,8 +25,8 @@
   const tText = t => t <= 0 ? 'LO' : t > 30 ? 'HI' : t + '°';
   /** Políčka obrázku spodni_lista_ikony.png [sloupec, řádek] pro devět ukazatelů (stejně jako cells v BottomBar.kt). */
   const cells = c => {
-    const all = c.up && c.face && c.down, on = v => v ? 1 : 0;
-    return [[0, on(c.ac)], c.fan >= 2 ? [c.fan - 2, 2] : [8, c.fan], [1, on(c.up && !all)], [2, on(c.face && !all)], [3, on(c.down && !all)], [4, on(all)],
+    const mix = [c.up, c.face, c.down].filter(Boolean).length > 1, on = v => v ? 1 : 0;
+    return [[0, on(c.ac)], c.fan >= 2 ? [c.fan - 2, 2] : [8, c.fan], [1, on(c.up && !mix)], [2, on(c.face && !mix)], [3, on(c.down && !mix)], [4, on(mix)],
       [5, on(c.front)], [6, on(c.rear)], c.inside == null ? [7, 0] : c.inside ? [3, 2] : [7, 1]];
   };
   const cell = ([x, y], left, top) => `<div class="ic" style="left:${left}px;top:${top}px;background-position:${-x * 52}px ${-y * 38}px"></div>`;
