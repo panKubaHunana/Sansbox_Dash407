@@ -15,9 +15,13 @@
   // Střed a velikost tlačítek spodní lišty v jednotkách 768 × 170 (jen pro zvýraznění stisku).
   const KEYS = [
     ['Hlasitost +', 688, 39, 66, 66, 'r'], ['Hlasitost −', 688, 118, 66, 66, 'r'],
-    ['A/C', 157, 28, 58, 40], ['Proud k nohám', 232.8, 28, 58, 40], ['Proud k obličeji a nohám', 308.6, 28, 58, 40], ['Proud k obličeji', 384.4, 28, 58, 40], ['Odmlžování čelního skla', 460.2, 28, 58, 40], ['Ventilátor', 536, 28, 58, 40],
+    // 6.7: devět ukazatelů klimatizace jako v BottomBar.kt.
+    ['A/C', 108, 28, 48, 40], ['Proud k nohám', 164.75, 28, 48, 40], ['Proud k obličeji a nohám', 221.5, 28, 48, 40], ['Proud k obličeji', 278.25, 28, 48, 40], ['Vyhřívání čelního skla', 335, 28, 48, 40], ['Vyhřívání zadního skla', 391.75, 28, 48, 40], ['Vnitřní cirkulace vzduchu', 448.5, 28, 48, 40], ['Venkovní vzduch', 505.25, 28, 48, 40], ['Ventilátor', 562, 28, 48, 40],
     ['YouTube Music', 126, 101, 88, 88, 'r'], ['Navigace', 239, 101, 88, 88, 'r'], ['Stav vozu', 352, 101, 88, 88, 'r'], ['Claude', 465, 101, 88, 88, 'r'], ['Kniha jízd', 578, 101, 88, 88, 'r']
   ];
+  // Ukázkový stav ukazatelů (v rádiu ho posílá auto). Klepnutím si ho v náhledu přepneš.
+  const CLIMATE = new Set([2, 4, 7, 9, 10]);
+  const lights = () => [...CLIMATE].map(i => { const [, x, y, w, h] = KEYS[i]; return `<div class="on" style="left:${x - w / 2}px;top:${y - h / 2}px;width:${w}px;height:${h}px">${i === 10 ? '<b>4</b>' : ''}</div>`; }).join('');
   const slice = (el, top) => {
     el.style.background = backgroundCss(LOOK.background, LOOK.light);
     el.style.backgroundSize = SCREEN_W + 'px ' + SCREEN_H + 'px';
@@ -43,9 +47,9 @@
         bb.dataset.art = '1';
         bb.innerHTML = '<img class="art" src="assets/spodni_lista.png" width="768" height="170" alt="" draggable="false">' +
           KEYS.map(([n, x, y, w, h, r], i) => `<button class="bk${r ? ' round' : ''}" data-act="bb:${i}" aria-label="${n}" title="${n}" style="left:${x - w / 2}px;top:${y - h / 2}px;width:${w}px;height:${h}px"></button>`).join('') +
-          // 6.0.5: signalizace klimatizace a teploty jako v BottomBar.kt, ukázkové hodnoty.
-          [[2, ''], [4, ''], [7, '4']].map(([i, t]) => { const [, x, y, w, h] = KEYS[i]; return `<div class="on" style="left:${x - w / 2}px;top:${y - h / 2}px;width:${w}px;height:${h}px">${t ? `<b>${t}</b>` : ''}</div>`; }).join('') +
-          '<div class="tc" style="left:44px">24°</div><div class="tc" style="left:574px">21°</div>';
+          // 6.0.5: signalizace klimatizace a teploty jako v BottomBar.kt.
+          lights() +
+          '<div class="tc" style="left:6px">24°</div><div class="tc" style="left:580px">21°</div>';
       }
       bb.querySelectorAll('button').forEach(b => { b.disabled = !!(U.editing || U.dialog); });
     } else if (bb.classList.contains('dash-art') || bb.dataset.art) {
@@ -71,12 +75,19 @@
     if (a === 'bb') { // spodní lišta (BottomBar.kt action)
       const i = +b;
       if (i === 0 || i === 1) { S.volume = Math.max(0, Math.min(30, (S.volume == null ? 12 : S.volume) + (i === 0 ? 1 : -1))); toast('Hlasitost ' + S.volume + ' (v rádiu hlasitost hudby)'); return; }
-      if (i === 8) { toast('YouTube Music – v rádiu se otevře aplikace'); return; }
-      if (i === 9) { toast('Mapy.com – v rádiu se otevře aplikace'); return; }
-      if (i === 10) { U.dialog = null; openPanel('CAR'); return; }
-      if (i === 11) { toast('Claude – v rádiu se otevře aplikace Claude (jinak claude.ai)'); return; }
-      if (i === 12) { U.dialog = null; openPanel('FUEL'); return; }
-      toast(KEYS[i][0] + ' – zatím bez funkce'); return;
+      if (i === 11) { toast('YouTube Music – v rádiu se otevře aplikace'); return; }
+      if (i === 12) { toast('Mapy.com – v rádiu se otevře aplikace'); return; }
+      if (i === 13) { U.dialog = null; openPanel('CAR'); return; }
+      if (i === 14) { toast('Claude – v rádiu se otevře aplikace Claude (jinak claude.ai)'); return; }
+      if (i === 15) { U.dialog = null; openPanel('FUEL'); return; }
+      if (CLIMATE.has(i)) CLIMATE.delete(i);
+      else {
+        CLIMATE.add(i);
+        // Najednou svítí jen jeden směr proudu a jen jeden zdroj vzduchu.
+        for (const g of [[3, 4, 5], [8, 9]]) if (g.includes(i)) g.forEach(k => { if (k !== i) CLIMATE.delete(k); });
+      }
+      const bb = document.getElementById('bottombar'); bb.dataset.art = ''; renderBars();
+      toast(KEYS[i][0] + ' – náhled, v rádiu svítí podle auta'); return;
     }
     if (a === 'tb') {
       if (b === 'apps') { openPanel('APPS'); return; }

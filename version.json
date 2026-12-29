@@ -1,9 +1,11 @@
 {
-  "version": "6.6.1",
-  "radioVersion": "6.6.1",
-  "date": "2026-12-26",
+  "version": "6.7",
+  "radioVersion": "6.7",
+  "date": "2026-12-29",
   "notes": [
-    "Lišty: na spodní liště jsou zpět zkratky aplikací, ovládání klimatizace je odebrané (auto na příkazy nereaguje)"
+    "Stav vozu: ruční brzda a světla se čtou přímo z CAN boxu, zdroje ukazuje Auto a signály",
+    "Lišty: nové ukazatele vnitřní cirkulace a venkovního vzduchu",
+    "Lišty: vyhřívání čelního a zadního skla má každé vlastní ikonu"
   ],
   "build": 1
 }

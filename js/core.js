@@ -1,7 +1,7 @@
 'use strict';
 /* Sandbox Dash 407 – jádro: stav, vzhled, mřížka, rozložení ploch a data (kopie logiky z launcheru v rádiu). */
 
-const APP_VERSION = '6.6.1'; // vždy stejná jako verze Dash 407 v rádiu
+const APP_VERSION = '6.7'; // vždy stejná jako verze Dash 407 v rádiu
 const APP_BUILD = 1;
 /* Lišty: jedno nastavení pro horní i spodní. 'radio' = lišta výrobce, 'dash' = lišta Dash 407 přes ni, 'hidden' = skrytá.
    Dřívější volba showBars se převede. */
@@ -268,7 +268,7 @@ function applyBaseline(b, keepPersonal) {
 let CAR = {};
 const GPS = { fix: null, speed: null, sats: null, error: null, demo: false };
 let demoT = 0, demoAngle = 0;
-const SNAPSHOT_CAR = { linked: true, instantL100: null, rangeKm: 380, trip1: { avgL100: 5.9, avgKmh: 41, distanceKm: 801 }, trip2: { avgL100: 5.9, avgKmh: 44, distanceKm: 2715 }, doors: {}, warnings: [], volts: 11.8, headlights: null, handbrake: null };
+const SNAPSHOT_CAR = { linked: true, instantL100: null, rangeKm: 380, trip1: { avgL100: 5.9, avgKmh: 41, distanceKm: 801 }, trip2: { avgL100: 5.9, avgKmh: 44, distanceKm: 2715 }, doors: {}, warnings: [], volts: 11.8, headlights: true, handbrake: true };
 
 function carTick() {
   const mode = S.prefs.dataMode;
@@ -282,7 +282,7 @@ function carTick() {
     GPS.demo = true;
     GPS.fix = { lat, lon, speed, bearing, alt: 240, acc: 5, at: Date.now() };
     GPS.speed = speed; GPS.sats = 11;
-    CAR = { linked: true, instantL100: instant, rangeKm: 640 - t % 600, trip1: { avgL100: 6.1, avgKmh: 62, distanceKm: 348 + Math.floor(t / 20) }, trip2: { avgL100: 6.4, avgKmh: 54, distanceKm: 2715 + Math.floor(t / 20) }, doors: { tailgate: t % 40 >= 30 && t % 40 <= 34 }, volts: 14.1, headlights: true, handbrake: false, warnings: [] };
+    CAR = { linked: true, instantL100: instant, rangeKm: 640 - t % 600, trip1: { avgL100: 6.1, avgKmh: 62, distanceKm: 348 + Math.floor(t / 20) }, trip2: { avgL100: 6.4, avgKmh: 54, distanceKm: 2715 + Math.floor(t / 20) }, doors: { tailgate: t % 40 >= 30 && t % 40 <= 34 }, volts: 14.1, headlights: true, handbrake: t % 20 < 8, warnings: [] };
   } else {
     if (GPS.demo) { GPS.demo = false; GPS.fix = GPS.real || null; GPS.speed = GPS.realSpeed == null ? null : GPS.realSpeed; }
     CAR = mode === 'snapshot' ? JSON.parse(JSON.stringify(SNAPSHOT_CAR)) : { linked: false, warnings: [] };
